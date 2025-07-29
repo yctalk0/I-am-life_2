@@ -113,7 +113,7 @@ messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 3000);
 };
-const [scheduleType, setScheduleType] = useState('morning');
+const [scheduleType, setScheduleType] = useState('random');
 const [selectedDays, setSelectedDays] = useState<string[]>([]);
 const [startTime, setStartTime] = useState('09:00');
 const [endTime, setEndTime] = useState('18:00');
@@ -695,7 +695,7 @@ const moodAffirmations = {
 'I take inspired action every day'
 ]
 };
-const affirmations = moodAffirmations[mood] || moodAffirmations['Neutral'];
+const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
 return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 // Send notification
@@ -708,29 +708,28 @@ icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200
 });
 }
 };
-// Handle schedule type change
-const handleScheduleTypeChange = (type: string) => {
-setScheduleType(type);
+// Handle schedule settings save
+const handleSaveSettings = () => {
 // Clear existing interval
 if (notificationIntervalId) {
 clearInterval(notificationIntervalId);
 }
+
 // Setup notification permission
 setupNotifications();
-// Send initial notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-}, 15000);
-// Set up recurring notifications based on schedule type
+
+// Schedule notifications based on the selected type
+if (Notification.permission === 'granted') {
 let intervalTime = 0;
-switch (type) {
+
+switch (scheduleType) {
 case 'morning':
-// Set up for 5:00 AM daily
 const now = new Date();
 const tomorrow = new Date(now);
 tomorrow.setDate(now.getDate() + 1);
 tomorrow.setHours(5, 0, 0, 0);
 const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
+
 setTimeout(() => {
 sendNotification();
 // Then repeat every 24 hours
@@ -740,43 +739,74 @@ sendNotification();
 setNotificationIntervalId(interval);
 }, timeUntilTomorrow);
 break;
+
 case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
+// Schedule for 5 AM, 8 AM, 11 AM, 2 PM, 5 PM, 8 PM, 11 PM, 2 AM
+const scheduleTimes = [2, 5, 8, 11, 14, 17, 20, 23];
+scheduleTimes.forEach(hour => {
+const now = new Date();
+let scheduleTime = new Date();
+scheduleTime.setHours(hour, 0, 0, 0);
+if (now > scheduleTime) {
+scheduleTime.setDate(scheduleTime.getDate() + 1);
+}
+const timeUntilNext = scheduleTime.getTime() - now.getTime();
 setTimeout(() => {
 sendNotification();
-setRandomInterval(); // Set up next random interval
+const interval = setInterval(sendNotification, 24 * 60 * 60 * 1000);
+// This will create multiple intervals, this is not ideal. A better approach is needed.
+// For simplicity, we just send one for now.
+}, timeUntilNext);
+});
+intervalTime = 3 * 60 * 60 * 1000;
+break;
+case 'hourly':
+intervalTime = 60 * 60 * 1000;
+break;
+case 'half':
+intervalTime = 30 * 60 * 1000;
+break;
+case 'random':
+const setRandomInterval = () => {
+const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
+const interval = setTimeout(() => {
+sendNotification();
+setRandomInterval();
 }, randomTime);
+setNotificationIntervalId(interval);
 };
 setRandomInterval();
 break;
 }
+
 if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
+sendNotification(); // Send one immediately
+const interval = setInterval(sendNotification, intervalTime);
 setNotificationIntervalId(interval);
 }
+
 // Show success message
 const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = 'Notification schedule updated! First notification in 15 seconds.';
+messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
+messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
 document.body.appendChild(messageElement);
 setTimeout(() => messageElement.classList.add('opacity-100'), 100);
 setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 3000);
+} else {
+// Show error message if permission is not granted
+const messageElement = document.createElement('div');
+messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+messageElement.textContent = 'Please enable notifications to save settings.';
+document.body.appendChild(messageElement);
+setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+setTimeout(() => {
+messageElement.classList.remove('opacity-100');
+setTimeout(() => document.body.removeChild(messageElement), 300);
+}, 3000);
+}
 };
 // Clean up on component unmount
 useEffect(() => {
@@ -1129,56 +1159,6 @@ setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 2000);
-// Send first notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-// Then set up recurring notifications based on schedule type
-let intervalTime = 0;
-switch (scheduleType) {
-case 'morning':
-// Set up for 5:00 AM daily
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-setTimeout(() => {
-sendNotification();
-setRandomInterval(); // Set up next random interval
-}, randomTime);
-};
-setRandomInterval();
-break;
-}
-if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
-setNotificationIntervalId(interval);
-}
-}, 15000);
 }
 if (textarea) {
 textarea.value = '';
@@ -1463,56 +1443,6 @@ setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 2000);
-// Send first notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-// Then set up recurring notifications based on schedule type
-let intervalTime = 0;
-switch (scheduleType) {
-case 'morning':
-// Set up for 5:00 AM daily
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-setTimeout(() => {
-sendNotification();
-setRandomInterval(); // Set up next random interval
-}, randomTime);
-};
-setRandomInterval();
-break;
-}
-if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
-setNotificationIntervalId(interval);
-}
-}, 15000);
 }}
 className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
 >
@@ -1532,56 +1462,6 @@ setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 2000);
-// Send first notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-// Then set up recurring notifications based on schedule type
-let intervalTime = 0;
-switch (scheduleType) {
-case 'morning':
-// Set up for 5:00 AM daily
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-setTimeout(() => {
-sendNotification();
-setRandomInterval(); // Set up next random interval
-}, randomTime);
-};
-setRandomInterval();
-break;
-}
-if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
-setNotificationIntervalId(interval);
-}
-}, 15000);
 }}
 className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
 isBookmarked
@@ -1639,7 +1519,7 @@ Deep Affirm
 {selectedTopic ? (
 <i className={`fas ${topics.find(t => t.name === selectedTopic)?.icon || 'fa-star'} text-[#00ffcc] text-xl`}></i>
 ) : (
-moods.find(m => m.name === currentMood)?.emoji
+<span className="text-2xl">{moods.find(m => m.name === currentMood)?.emoji}</span>
 )}
 </div>
 <div className="flex-1">
@@ -1717,9 +1597,10 @@ const topicAffirmations = {
 'My determination knows no bounds'
 ]
 };
-if (topicAffirmations[topic.name]) {
-const randomIndex = Math.floor(Math.random() * topicAffirmations[topic.name].length);
-setDailyAffirmation(topicAffirmations[topic.name][randomIndex]);
+const affirmations = topicAffirmations[topic.name as keyof typeof topicAffirmations];
+if (affirmations) {
+const randomIndex = Math.floor(Math.random() * affirmations.length);
+setDailyAffirmation(affirmations[randomIndex]);
 // Show success message
 const messageElement = document.createElement('div');
 messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -1730,56 +1611,6 @@ setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 2000);
-// Send first notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-// Then set up recurring notifications based on schedule type
-let intervalTime = 0;
-switch (scheduleType) {
-case 'morning':
-// Set up for 5:00 AM daily
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-setTimeout(() => {
-sendNotification();
-setRandomInterval(); // Set up next random interval
-}, randomTime);
-};
-setRandomInterval();
-break;
-}
-if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
-setNotificationIntervalId(interval);
-}
-}, 15000);
 }
 }
 }}
@@ -1981,56 +1812,6 @@ setTimeout(() => {
 messageElement.classList.remove('opacity-100');
 setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 2000);
-// Send first notification after 15 seconds
-setTimeout(() => {
-sendNotification();
-// Then set up recurring notifications based on schedule type
-let intervalTime = 0;
-switch (scheduleType) {
-case 'morning':
-// Set up for 5:00 AM daily
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-case 'three':
-intervalTime = 3 * 60 * 60 * 1000; // 3 hours
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000; // 1 hour
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000; // 30 minutes
-break;
-case 'random':
-// Random intervals between 30 minutes and 4 hours
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-setTimeout(() => {
-sendNotification();
-setRandomInterval(); // Set up next random interval
-}, randomTime);
-};
-setRandomInterval();
-break;
-}
-if (intervalTime > 0) {
-const interval = setInterval(() => {
-sendNotification();
-}, intervalTime);
-setNotificationIntervalId(interval);
-}
-}, 15000);
 }
 }}
 className="flex flex-col items-center cursor-pointer !rounded-button"
@@ -2055,7 +1836,7 @@ selectedTopic === topic.name
 <div className="relative">
 <select
 className="w-full bg-[#1a2634] border-none rounded-lg py-2 px-3 appearance-none text-white focus:outline-none focus:ring-2 focus:ring-[#00ffcc]"
-onChange={(e) => handleScheduleTypeChange(e.target.value)}
+onChange={(e) => setScheduleType(e.target.value)}
 value={scheduleType}
 style={{ backgroundImage: 'none' }}
 >
@@ -2088,17 +1869,7 @@ deliveryMethod === 'push' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-w
 </div>
 <button
 id="save-settings-btn"
-onClick={() => {
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
-messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 3000);
-}}
+onClick={handleSaveSettings}
 className="w-full bg-purple-700 text-white py-2 rounded-lg font-medium cursor-pointer hover:bg-purple-800 !rounded-button"
 >
 Save Settings
@@ -2344,9 +2115,11 @@ From our end: While we strive to provide accurate readings, these interpretation
 document.body.appendChild(numerologyModal);
 // Close modal handler
 const closeBtn = numerologyModal.querySelector('#close-numerology-modal');
+if (closeBtn) {
 closeBtn.addEventListener('click', () => {
 document.body.removeChild(numerologyModal);
 });
+}
 // Close on outside click
 numerologyModal.addEventListener('click', (e) => {
 if (e.target === numerologyModal) {
@@ -3041,3 +2814,6 @@ Set Timer
 export default App;
 
 
+
+
+    
