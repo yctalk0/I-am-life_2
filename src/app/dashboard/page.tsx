@@ -566,11 +566,20 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 }))
 .filter(category => category.templates.length > 0);
 // Setup notification system
-const setupNotifications = () => {
-if ('Notification' in window && Notification.permission !== 'granted') {
-Notification.requestPermission();
-}
-};
+const setupNotifications = async () => {
+    if (!('Notification' in window)) {
+      return 'unsupported';
+    }
+    if (Notification.permission === 'granted') {
+      return 'granted';
+    }
+    if (Notification.permission === 'denied') {
+      return 'denied';
+    }
+    const permission = await Notification.requestPermission();
+    return permission;
+  };
+
 // Get affirmation based on current mood
 const getAffirmationForMood = (mood: string) => {
 const moodAffirmations = {
@@ -709,105 +718,98 @@ icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200
 }
 };
 // Handle schedule settings save
-const handleSaveSettings = () => {
-// Clear existing interval
-if (notificationIntervalId) {
-clearInterval(notificationIntervalId);
-}
-
-// Setup notification permission
-setupNotifications();
-
-// Schedule notifications based on the selected type
-if (Notification.permission === 'granted') {
-let intervalTime = 0;
-
-switch (scheduleType) {
-case 'morning':
-const now = new Date();
-const tomorrow = new Date(now);
-tomorrow.setDate(now.getDate() + 1);
-tomorrow.setHours(5, 0, 0, 0);
-const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-
-setTimeout(() => {
-sendNotification();
-// Then repeat every 24 hours
-const interval = setInterval(() => {
-sendNotification();
-}, 24 * 60 * 60 * 1000);
-setNotificationIntervalId(interval);
-}, timeUntilTomorrow);
-break;
-
-case 'three':
-// Schedule for 5 AM, 8 AM, 11 AM, 2 PM, 5 PM, 8 PM, 11 PM, 2 AM
-const scheduleTimes = [2, 5, 8, 11, 14, 17, 20, 23];
-scheduleTimes.forEach(hour => {
-const now = new Date();
-let scheduleTime = new Date();
-scheduleTime.setHours(hour, 0, 0, 0);
-if (now > scheduleTime) {
-scheduleTime.setDate(scheduleTime.getDate() + 1);
-}
-const timeUntilNext = scheduleTime.getTime() - now.getTime();
-setTimeout(() => {
-sendNotification();
-const interval = setInterval(sendNotification, 24 * 60 * 60 * 1000);
-// This will create multiple intervals, this is not ideal. A better approach is needed.
-// For simplicity, we just send one for now.
-}, timeUntilNext);
-});
-intervalTime = 3 * 60 * 60 * 1000;
-break;
-case 'hourly':
-intervalTime = 60 * 60 * 1000;
-break;
-case 'half':
-intervalTime = 30 * 60 * 1000;
-break;
-case 'random':
-const setRandomInterval = () => {
-const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-const interval = setTimeout(() => {
-sendNotification();
-setRandomInterval();
-}, randomTime);
-setNotificationIntervalId(interval);
-};
-setRandomInterval();
-break;
-}
-
-if (intervalTime > 0) {
-sendNotification(); // Send one immediately
-const interval = setInterval(sendNotification, intervalTime);
-setNotificationIntervalId(interval);
-}
-
-// Show success message
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
-messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 3000);
-} else {
-// Show error message if permission is not granted
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = 'Please enable notifications to save settings.';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 3000);
-}
-};
+const handleSaveSettings = async () => {
+    // Clear existing interval
+    if (notificationIntervalId) {
+      clearInterval(notificationIntervalId);
+    }
+  
+    const permission = await setupNotifications();
+  
+    if (permission === 'granted') {
+      let intervalTime = 0;
+  
+      switch (scheduleType) {
+        case 'morning':
+          const now = new Date();
+          const tomorrow = new Date(now);
+          tomorrow.setDate(now.getDate() + 1);
+          tomorrow.setHours(5, 0, 0, 0);
+          const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
+  
+          setTimeout(() => {
+            sendNotification();
+            const interval = setInterval(() => {
+              sendNotification();
+            }, 24 * 60 * 60 * 1000);
+            setNotificationIntervalId(interval);
+          }, timeUntilTomorrow);
+          break;
+  
+        case 'three':
+          const scheduleTimes = [2, 5, 8, 11, 14, 17, 20, 23];
+          scheduleTimes.forEach(hour => {
+            const now = new Date();
+            let scheduleTime = new Date();
+            scheduleTime.setHours(hour, 0, 0, 0);
+            if (now > scheduleTime) {
+              scheduleTime.setDate(scheduleTime.getDate() + 1);
+            }
+            const timeUntilNext = scheduleTime.getTime() - now.getTime();
+            setTimeout(() => {
+              sendNotification();
+              const interval = setInterval(sendNotification, 24 * 60 * 60 * 1000);
+            }, timeUntilNext);
+          });
+          break;
+        case 'hourly':
+          intervalTime = 60 * 60 * 1000;
+          break;
+        case 'half':
+          intervalTime = 30 * 60 * 1000;
+          break;
+        case 'random':
+          const setRandomInterval = () => {
+            const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
+            const interval = setTimeout(() => {
+              sendNotification();
+              setRandomInterval();
+            }, randomTime);
+            setNotificationIntervalId(interval);
+          };
+          setRandomInterval();
+          break;
+      }
+  
+      if (intervalTime > 0) {
+        sendNotification(); 
+        const interval = setInterval(sendNotification, intervalTime);
+        setNotificationIntervalId(interval);
+      }
+  
+      // Show success message
+      const messageElement = document.createElement('div');
+      messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
+      messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
+      document.body.appendChild(messageElement);
+      setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+      setTimeout(() => {
+        messageElement.classList.remove('opacity-100');
+        setTimeout(() => document.body.removeChild(messageElement), 300);
+      }, 3000);
+    } else {
+      // Show error message if permission is not granted
+      const messageElement = document.createElement('div');
+      messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+      messageElement.textContent = 'Please enable notifications to save settings.';
+      document.body.appendChild(messageElement);
+      setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+      setTimeout(() => {
+        messageElement.classList.remove('opacity-100');
+        setTimeout(() => document.body.removeChild(messageElement), 300);
+      }, 3000);
+    }
+  };
 // Clean up on component unmount
 useEffect(() => {
 return () => {
