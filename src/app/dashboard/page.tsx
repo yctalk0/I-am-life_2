@@ -1097,9 +1097,9 @@ newReply.innerHTML = `
 </div>
 <div class="flex-1">
 <div class="flex items-center gap-2 mb-1">
-<h4 class="text-white font-medium">You</h4>
-<span class="text-white/40 text-sm">•</span>
-<span class="text-white/40 text-sm">Just now</span>
+<h4 className="text-white font-medium">You</h4>
+<span className="text-white/40 text-sm">•</span>
+<span className="text-white/40 text-sm">Just now</span>
 </div>
 <p class="text-white/80 text-sm mb-3">${replyContent}</p>
 <div class="flex items-center gap-4">
@@ -2058,7 +2058,6 @@ className="w-full bg-[#1a2634] border-none rounded-lg py-2 px-3 appearance-none 
 onChange={(e) => handleScheduleTypeChange(e.target.value)}
 value={scheduleType}
 style={{ backgroundImage: 'none' }}
-defaultValue="random"
 >
 <option value="random">Randomly (Recommended)</option>
 <option value="morning">Every Morning (5:00 AM)</option>
@@ -3040,4 +3039,5 @@ Set Timer
 );
 };
 export default App;
+
 
