@@ -225,7 +225,7 @@ const Page: React.FC = () => {
             <button
               onClick={handleNewAffirmationClick}
               disabled={isRefreshing}
-              className="bg-black/40 backdrop-blur-sm px-6 py-3 rounded-full flex items-center space-x-2 cursor-pointer !rounded-button disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-black/40 backdrop-blur-sm px-6 py-3 flex items-center space-x-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`text-white text-sm transition-transform duration-500 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="text-white text-sm font-medium">New Affirmation</span>
