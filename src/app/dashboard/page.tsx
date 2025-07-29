@@ -1,7 +1,6 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
-import { app, getFCMToken } from '@/lib/firebase'; // Import the Firebase app instance
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -148,7 +147,7 @@ const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
 const [showPlanetaryModal, setShowPlanetaryModal] = useState(false);
 const [showMirrorWorkSession, setShowMirrorWorkSession] = useState(false);
 const [deliveryMethod, setDeliveryMethod] = useState('push');
-const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Timeout | null>(null);
+const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Timeout[]>([]);
 useEffect(() => {
 const handleClickOutside = (event: MouseEvent) => {
 // Handle notification dropdown
@@ -569,27 +568,23 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Setup notification system
 const setupNotifications = async () => {
-    if (!('Notification' in window) || !navigator.serviceWorker) {
+    if (!('Notification' in window)) {
       alert('This browser does not support desktop notification');
-      return null;
+      return false;
     }
 
     if (Notification.permission === 'granted') {
-      console.log('Notification permission already granted.');
-      const fcmToken = await getFCMToken();
-      return fcmToken;
+      return true;
     }
 
     if (Notification.permission !== 'denied') {
       const permission = await Notification.requestPermission();
       if (permission === 'granted') {
-        console.log('Notification permission granted.');
-        const fcmToken = await getFCMToken();
-        return fcmToken;
+        return true;
       }
     }
     
-    return null;
+    return false;
   };
 
 // Get affirmation based on current mood
@@ -720,24 +715,70 @@ const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || 
 return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 // Send notification
-const sendNotification = () => {
+const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
-const affirmation = getAffirmationForMood(currentMood);
 new Notification('Daily Affirmation', {
 body: affirmation,
 icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200c389cd06eaf6b77a026f5f0.png'
 });
 }
 };
+
+const scheduleNotifications = (frequency: string, mood: string) => {
+    // Clear any previously scheduled notifications
+    notificationIntervalId.forEach(id => clearTimeout(id));
+    setNotificationIntervalId([]);
+  
+    const newTimeoutIds: NodeJS.Timeout[] = [];
+  
+    const schedule = (affirmation: string, delay: number) => {
+      const timeoutId = setTimeout(() => sendNotification(affirmation), delay);
+      newTimeoutIds.push(timeoutId);
+    };
+  
+    // First notification in 15 seconds
+    schedule(getAffirmationForMood(mood), 15 * 1000);
+  
+    let interval = 0;
+    if (frequency === 'random') {
+      // 10-15 notifications between 9am and 10pm (13 hours)
+      const count = Math.floor(Math.random() * 6) + 10;
+      const totalMillis = 13 * 60 * 60 * 1000;
+      for (let i = 0; i < count; i++) {
+          const randomDelay = Math.random() * totalMillis;
+          schedule(getAffirmationForMood(mood), randomDelay);
+      }
+    } else if (frequency === 'morning') {
+      // Every morning at 5 AM
+      const now = new Date();
+      const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
+      let delay = morning.getTime() - now.getTime();
+      if (delay < 0) { // If it's already past 5 AM today
+        delay += 24 * 60 * 60 * 1000; // Schedule for tomorrow
+      }
+      schedule(getAffirmationForMood(mood), delay);
+    } else {
+        if (frequency === 'three') interval = 3 * 60 * 60 * 1000;
+        if (frequency === 'hourly') interval = 60 * 60 * 1000;
+        if (frequency === 'half') interval = 30 * 60 * 1000;
+
+        if (interval > 0) {
+            for (let i = 1; i <= 15; i++) {
+                schedule(getAffirmationForMood(mood), i * interval);
+            }
+        }
+    }
+  
+    setNotificationIntervalId(newTimeoutIds);
+  };
+  
+
 // Handle schedule settings save
 const handleSaveSettings = async () => {
-    const token = await setupNotifications();
+    const permissionGranted = await setupNotifications();
 
-    if (token) {
-        console.log('FCM Token:', token);
-        // Here you would send the token and schedule settings to your server
-        // to handle the push notifications.
-        // For now, we will just show a success message.
+    if (permissionGranted) {
+        scheduleNotifications(scheduleType, currentMood);
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
         messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications enabled successfully!';
@@ -763,11 +804,7 @@ const handleSaveSettings = async () => {
 useEffect(() => {
 return () => {
     if (notificationIntervalId) {
-        if (Array.isArray(notificationIntervalId)) {
-            notificationIntervalId.forEach(id => clearTimeout(id));
-        } else {
-            clearInterval(notificationIntervalId);
-        }
+        notificationIntervalId.forEach(id => clearTimeout(id));
     }
 };
 }, [notificationIntervalId]);
@@ -1512,7 +1549,7 @@ setShowMoreTopics(prev => !prev);
 handleTopicSelect(topic.name);
 // Clear existing notification interval
 if (notificationIntervalId) {
-clearInterval(notificationIntervalId);
+    notificationIntervalId.forEach(id => clearTimeout(id));
 }
 // Show topic-specific affirmations
 const topicAffirmations = {

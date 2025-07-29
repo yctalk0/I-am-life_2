@@ -1,6 +1,5 @@
 // src/lib/firebase.ts
 import { initializeApp, getApp, getApps } from 'firebase/app';
-import { getMessaging, getToken } from "firebase/messaging";
 
 const firebaseConfig = {
   projectId: "affirmation-station-tc7qu",
@@ -13,19 +12,6 @@ const firebaseConfig = {
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const messaging = (typeof window !== 'undefined') ? getMessaging(app) : null;
 
-const VAPID_KEY = 'BCdE6nsIUWzozKZgFG8wGZ2UhAGb28bpQXNuUDoxXJ-K2Q8zl4LW7ShG8kFmdQnm-bTSPZu9oGDICrCFx9owCwg';
 
-export const getFCMToken = async () => {
-  if (!messaging) return null;
-  try {
-    const token = await getToken(messaging, { vapidKey: VAPID_KEY });
-    return token;
-  } catch (err) {
-    console.error('An error occurred while retrieving token. ', err);
-    return null;
-  }
-}
-
-export { app, messaging };
+export { app };
