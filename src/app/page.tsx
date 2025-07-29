@@ -254,7 +254,7 @@ const Page: React.FC = () => {
           {/* Bottom Buttons */}
           <div className="absolute bottom-6 left-0 right-0 px-4">
             <div className="flex justify-between space-x-4">
-              <Link href="/dashboard" className="flex-1 w-full">
+              {/* <Link href="/dashboard" className="flex-1 w-full">
                 <button className="w-full bg-black/40 backdrop-blur-sm py-4 rounded-2xl text-white font-medium cursor-pointer !rounded-button hover:bg-black/50 transition-colors">
                   Explore
                 </button>
@@ -266,7 +266,7 @@ const Page: React.FC = () => {
                 >
                   Daily Numerology
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
 
