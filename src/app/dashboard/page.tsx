@@ -1,6 +1,8 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
+import { app } from '@/lib/firebase'; // Import the Firebase app instance
+
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
 const [sessionTime, setSessionTime] = useState(0);
@@ -719,9 +721,11 @@ icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200
 };
 // Handle schedule settings save
 const handleSaveSettings = async () => {
-    // Clear existing interval
     if (notificationIntervalId) {
       clearInterval(notificationIntervalId);
+      if (Array.isArray(notificationIntervalId)) {
+        notificationIntervalId.forEach(id => clearTimeout(id));
+      }
     }
   
     const permission = await setupNotifications();
@@ -737,17 +741,19 @@ const handleSaveSettings = async () => {
           tomorrow.setHours(5, 0, 0, 0);
           const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
   
-          setTimeout(() => {
+          const morningTimeout = setTimeout(() => {
             sendNotification();
             const interval = setInterval(() => {
               sendNotification();
             }, 24 * 60 * 60 * 1000);
             setNotificationIntervalId(interval);
           }, timeUntilTomorrow);
+          setNotificationIntervalId(morningTimeout as any);
           break;
   
         case 'three':
-          const scheduleTimes = [2, 5, 8, 11, 14, 17, 20, 23];
+          const scheduleTimes = [5, 8, 11, 14, 17, 20, 23];
+          const timeouts: NodeJS.Timeout[] = [];
           scheduleTimes.forEach(hour => {
             const now = new Date();
             let scheduleTime = new Date();
@@ -756,11 +762,12 @@ const handleSaveSettings = async () => {
               scheduleTime.setDate(scheduleTime.getDate() + 1);
             }
             const timeUntilNext = scheduleTime.getTime() - now.getTime();
-            setTimeout(() => {
+            const timeout = setTimeout(() => {
               sendNotification();
-              const interval = setInterval(sendNotification, 24 * 60 * 60 * 1000);
             }, timeUntilNext);
+            timeouts.push(timeout);
           });
+          setNotificationIntervalId(timeouts as any);
           break;
         case 'hourly':
           intervalTime = 60 * 60 * 1000;
@@ -771,14 +778,14 @@ const handleSaveSettings = async () => {
         case 'random':
           const setRandomInterval = () => {
             const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-            const interval = setTimeout(() => {
+            const timeout = setTimeout(() => {
               sendNotification();
               setRandomInterval();
             }, randomTime);
-            setNotificationIntervalId(interval);
+            setNotificationIntervalId(timeout as any);
           };
           setRandomInterval();
-          break;
+          return; 
       }
   
       if (intervalTime > 0) {
@@ -787,7 +794,6 @@ const handleSaveSettings = async () => {
         setNotificationIntervalId(interval);
       }
   
-      // Show success message
       const messageElement = document.createElement('div');
       messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
       messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
@@ -798,7 +804,6 @@ const handleSaveSettings = async () => {
         setTimeout(() => document.body.removeChild(messageElement), 300);
       }, 3000);
     } else {
-      // Show error message if permission is not granted
       const messageElement = document.createElement('div');
       messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
       messageElement.textContent = 'Please enable notifications to save settings.';
@@ -813,9 +818,13 @@ const handleSaveSettings = async () => {
 // Clean up on component unmount
 useEffect(() => {
 return () => {
-if (notificationIntervalId) {
-clearInterval(notificationIntervalId);
-}
+    if (notificationIntervalId) {
+        if (Array.isArray(notificationIntervalId)) {
+            notificationIntervalId.forEach(id => clearTimeout(id));
+        } else {
+            clearInterval(notificationIntervalId);
+        }
+    }
 };
 }, [notificationIntervalId]);
 return (
