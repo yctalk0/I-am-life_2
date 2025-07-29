@@ -1,7 +1,7 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
-import { app } from '@/lib/firebase'; // Import the Firebase app instance
+import { app, getFCMToken } from '@/lib/firebase'; // Import the Firebase app instance
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -569,17 +569,27 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Setup notification system
 const setupNotifications = async () => {
-    if (!('Notification' in window)) {
-      return 'unsupported';
+    if (!('Notification' in window) || !navigator.serviceWorker) {
+      alert('This browser does not support desktop notification');
+      return null;
     }
+
     if (Notification.permission === 'granted') {
-      return 'granted';
+      console.log('Notification permission already granted.');
+      const fcmToken = await getFCMToken();
+      return fcmToken;
     }
-    if (Notification.permission === 'denied') {
-      return 'denied';
+
+    if (Notification.permission !== 'denied') {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        console.log('Notification permission granted.');
+        const fcmToken = await getFCMToken();
+        return fcmToken;
+      }
     }
-    const permission = await Notification.requestPermission();
-    return permission;
+    
+    return null;
   };
 
 // Get affirmation based on current mood
@@ -721,100 +731,34 @@ icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200
 };
 // Handle schedule settings save
 const handleSaveSettings = async () => {
-    if (notificationIntervalId) {
-      clearInterval(notificationIntervalId);
-      if (Array.isArray(notificationIntervalId)) {
-        notificationIntervalId.forEach(id => clearTimeout(id));
-      }
-    }
-  
-    const permission = await setupNotifications();
-  
-    if (permission === 'granted') {
-      let intervalTime = 0;
-  
-      switch (scheduleType) {
-        case 'morning':
-          const now = new Date();
-          const tomorrow = new Date(now);
-          tomorrow.setDate(now.getDate() + 1);
-          tomorrow.setHours(5, 0, 0, 0);
-          const timeUntilTomorrow = tomorrow.getTime() - now.getTime();
-  
-          const morningTimeout = setTimeout(() => {
-            sendNotification();
-            const interval = setInterval(() => {
-              sendNotification();
-            }, 24 * 60 * 60 * 1000);
-            setNotificationIntervalId(interval);
-          }, timeUntilTomorrow);
-          setNotificationIntervalId(morningTimeout as any);
-          break;
-  
-        case 'three':
-          const scheduleTimes = [5, 8, 11, 14, 17, 20, 23];
-          const timeouts: NodeJS.Timeout[] = [];
-          scheduleTimes.forEach(hour => {
-            const now = new Date();
-            let scheduleTime = new Date();
-            scheduleTime.setHours(hour, 0, 0, 0);
-            if (now > scheduleTime) {
-              scheduleTime.setDate(scheduleTime.getDate() + 1);
-            }
-            const timeUntilNext = scheduleTime.getTime() - now.getTime();
-            const timeout = setTimeout(() => {
-              sendNotification();
-            }, timeUntilNext);
-            timeouts.push(timeout);
-          });
-          setNotificationIntervalId(timeouts as any);
-          break;
-        case 'hourly':
-          intervalTime = 60 * 60 * 1000;
-          break;
-        case 'half':
-          intervalTime = 30 * 60 * 1000;
-          break;
-        case 'random':
-          const setRandomInterval = () => {
-            const randomTime = Math.floor(Math.random() * (4 * 60 * 60 * 1000 - 30 * 60 * 1000)) + 30 * 60 * 1000;
-            const timeout = setTimeout(() => {
-              sendNotification();
-              setRandomInterval();
-            }, randomTime);
-            setNotificationIntervalId(timeout as any);
-          };
-          setRandomInterval();
-          return; 
-      }
-  
-      if (intervalTime > 0) {
-        sendNotification(); 
-        const interval = setInterval(sendNotification, intervalTime);
-        setNotificationIntervalId(interval);
-      }
-  
-      const messageElement = document.createElement('div');
-      messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
-      messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Schedule settings saved successfully!';
-      document.body.appendChild(messageElement);
-      setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-      setTimeout(() => {
-        messageElement.classList.remove('opacity-100');
-        setTimeout(() => document.body.removeChild(messageElement), 300);
-      }, 3000);
+    const token = await setupNotifications();
+
+    if (token) {
+        console.log('FCM Token:', token);
+        // Here you would send the token and schedule settings to your server
+        // to handle the push notifications.
+        // For now, we will just show a success message.
+        const messageElement = document.createElement('div');
+        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
+        messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications enabled successfully!';
+        document.body.appendChild(messageElement);
+        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+        setTimeout(() => {
+            messageElement.classList.remove('opacity-100');
+            setTimeout(() => document.body.removeChild(messageElement), 300);
+        }, 3000);
     } else {
-      const messageElement = document.createElement('div');
-      messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-      messageElement.textContent = 'Please enable notifications to save settings.';
-      document.body.appendChild(messageElement);
-      setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-      setTimeout(() => {
-        messageElement.classList.remove('opacity-100');
-        setTimeout(() => document.body.removeChild(messageElement), 300);
-      }, 3000);
+        const messageElement = document.createElement('div');
+        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+        messageElement.textContent = 'Please enable notifications to save settings.';
+        document.body.appendChild(messageElement);
+        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+        setTimeout(() => {
+            messageElement.classList.remove('opacity-100');
+            setTimeout(() => document.body.removeChild(messageElement), 300);
+        }, 3000);
     }
-  };
+};
 // Clean up on component unmount
 useEffect(() => {
 return () => {
@@ -1849,7 +1793,6 @@ selectedTopic === topic.name
 className="w-full bg-[#1a2634] border-none rounded-lg py-2 px-3 appearance-none text-white focus:outline-none focus:ring-2 focus:ring-[#00ffcc]"
 onChange={(e) => setScheduleType(e.target.value)}
 value={scheduleType}
-style={{ backgroundImage: 'none' }}
 >
 <option value="random">Randomly (Recommended)</option>
 <option value="morning">Every Morning (5:00 AM)</option>
@@ -2823,8 +2766,3 @@ Set Timer
 );
 };
 export default App;
-
-
-
-
-    
