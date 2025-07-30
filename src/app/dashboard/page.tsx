@@ -188,14 +188,14 @@ id: 'bowl-1',
 name: 'Crystal Bowl Meditation',
 duration: '15 min',
 benefits: 'Chakra balancing and deep relaxation',
-image: 'https://readdy.ai/api/search-image?query=Crystal%20singing%20bowl%20with%20soft%20ethereal%20glow%2C%20spiritual%20meditation%20tool%2C%20translucent%20crystal%20texture%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=10&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'bowl-2',
 name: 'Tibetan Bowl Harmony',
 duration: '20 min',
 benefits: 'Stress relief and mental clarity',
-image: 'https://readdy.ai/api/search-image?query=Traditional%20Tibetan%20singing%20bowl%20with%20ornate%20details%2C%20spiritual%20meditation%20tool%2C%20metallic%20texture%20with%20patina%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=11&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 },
@@ -207,14 +207,14 @@ id: 'bell-1',
 name: 'Sacred Bell Ceremony',
 duration: '10 min',
 benefits: 'Enhanced focus and spiritual awareness',
-image: 'https://readdy.ai/api/search-image?query=Traditional%20Tibetan%20bell%20with%20intricate%20designs%2C%20spiritual%20meditation%20tool%2C%20bronze%20texture%20with%20patina%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=12&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'bell-2',
 name: 'Temple Bells',
 duration: '25 min',
 benefits: 'Deep meditation and inner peace',
-image: 'https://readdy.ai/api/search-image?query=Ancient%20temple%20bells%20with%20ornate%20patterns%2C%20spiritual%20meditation%20tool%2C%20aged%20metal%20texture%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=13&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 },
@@ -226,14 +226,14 @@ id: 'gong-1',
 name: 'Cosmic Gong Bath',
 duration: '30 min',
 benefits: 'Energy cleansing and transformation',
-image: 'https://readdy.ai/api/search-image?query=Large%20meditation%20gong%20with%20cosmic%20patterns%2C%20spiritual%20meditation%20tool%2C%20metallic%20surface%20with%20intricate%20designs%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=14&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'gong-2',
 name: 'Earth Gong Journey',
 duration: '40 min',
 benefits: 'Grounding and emotional healing',
-image: 'https://readdy.ai/api/search-image?query=Earth-themed%20meditation%20gong%20with%20natural%20patterns%2C%20spiritual%20meditation%20tool%2C%20textured%20metal%20surface%2C%20peaceful%20zen%20atmosphere%2C%20centered%20composition%2C%20professional%20product%20photography%2C%20subtle%20lighting&width=120&height=120&seq=15&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 }
@@ -248,7 +248,7 @@ duration: '15 min',
 benefits: 'Confidence, vitality, leadership',
 color: 'Golden yellow',
 day: 'Sunday',
-image: 'https://readdy.ai/api/search-image?query=Glowing%20golden%20sun%20with%20radiant%20light%20rays%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20vibrant%20yellow%20and%20orange%20hues%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=60&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-2',
@@ -258,7 +258,7 @@ duration: '20 min',
 benefits: 'Emotional balance, intuition, peace',
 color: 'Pearl white',
 day: 'Monday',
-image: 'https://readdy.ai/api/search-image?query=Luminous%20full%20moon%20with%20soft%20white%20glow%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20serene%20pearl-like%20texture%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=61&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-3',
@@ -268,7 +268,7 @@ duration: '18 min',
 benefits: 'Courage, strength, determination',
 color: 'Red',
 day: 'Tuesday',
-image: 'https://readdy.ai/api/search-image?query=Vibrant%20red%20planet%20Mars%20with%20visible%20surface%20details%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20fiery%20red%20hues%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=62&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-4',
@@ -278,7 +278,7 @@ duration: '12 min',
 benefits: 'Intelligence, communication, adaptability',
 color: 'Green',
 day: 'Wednesday',
-image: 'https://readdy.ai/api/search-image?query=Mercury%20planet%20with%20greenish-blue%20hues%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20subtle%20surface%20details%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=63&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-5',
@@ -288,7 +288,7 @@ duration: '25 min',
 benefits: 'Wisdom, expansion, abundance',
 color: 'Yellow',
 day: 'Thursday',
-image: 'https://readdy.ai/api/search-image?query=Majestic%20Jupiter%20with%20swirling%20yellow%20and%20orange%20cloud%20bands%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20detailed%20atmospheric%20patterns%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=64&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-6',
@@ -298,7 +298,7 @@ duration: '22 min',
 benefits: 'Love, harmony, creativity',
 color: 'White',
 day: 'Friday',
-image: 'https://readdy.ai/api/search-image?query=Bright%20Venus%20planet%20with%20white-gold%20luminescence%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20soft%20glowing%20aura%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=65&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-7',
@@ -308,7 +308,7 @@ duration: '30 min',
 benefits: 'Discipline, responsibility, transformation',
 color: 'Blue',
 day: 'Saturday',
-image: 'https://readdy.ai/api/search-image?query=Saturn%20with%20distinctive%20rings%20and%20blue-gray%20coloration%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20body%2C%20detailed%20ring%20structure%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=66&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-8',
@@ -318,7 +318,7 @@ duration: '28 min',
 benefits: 'Spiritual growth, karmic evolution',
 color: 'Smoky blue',
 day: 'Variable',
-image: 'https://readdy.ai/api/search-image?query=Mystical%20celestial%20node%20with%20smoky%20blue%20energy%20swirls%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20point%2C%20ethereal%20nebulous%20appearance%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=67&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'planet-9',
@@ -328,7 +328,7 @@ duration: '28 min',
 benefits: 'Liberation, spiritual insight',
 color: 'Smoky gray',
 day: 'Variable',
-image: 'https://readdy.ai/api/search-image?query=Ethereal%20south%20node%20with%20smoky%20gray%20energy%20patterns%2C%20cosmic%20energy%20visualization%2C%20spiritual%20celestial%20point%2C%20mysterious%20nebulous%20texture%2C%20centered%20composition%2C%20isolated%20on%20dark%20space%20background&width=120&height=120&seq=68&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ];
 // Message templates
@@ -341,21 +341,21 @@ id: 'business-1',
 name: 'Payment Reminder',
 description: 'Gentle reminder for pending payments',
 preview: 'Hi [Name], this is a friendly reminder that your payment of [Amount] is due on [Date]. Please let me know if you have any questions.',
-image: 'https://readdy.ai/api/search-image?query=Professional%20payment%20reminder%20document%20with%20calculator%20and%20calendar%2C%20business%20concept%2C%20clean%20modern%20design%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=40&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'business-2',
 name: 'Meeting Invitation',
 description: 'Professional meeting request',
 preview: 'Dear [Name], I would like to schedule a meeting to discuss [Topic] on [Date] at [Time]. Please confirm if this works for you.',
-image: 'https://readdy.ai/api/search-image?query=Business%20calendar%20with%20meeting%20highlight%2C%20professional%20planner%20with%20pen%2C%20corporate%20scheduling%20concept%2C%20clean%20modern%20design%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=41&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'business-3',
 name: 'Project Update',
 description: 'Status update for team members',
 preview: 'Team, here is an update on [Project]: We have completed [Milestone] and are on track for [Next Milestone] by [Date].',
-image: 'https://readdy.ai/api/search-image?query=Project%20management%20chart%20with%20progress%20indicators%2C%20professional%20business%20report%2C%20data%20visualization%20concept%2C%20clean%20modern%20design%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=42&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 },
@@ -367,21 +367,21 @@ id: 'personal-1',
 name: 'Birthday Wishes',
 description: 'Warm birthday message',
 preview: 'Happy Birthday, [Name]! Wishing you a day filled with joy and a year ahead full of blessings. Have a wonderful celebration!',
-image: 'https://readdy.ai/api/search-image?query=Colorful%20birthday%20cake%20with%20candles%20and%20celebration%20decorations%2C%20festive%20party%20concept%2C%20vibrant%20colors%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=43&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'personal-2',
 name: 'Thank You Note',
 description: 'Express gratitude',
 preview: 'Dear [Name], thank you so much for [Action/Gift]. Your kindness means a lot to me and I truly appreciate it.',
-image: 'https://readdy.ai/api/search-image?query=Elegant%20thank%20you%20card%20with%20floral%20decoration%2C%20gratitude%20concept%2C%20soft%20pastel%20colors%2C%20gentle%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=44&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'personal-3',
 name: 'Congratulations',
 description: 'Celebrate achievements',
 preview: 'Congratulations, [Name]! Your achievement of [Accomplishment] is truly impressive. So proud of you!',
-image: 'https://readdy.ai/api/search-image?query=Celebration%20trophy%20with%20confetti%20and%20ribbon%2C%20achievement%20concept%2C%20gold%20and%20silver%20colors%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=45&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 },
@@ -393,21 +393,21 @@ id: 'health-1',
 name: 'Meditation Reminder',
 description: 'Daily mindfulness prompt',
 preview: 'Time for your daily meditation practice. Take a few minutes to breathe deeply and center yourself.',
-image: 'https://readdy.ai/api/search-image?query=Zen%20meditation%20stones%20with%20lotus%20flower%2C%20mindfulness%20concept%2C%20serene%20atmosphere%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=46&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'health-2',
 name: 'Workout Motivation',
 description: 'Exercise encouragement',
 preview: 'Your scheduled workout time is approaching. Remember: every step counts toward your health goals!',
-image: 'https://readdy.ai/api/search-image?query=Fitness%20equipment%20with%20stopwatch%20and%20water%20bottle%2C%20exercise%20concept%2C%20energetic%20composition%2C%20soft%20lighting%2C%20centered%20arrangement%2C%20isolated%20on%20white%20background&width=120&height=120&seq=47&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'health-3',
 name: 'Hydration Alert',
 description: 'Water intake reminder',
 preview: 'Hydration check! Have you had enough water today? Take a moment to drink a glass of water now.',
-image: 'https://readdy.ai/api/search-image?query=Clear%20water%20glass%20with%20water%20droplets%2C%20hydration%20concept%2C%20refreshing%20appearance%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=48&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 },
@@ -419,21 +419,21 @@ id: 'special-1',
 name: 'Anniversary Wishes',
 description: 'Celebrate relationship milestones',
 preview: 'Happy Anniversary to [Name] and [Name]! Celebrating [Number] years of your beautiful journey together.',
-image: 'https://readdy.ai/api/search-image?query=Elegant%20anniversary%20cake%20with%20roses%20and%20champagne%20glasses%2C%20celebration%20concept%2C%20romantic%20atmosphere%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=49&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'special-2',
 name: 'Holiday Greetings',
 description: 'Seasonal well-wishes',
 preview: 'Wishing you and your family a joyous [Holiday] filled with love, peace, and happiness!',
-image: 'https://readdy.ai/api/search-image?query=Festive%20holiday%20decorations%20with%20ornaments%20and%20lights%2C%20seasonal%20celebration%20concept%2C%20warm%20colors%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=50&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 },
 {
 id: 'special-3',
 name: 'New Home Congratulations',
 description: 'Home blessing message',
 preview: 'Congratulations on your new home! May it be filled with wonderful memories, laughter, and love.',
-image: 'https://readdy.ai/api/search-image?query=House%20keys%20with%20home%20model%20and%20housewarming%20gift%2C%20new%20home%20concept%2C%20welcoming%20atmosphere%2C%20soft%20lighting%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=120&height=120&seq=51&orientation=squarish'
+image: 'https://placehold.co/120x120.png'
 }
 ]
 }
@@ -719,7 +719,7 @@ const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
 new Notification('Daily Affirmation', {
 body: affirmation,
-icon: 'https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200c389cd06eaf6b77a026f5f0.png'
+icon: 'https://placehold.co/192x192.png'
 });
 }
 };
@@ -815,7 +815,7 @@ return (
 <div className="flex justify-between items-center px-4 py-3 mt-8">
 <div className="flex items-center">
 <img
-src="https://static.readdy.ai/image/3b4576a0a86501e381c00ab5da4d95eb/4eb904200c389cd06eaf6b77a026f5f0.png"
+src="https://placehold.co/32x32.png"
 alt="I am Life Logo"
 className="h-8 w-8 mr-2"
 />
@@ -1300,13 +1300,13 @@ Continue Practice
 </div>
 </div>
 <div className="p-3 border-t border-[#3a4854]">
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/7eac9824-f714-4e59-927a-665514286c6b" data-readdy="true" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
+<a href="#" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
 View All Notifications
 </a>
 </div>
 </div>
 </div>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/f09b9623-2952-4b31-b2b9-eaf0c7d1ed58" data-readdy="true" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
+<a href="#" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
 <i className="fas fa-user-circle text-2xl"></i>
 </a>
 </div>
@@ -1410,7 +1410,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 <div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6">
 <div className="relative h-48 overflow-hidden">
 <img
-src="https://readdy.ai/api/search-image?query=Serene%20mountain%20landscape%20with%20soft%20morning%20light%2C%20gentle%20mist%20rising%20from%20valleys%2C%20vibrant%20colors%20of%20sunrise%20reflecting%20on%20calm%20lake%20surface%2C%20peaceful%20atmosphere%20with%20subtle%20details%2C%20inspirational%20scene%20with%20depth%20and%20perspective%2C%20natural%20beauty%20with%20balanced%20composition&width=375&height=192&seq=1&orientation=landscape"
+src="https://placehold.co/375x192.png"
 alt="Daily inspiration"
 className="w-full h-full object-cover object-top"
 />
@@ -1870,7 +1870,7 @@ Save Settings
 <div className="bg-[#2a3844] rounded-xl overflow-hidden shadow-sm mb-6">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Mystical%20numerology%20chart%20with%20sacred%20geometry%20patterns%2C%20cosmic%20numbers%20and%20symbols%20floating%20in%20ethereal%20space%2C%20spiritual%20mathematical%20visualization%2C%20deep%20purple%20and%20gold%20color%20scheme%2C%20centered%20composition&width=375&height=160&seq=70&orientation=landscape"
+src="https://placehold.co/375x160.png"
 alt="Numerology"
 className="w-full h-full object-cover"
 />
@@ -2135,9 +2135,10 @@ Get Detailed Analysis
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Ethereal%20healing%20energy%20waves%20with%20soft%20blue%20light%2C%20cosmic%20wellness%20visualization%2C%20spiritual%20health%20concept%2C%20peaceful%20flowing%20elements%2C%20centered%20composition%2C%20mystical%20atmosphere%2C%20deep%20blue%20background%20with%20glowing%20elements&width=300&height=160&seq=80&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Health Flow"
 className="w-full h-full object-cover"
+data-ai-hint="healing energy"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2158,9 +2159,10 @@ Health Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Golden%20coins%20and%20wealth%20symbols%20floating%20in%20cosmic%20space%2C%20abundance%20visualization%2C%20prosperity%20concept%2C%20magical%20financial%20elements%2C%20centered%20composition%2C%20dark%20luxurious%20background%20with%20golden%20particles&width=300&height=160&seq=81&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Wealth Flow"
 className="w-full h-full object-cover"
+data-ai-hint="golden coins"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2181,9 +2183,10 @@ Wealth Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Ethereal%20breathing%20visualization%20with%20flowing%20energy%20waves%2C%20mindful%20meditation%20concept%2C%20peaceful%20blue%20aura%2C%20centered%20composition%2C%20mystical%20atmosphere%2C%20deep%20calming%20background&width=300&height=160&seq=82&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Breathing Flow"
 className="w-full h-full object-cover"
+data-ai-hint="breathing visualization"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2204,9 +2207,10 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Mystical%20night%20sky%20with%20glowing%20stars%20and%20peaceful%20ambiance%2C%20cosmic%20relaxation%20visualization%2C%20serene%20nocturnal%20scene%2C%20centered%20composition%2C%20deep%20calming%20background%20with%20gentle%20light%20effects&width=300&height=160&seq=83&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Night Sound Flow"
 className="w-full h-full object-cover"
+data-ai-hint="night sky"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2227,9 +2231,10 @@ Browse Tracks
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Mirror%20reflection%20with%20soft%20glowing%20aura%2C%20self-love%20visualization%2C%20confidence%20building%20concept%2C%20peaceful%20atmosphere%2C%20centered%20composition%2C%20gentle%20lighting%20effects%20on%20reflective%20surface&width=300&height=160&seq=84&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Mirror Work Flow"
 className="w-full h-full object-cover"
+data-ai-hint="mirror reflection"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2250,9 +2255,10 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://readdy.ai/api/search-image?query=Vibrant%20sound%20healing%20waves%20with%20colorful%20energy%20patterns%2C%20spiritual%20healing%20visualization%2C%20therapeutic%20frequency%20concept%2C%20peaceful%20flowing%20elements%2C%20centered%20composition%2C%20mystical%20healing%20atmosphere&width=300&height=160&seq=85&orientation=landscape"
+src="https://placehold.co/300x160.png"
 alt="Sound Healing Flow"
 className="w-full h-full object-cover"
+data-ai-hint="sound waves"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
@@ -2266,6 +2272,102 @@ className="w-full h-full object-cover"
 <div className="p-4">
 <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Browse Tracks
+</button>
+</div>
+</div>
+{/* Chakra Meditation Card */}
+<div className="bg-[#2a3844] rounded-xl overflow-hidden">
+<div className="relative h-40">
+<img
+src="https://placehold.co/300x160.png"
+alt="Chakra Meditation"
+className="w-full h-full object-cover"
+data-ai-hint="chakra meditation"
+/>
+<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+<div className="flex items-center gap-2 mb-2">
+<i className="fas fa-crown text-amber-300 text-sm"></i>
+<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+</div>
+<h3 className="text-white text-xl font-medium mb-1">Chakra Meditation</h3>
+<p className="text-white/80 text-sm">Balance your energy centers</p>
+</div>
+</div>
+<div className="p-4">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+Start Meditation
+</button>
+</div>
+</div>
+{/* Planetary Tracks Card */}
+<div className="bg-[#2a3844] rounded-xl overflow-hidden">
+<div className="relative h-40">
+<img
+src="https://placehold.co/300x160.png"
+alt="Planetary Tracks"
+className="w-full h-full object-cover"
+data-ai-hint="planetary space"
+/>
+<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+<div className="flex items-center gap-2 mb-2">
+<i className="fas fa-crown text-amber-300 text-sm"></i>
+<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+</div>
+<h3 className="text-white text-xl font-medium mb-1">Planetary Tracks</h3>
+<p className="text-white/80 text-sm">Align with cosmic frequencies</p>
+</div>
+</div>
+<div className="p-4">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+Explore Frequencies
+</button>
+</div>
+</div>
+{/* Send Message to Universe Card */}
+<div className="bg-[#2a3844] rounded-xl overflow-hidden">
+<div className="relative h-40">
+<img
+src="https://placehold.co/300x160.png"
+alt="Send Message to Universe"
+className="w-full h-full object-cover"
+data-ai-hint="galaxy nebula"
+/>
+<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+<div className="flex items-center gap-2 mb-2">
+<i className="fas fa-star text-amber-300 text-sm"></i>
+<span className="text-white/90 text-sm">I Am Free</span>
+</div>
+<h3 className="text-white text-xl font-medium mb-1">Send Message to Universe</h3>
+<p className="text-white/80 text-sm">Manifest your desires</p>
+</div>
+</div>
+<div className="p-4">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+Write Message
+</button>
+</div>
+</div>
+{/* Custom Affirmation Card */}
+<div className="bg-[#2a3844] rounded-xl overflow-hidden">
+<div className="relative h-40">
+<img
+src="https://placehold.co/300x160.png"
+alt="Custom Affirmation"
+className="w-full h-full object-cover"
+data-ai-hint="pen writing"
+/>
+<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+<div className="flex items-center gap-2 mb-2">
+<i className="fas fa-star text-amber-300 text-sm"></i>
+<span className="text-white/90 text-sm">I Am Free</span>
+</div>
+<h3 className="text-white text-xl font-medium mb-1">Custom Affirmation</h3>
+<p className="text-white/80 text-sm">Create your own powerful affirmations</p>
+</div>
+</div>
+<div className="p-4">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+Create New
 </button>
 </div>
 </div>
@@ -2777,23 +2879,23 @@ Set Timer
 {/* Bottom Navigation */}
 <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
 <div className="flex justify-around items-center">
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/2aa15a8b-11dd-4489-b816-04063eb9ee56" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+<a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
 <i className="fas fa-home text-xl mb-1"></i>
 <span className="text-xs font-bold">Home</span>
 </a>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/8bbc2bb1-c82f-46b7-abb5-b5f6b2e7c6b6" data-readdy="true" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
+<a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
 <i className="fas fa-chart-bar text-xl mb-1"></i>
 <span className="text-xs font-bold">Dashboard</span>
 </a>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/0bd46dc1-700f-40e3-9575-7eb0cf6e6d96" data-readdy="true" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+<a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
 <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
 <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
 </a>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/75199fcb-7e70-4b4a-af99-56265cf68735" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+<a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
 <i className="fas fa-route text-xl mb-1"></i>
 <span className="text-xs font-bold">Journey</span>
 </a>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/1e866a5c-f972-412f-83c3-0e1eb30f7440" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+<a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
 <i className="fas fa-users text-xl mb-1"></i>
 <span className="text-xs font-bold">Community</span>
 </a>
