@@ -159,9 +159,9 @@ const Page: React.FC = () => {
       {/* Main Content */}
       <div className="pt-16 pb-20 px-4">
         {/* Greeting Section */}
-        <div className="mb-6 mt-[10px]">
-          <h2 className="text-xl font-medium mb-[0px]">Hi Marcus...</h2>
-          <p className="text-gray-300 text-base">How are you feeling today?</p>
+        <div className="mb-6 mt-[6px]">
+          <h2 className="text-[18.5px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
+          <p className="text-gray-300 text-[14.5px]">How are you feeling today?</p>
         </div>
 
         {/* Mood Selector */}
