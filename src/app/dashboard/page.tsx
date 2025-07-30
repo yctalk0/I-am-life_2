@@ -1,6 +1,7 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -2772,10 +2773,10 @@ Set Timer
 {/* Bottom Navigation */}
 <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
 <div className="flex justify-around items-center">
-<a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+<Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
 <i className="fas fa-home text-xl mb-1"></i>
 <span className="text-xs font-bold">Home</span>
-</a>
+</Link>
 <a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
 <i className="fas fa-chart-bar text-xl mb-1"></i>
 <span className="text-xs font-bold">Dashboard</span>
