@@ -188,7 +188,7 @@ const Page: React.FC = () => {
                       : 'bg-slate-700/50 border-slate-600 hover:bg-slate-600/50'
                   }`}
                 >
-                  <div className={`text-lg mb-1`}>
+                  <div className={`text-lg mb-0.5`}>
                     {mood.emoji}
                   </div>
                   <div className={`text-xs font-medium ${
