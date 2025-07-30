@@ -138,7 +138,7 @@ const Page: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
       {/* Header */}
-      <div className="fixed top-[4px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
+      <div className="fixed top-[1px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
           <div className="w-[42px] h-[42px] bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center">
             <div className="w-5 h-5 bg-white rounded-full"></div>
