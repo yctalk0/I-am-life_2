@@ -159,7 +159,7 @@ const Page: React.FC = () => {
       {/* Main Content */}
       <div className="pt-12 pb-20 px-4">
         {/* Greeting Section */}
-        <div className="mb-2 mt-[-2px]">
+        <div className="mb-2 mt-[1px]">
           <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
           <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
         </div>
