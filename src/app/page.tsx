@@ -165,7 +165,7 @@ const Page: React.FC = () => {
         </div>
 
         {/* Mood Selector */}
-        <div className="bg-slate-900/50 rounded-xl p-2 mb-6 ml-[14px]">
+        <div className="bg-slate-900/50 rounded-xl p-2 mb-4 ml-[14px]">
           <div className="relative">
             <button
               onClick={() => scrollMoods('left')}
