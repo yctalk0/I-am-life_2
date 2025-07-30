@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect } from 'react';
 import { Bell, User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
@@ -38,7 +39,7 @@ const Page: React.FC = () => {
     'Joyful': ["I am filled with joy and laughter.", "I am a source of joy and happiness to others.", "I am a magnet for joyful experiences.", "I am a powerful creator, and I am creating a life full of joy and laughter.", "I am the architect of my own destiny, and I am building a future that is full of fun and happiness."],
     'Peaceful': ["I am at peace with myself and the world.", "I am a calm and serene person.", "I am a source of peace and tranquility to others.", "I am a powerful creator, and I am creating a life of peace and harmony.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Hopeful': ["I am filled with hope and optimism for the future.", "I am a magnet for positive outcomes and opportunities.", "I am a source of hope and inspiration to others.", "I am a powerful creator, and I am creating a life of hope and joy.", "I am the architect of my own destiny, and I am building a future that is bright and beautiful."],
-    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others.", "I am a powerful creator, and I am creating a life of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
+    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others.", "I am a powerful creator, and I am creating a life full of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
     'Calm': ["I am calm, centered, and at peace.", "I am a source of calm and tranquility to others.", "I am a magnet for peaceful and relaxing experiences.", "I am a powerful creator, and I am creating a life of calm and serenity.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Stressed': ["I am releasing all stress and tension from my body and mind.", "I am a calm and relaxed person.", "I am a source of peace and serenity to others.", "I am a powerful creator, and I am creating a life of peace and ease.", "I am the architect of my own destiny, and I am building a future that is free from stress."],
     'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences.", "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
@@ -85,6 +86,11 @@ const Page: React.FC = () => {
     { emoji: '💪', label: 'Motivated' }
   ];
 
+  const updateAffirmation = (affirmation: string) => {
+    setCurrentAffirmation(affirmation);
+    localStorage.setItem('dailyAffirmation', affirmation);
+  }
+
   const getNewAffirmation = (moodLabel: string) => {
     const affirmations = moodAffirmations[moodLabel];
     if (!affirmations) return;
@@ -99,7 +105,7 @@ const Page: React.FC = () => {
     const newAffirmation = availableAffirmations[Math.floor(Math.random() * availableAffirmations.length)];
     const updatedUsedAffirmations = [...usedAffirmations, newAffirmation];
     localStorage.setItem(`used_${moodLabel}_affirmations`, JSON.stringify(updatedUsedAffirmations));
-    setCurrentAffirmation(newAffirmation);
+    updateAffirmation(newAffirmation);
   }
 
   const handleNewAffirmationClick = () => {
@@ -112,9 +118,26 @@ const Page: React.FC = () => {
   };
   
   useEffect(() => {
-    const happyAffirmations = moodAffirmations['Happy'];
-    const randomAffirmation = happyAffirmations[Math.floor(Math.random() * happyAffirmations.length)];
-    setCurrentAffirmation(randomAffirmation);
+    const storedAffirmation = localStorage.getItem('dailyAffirmation');
+    if (storedAffirmation) {
+      setCurrentAffirmation(storedAffirmation);
+    } else {
+      const happyAffirmations = moodAffirmations['Happy'];
+      const randomAffirmation = happyAffirmations[Math.floor(Math.random() * happyAffirmations.length)];
+      updateAffirmation(randomAffirmation);
+    }
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'dailyAffirmation' && event.newValue) {
+        setCurrentAffirmation(event.newValue);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const scrollMoods = (direction: 'left' | 'right') => {
@@ -212,7 +235,7 @@ const Page: React.FC = () => {
         {/* Affirmation Card */}
         <div className="relative overflow-hidden mb-6" style={{ height: '667px', borderRadius: '0px' }}>
           <img
-            src={inspirationalImages[currentImageIndex]}
+            src="https://placehold.co/375x192.png"
             alt="Inspirational landscape"
             className="w-full h-full object-cover"
             data-ai-hint="landscape nature"
@@ -364,5 +387,4 @@ const Page: React.FC = () => {
 };
 export default Page;
 
-    
     
