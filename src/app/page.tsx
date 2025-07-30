@@ -38,7 +38,7 @@ const Page: React.FC = () => {
     'Joyful': ["I am filled with joy and laughter.", "I am a source of joy and happiness to others.", "I am a magnet for joyful experiences.", "I am a powerful creator, and I am creating a life full of joy and laughter.", "I am the architect of my own destiny, and I am building a future that is full of fun and happiness."],
     'Peaceful': ["I am at peace with myself and the world.", "I am a calm and serene person.", "I am a source of peace and tranquility to others.", "I am a powerful creator, and I am creating a life of peace and harmony.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Hopeful': ["I am filled with hope and optimism for the future.", "I am a magnet for positive outcomes and opportunities.", "I am a source of hope and inspiration to others.", "I am a powerful creator, and I am creating a life of hope and joy.", "I am the architect of my own destiny, and I am building a future that is bright and beautiful."],
-    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others.", "I am a powerful creator, and I am creating a life full of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
+    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others.", "I am a powerful creator, and I am creating a life of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
     'Calm': ["I am calm, centered, and at peace.", "I am a source of calm and tranquility to others.", "I am a magnet for peaceful and relaxing experiences.", "I am a powerful creator, and I am creating a life of calm and serenity.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Stressed': ["I am releasing all stress and tension from my body and mind.", "I am a calm and relaxed person.", "I am a source of peace and serenity to others.", "I am a powerful creator, and I am creating a life of peace and ease.", "I am the architect of my own destiny, and I am building a future that is free from stress."],
     'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences.", "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
@@ -138,7 +138,7 @@ const Page: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
       {/* Header */}
-      <div className="fixed top-[-2px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
+      <div className="fixed top-[-8px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
           <div className="w-[42px] h-[42px] bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center">
             <div className="w-5 h-5 bg-white rounded-full"></div>
@@ -157,9 +157,9 @@ const Page: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-16 pb-20 px-4">
+      <div className="pt-12 pb-20 px-4">
         {/* Greeting Section */}
-        <div className="mb-6 mt-[-2px]">
+        <div className="mb-2 mt-[-2px]">
           <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
           <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
         </div>
