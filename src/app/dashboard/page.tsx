@@ -148,6 +148,8 @@ const [showPlanetaryModal, setShowPlanetaryModal] = useState(false);
 const [showMirrorWorkSession, setShowMirrorWorkSession] = useState(false);
 const [deliveryMethod, setDeliveryMethod] = useState('push');
 const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Timeout[]>([]);
+const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
+
 useEffect(() => {
 const handleClickOutside = (event: MouseEvent) => {
 // Handle notification dropdown
@@ -496,6 +498,177 @@ const topics = [
 { name: 'Spirituality', icon: 'fa-spa', prompt: 'A serene lotus flower with subtle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, spirituality symbol, mindfulness representation, meditation icon, inner peace concept, zen imagery, spiritual growth visualization, enlightenment indicator' },
 { name: 'Motivation', icon: 'fa-fire', prompt: 'A vibrant flame with dynamic movement, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, motivation symbol, drive representation, passion icon, determination concept, ambition imagery, goal achievement visualization, inspiration indicator' },
 ];
+
+const allTopics = [
+    ...topics,
+    { name: 'Body & Mind', icon: 'fa-brain', affirmations: [
+    'My body is strong and my mind is peaceful',
+    'I nurture my body and mind with positive energy',
+    'Every day I grow stronger in body and mind'
+    ]},
+    { name: 'Pregnancy', icon: 'fa-baby', affirmations: [
+    'My body knows exactly how to nurture this new life',
+    'I trust in the natural process of pregnancy',
+    'I am creating a safe and loving space for my baby'
+    ]},
+    { name: 'Parenting', icon: 'fa-child', affirmations: [
+    'I am a patient and loving parent',
+    'I guide my children with wisdom and compassion',
+    'I create beautiful memories with my family every day'
+    ]},
+    { name: 'Breakup Healing', icon: 'fa-heart-broken', affirmations: [
+    'I release what no longer serves me with grace',
+    'Every day I grow stronger and more whole',
+    'I am worthy of deep and lasting love'
+    ]},
+    { name: 'Success Mindset', icon: 'fa-crown', affirmations: [
+    'I am worthy of success and abundance',
+    'Every challenge brings me closer to my goals',
+    'Success flows to me naturally and effortlessly'
+    ]},
+    { name: 'Peace & Joy', icon: 'fa-dove', affirmations: [
+    'I choose peace in every moment',
+    'Joy flows through me naturally',
+    'I radiate peace and happiness to others'
+    ]},
+    { name: 'True Love', icon: 'fa-heart', affirmations: [
+    'I attract authentic and lasting love',
+    'My heart is open to giving and receiving love',
+    'I am worthy of deep, meaningful connections'
+    ]},
+    { name: 'Dream Home', icon: 'fa-home', affirmations: [
+    'I am manifesting my perfect home',
+    'My ideal living space is coming to me',
+    'I create a peaceful and loving home environment'
+    ]},
+    { name: 'Let Go Fear', icon: 'fa-shield-alt', affirmations: [
+    'I release all fears and embrace courage',
+    'I am stronger than my fears',
+    'Each day I grow more confident and fearless'
+    ]},
+    { name: 'Creative Flow', icon: 'fa-paint-brush', affirmations: [
+    'Creativity flows through me effortlessly',
+    'I am an endless source of creative ideas',
+    'My creative expression inspires others'
+    ]},
+    { name: 'Positive Mind', icon: 'fa-smile-beam', affirmations: [
+    'I choose positive thoughts and actions',
+    'My mind is filled with uplifting ideas',
+
+    'I attract positive energy and experiences'
+    ]},
+    { name: 'Relationship', icon: 'fa-users', affirmations: [
+    'My relationships are harmonious and fulfilling',
+    'I attract supportive and loving connections',
+    'I communicate with clarity and compassion'
+    ]},
+    { name: 'Opportunities', icon: 'fa-door-open', affirmations: [
+    'I am open to endless possibilities',
+    'Opportunities flow to me naturally',
+    'Every day brings new and exciting chances'
+    ]},
+    { name: 'Premium Clients', icon: 'fa-gem', affirmations: [
+    'I attract ideal clients who value my work',
+    'My services create tremendous value',
+    'Success in business comes naturally to me'
+    ]},
+    { name: 'Business', icon: 'fa-briefcase', affirmations: [
+    'My business grows and prospers every day',
+    'I am a confident and successful entrepreneur',
+    'I make wise business decisions effortlessly'
+    ]},
+    { name: 'Law Attraction', icon: 'fa-magnet', affirmations: [
+    'I am a powerful manifestor',
+    'The universe conspires to help me succeed',
+    'I attract all my desires with ease'
+    ]},
+    { name: 'Positivity', icon: 'fa-sun', affirmations: [
+    'I radiate positive energy to the world',
+    'My positive mindset creates positive results',
+    'I choose to see the good in every situation'
+    ]},
+    { name: 'Overthinking', icon: 'fa-brain', affirmations: [
+    'My mind is calm and peaceful',
+    'I trust my intuition and inner wisdom',
+    'I release overthinking and embrace clarity'
+    ]},
+    { name: 'Inner Peace', icon: 'fa-peace', affirmations: [
+    'I am at peace with myself and my surroundings',
+    'Tranquility flows through me naturally',
+    'I choose inner peace in every moment'
+    ]},
+    { name: 'Study Focus', icon: 'fa-book', affirmations: [
+    'I absorb knowledge easily and effectively',
+    'My mind is sharp and focused',
+    'Learning comes naturally to me'
+    ]},
+    { name: 'Public Speaking', icon: 'fa-microphone', affirmations: [
+    'I communicate with confidence and clarity',
+    'My voice is powerful and inspiring',
+    'I engage my audience effortlessly'
+    ]},
+    { name: 'Weight Goals', icon: 'fa-weight', affirmations: [
+    'I achieve my ideal weight naturally',
+    'My body is healthy and balanced',
+    'I make healthy choices easily'
+    ]},
+    { name: 'Sleep Well', icon: 'fa-bed', affirmations: [
+    'I fall asleep easily and peacefully',
+    'My sleep is deep and rejuvenating',
+    'I wake up refreshed and energized'
+    ]},
+    { name: 'Digital Detox', icon: 'fa-power-off', affirmations: [
+    'I am present in the real world',
+    'I control my digital habits',
+    'I find joy in offline activities'
+    ]},
+    { name: 'Time Management', icon: 'fa-clock', affirmations: [
+    'I use my time wisely and effectively',
+    'I accomplish tasks with ease',
+    'I maintain perfect work-life balance'
+    ]},
+    { name: 'Financial Freedom', icon: 'fa-piggy-bank', affirmations: [
+    'I make smart financial decisions',
+    'Money flows to me abundantly',
+    'I am financially independent'
+    ]},
+    { name: 'Social Confidence', icon: 'fa-comments', affirmations: [
+    'I connect with others naturally',
+    'I am confident in social situations',
+    'People enjoy my company'
+    ]},
+    { name: 'Travel Dreams', icon: 'fa-plane', affirmations: [
+    'I explore the world freely',
+    'Adventures come to me naturally',
+    'I travel with joy and purpose'
+    ]},
+    { name: 'Stress Relief', icon: 'fa-cloud', affirmations: [
+    'I release stress easily',
+    'I remain calm under pressure',
+    'Peace flows through me naturally'
+    ]},
+    { name: 'Career Growth', icon: 'fa-chart-line', affirmations: [
+    'My career path is clear and rewarding',
+    'I excel in my professional life',
+    'Success comes naturally to me'
+    ]},
+    { name: 'Self Care', icon: 'fa-spa', affirmations: [
+    'I prioritize my wellbeing',
+    'I deserve time for self-care',
+    'I nurture myself daily'
+    ]},
+    { name: 'Forgiveness', icon: 'fa-hands-helping', affirmations: [
+    'I release all grudges with ease',
+    'Forgiveness sets me free',
+    'I choose peace over resentment'
+    ]},
+    { name: 'Mindful Eating', icon: 'fa-utensils', affirmations: [
+    'I eat mindfully and healthily',
+    'I nourish my body with good food',
+    'I have a healthy relationship with food'
+    ]}
+];
+
 // Deep affirm tools
 const deepAffirmTools = [
 { name: 'Writing', icon: 'fa-pen-to-square' },
@@ -532,8 +705,30 @@ const handleMoodSelect = (mood: string) => {
 setCurrentMood(mood);
 };
 // Handle topic selection
-const handleTopicSelect = (topic: string) => {
-setSelectedTopic(topic);
+const handleTopicSelect = (topicName: string) => {
+    setSelectedTopic(topicName);
+    const topicData = allTopics.find(t => t.name === topicName);
+    const affirmations = topicData?.affirmations;
+
+    if (affirmations && affirmations.length > 0) {
+        const randomIndex = Math.floor(Math.random() * affirmations.length);
+        const newAffirmation = affirmations[randomIndex];
+        setDailyAffirmation(newAffirmation);
+        setTopicAffirmations(affirmations); 
+
+        // Send first notification after 15 seconds
+        setTimeout(() => sendNotification(newAffirmation), 15000);
+
+        const messageElement = document.createElement('div');
+        messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+        messageElement.textContent = `New ${topicName} affirmation generated!`;
+        document.body.appendChild(messageElement);
+        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+        setTimeout(() => {
+            messageElement.classList.remove('opacity-100');
+            setTimeout(() => document.body.removeChild(messageElement), 300);
+        }, 2000);
+    }
 };
 // Handle share
 const handleShare = (platform: string) => {
@@ -587,132 +782,10 @@ const setupNotifications = async () => {
     return false;
   };
 
-// Get affirmation based on current mood
-const getAffirmationForMood = (mood: string) => {
-const moodAffirmations = {
-'Happy': [
-'My joy radiates from within and touches everyone around me',
-'I choose happiness and create positive experiences',
-'My happiness grows stronger each day'
-],
-'Anxious': [
-'I am safe and at peace in this moment',
-'I release anxiety and embrace calm',
-'I trust in my ability to handle any situation'
-],
-'Sad': [
-'This feeling is temporary, and better days are coming',
-'I am stronger than my struggles',
-'I deserve love and happiness'
-],
-'Overthinking': [
-'I release overthinking and trust my intuition',
-'My mind is calm and clear',
-'I am present in this moment'
-],
-'Angry': [
-'I choose peace over anger',
-'I respond with patience and understanding',
-'I release negative emotions with ease'
-],
-'In Love': [
-'I am worthy of deep and lasting love',
-'Love flows freely in my life',
-'I attract and give love naturally'
-],
-'Neutral': [
-'I am open to positive experiences',
-'I create my own happiness',
-'Each moment brings new opportunities'
-],
-'Tired': [
-'I honor my need for rest and renewal',
-'My energy is replenished easily',
-'I take care of my body and mind'
-],
-'Vulnerable': [
-'My vulnerability is a source of strength',
-'I am brave and authentic',
-'I allow myself to be seen and loved'
-],
-'Grateful': [
-'I am grateful for all the blessings in my life',
-'Gratitude fills my heart and attracts more abundance',
-'I appreciate the small moments of joy'
-],
-'Excited': [
-'I embrace the excitement of new possibilities',
-'My enthusiasm creates positive energy',
-'I am ready for amazing opportunities'
-],
-'Confused': [
-'Clarity comes to me when I need it most',
-'I trust the process of life',
-'Every question leads me to greater understanding'
-],
-'Inspired': [
-'I am a source of inspiration for others',
-'My creativity flows freely',
-'I am connected to infinite possibilities'
-],
-'Lonely': [
-'I am never alone, I am connected to all life',
-'I attract loving relationships',
-'My own company is peaceful and fulfilling'
-],
-'Frustrated': [
-'I transform frustration into motivation',
-'I am patient with myself and others',
-'Every challenge teaches me something valuable'
-],
-'Confident': [
-'I am confident in my unique abilities',
-'I trust myself completely',
-'My confidence inspires others'
-],
-'Joyful': [
-'Joy is my natural state of being',
-'I spread joy wherever I go',
-'My happiness is contagious'
-],
-'Peaceful': [
-'I am at peace with myself and the world',
-'Peace flows through me naturally',
-'I create calm in any situation'
-],
-'Hopeful': [
-'Hope guides me toward my dreams',
-'I believe in infinite possibilities',
-'Every day brings new reasons for hope'
-],
-'Energetic': [
-'I am full of vibrant energy',
-'My energy is focused and purposeful',
-'I channel my energy into positive action'
-],
-'Calm': [
-'I remain calm in all situations',
-'My inner peace is unshakeable',
-'I bring tranquility to every moment'
-],
-'Stressed': [
-'I release stress and embrace peace',
-'I handle challenges with grace',
-'I am stronger than any stress'
-],
-'Content': [
-'I am content with where I am right now',
-'Contentment fills my heart',
-'I appreciate the present moment'
-],
-'Motivated': [
-'I am driven to achieve my goals',
-'Motivation flows through me naturally',
-'I take inspired action every day'
-]
-};
-const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
-return affirmations[Math.floor(Math.random() * affirmations.length)];
+// Get affirmation based on current mood or topic
+const getAffirmation = () => {
+    const affirmations = topicAffirmations.length > 0 ? topicAffirmations : moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 // Send notification
 const sendNotification = (affirmation: string) => {
@@ -724,7 +797,7 @@ icon: 'https://placehold.co/192x192.png'
 }
 };
 
-const scheduleNotifications = (frequency: string, mood: string) => {
+const scheduleNotifications = (frequency: string) => {
     // Clear any previously scheduled notifications
     notificationIntervalId.forEach(id => clearTimeout(id));
     setNotificationIntervalId([]);
@@ -735,37 +808,68 @@ const scheduleNotifications = (frequency: string, mood: string) => {
       const timeoutId = setTimeout(() => sendNotification(affirmation), delay);
       newTimeoutIds.push(timeoutId);
     };
+
+    const scheduleRecurring = (task: () => void, interval: number) => {
+        const timeoutId = setInterval(task, interval);
+        newTimeoutIds.push(timeoutId);
+    }
   
     // First notification in 15 seconds
-    schedule(getAffirmationForMood(mood), 15 * 1000);
+    schedule(getAffirmation(), 15 * 1000);
   
-    let interval = 0;
     if (frequency === 'random') {
-      // 10-15 notifications between 9am and 10pm (13 hours)
-      const count = Math.floor(Math.random() * 6) + 10;
-      const totalMillis = 13 * 60 * 60 * 1000;
-      for (let i = 0; i < count; i++) {
-          const randomDelay = Math.random() * totalMillis;
-          schedule(getAffirmationForMood(mood), randomDelay);
-      }
+        const startTime = 4 * 60 * 60 * 1000; // 4 AM
+        const endTime = 23 * 60 * 60 * 1000 + 59 * 60 * 1000; // 11:59 PM
+        const timeRange = endTime - startTime;
+        const count = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
+
+        for (let i = 0; i < count; i++) {
+            const randomDelay = Math.random() * timeRange;
+            schedule(getAffirmation(), randomDelay);
+        }
     } else if (frequency === 'morning') {
-      // Every morning at 5 AM
-      const now = new Date();
-      const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
-      let delay = morning.getTime() - now.getTime();
-      if (delay < 0) { // If it's already past 5 AM today
-        delay += 24 * 60 * 60 * 1000; // Schedule for tomorrow
-      }
-      schedule(getAffirmationForMood(mood), delay);
+        const scheduleMorning = () => {
+            const now = new Date();
+            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
+            let delay = morning.getTime() - now.getTime();
+            if (delay < 0) { // If it's already past 5 AM today
+                morning.setDate(morning.getDate() + 1);
+                delay = morning.getTime() - now.getTime();
+            }
+            const timeoutId = setTimeout(() => {
+                sendNotification(getAffirmation());
+                scheduleRecurring(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+            }, delay);
+            newTimeoutIds.push(timeoutId);
+        };
+        scheduleMorning();
     } else {
-        if (frequency === 'three') interval = 3 * 60 * 60 * 1000;
-        if (frequency === 'hourly') interval = 60 * 60 * 1000;
-        if (frequency === 'half') interval = 30 * 60 * 1000;
+        let interval = 0;
+        if (frequency === 'three') {
+            const scheduleThreeHours = () => {
+                const now = new Date();
+                const scheduleTimes = [5, 8, 11, 14, 17, 20, 23]; // 5am, 8am, 11am, 2pm, 5pm, 8pm, 11pm
+                scheduleTimes.forEach(hour => {
+                    const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+                    if (scheduleTime.getTime() > now.getTime()) {
+                        const delay = scheduleTime.getTime() - now.getTime();
+                        setTimeout(() => {
+                           sendNotification(getAffirmation());
+                           setInterval(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+                        }, delay)
+                    }
+                });
+            }
+            scheduleThreeHours();
+
+        } else if (frequency === 'hourly') {
+            interval = 60 * 60 * 1000;
+        } else if (frequency === 'half') {
+            interval = 30 * 60 * 1000;
+        }
 
         if (interval > 0) {
-            for (let i = 1; i <= 15; i++) {
-                schedule(getAffirmationForMood(mood), i * interval);
-            }
+            scheduleRecurring(() => sendNotification(getAffirmation()), interval);
         }
     }
   
@@ -778,7 +882,7 @@ const handleSaveSettings = async () => {
     const permissionGranted = await setupNotifications();
 
     if (permissionGranted) {
-        scheduleNotifications(scheduleType, currentMood);
+        scheduleNotifications(scheduleType);
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
         messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications enabled successfully!';
@@ -1423,7 +1527,7 @@ className="w-full h-full object-cover object-top"
 <div className="flex justify-between items-center mt-4">
 <button
 onClick={() => {
-const newAffirmation = getAffirmationForMood(currentMood);
+const newAffirmation = getAffirmation();
 setDailyAffirmation(newAffirmation);
 // Show success message
 const messageElement = document.createElement('div');
@@ -1547,63 +1651,6 @@ if (topic.name === 'More') {
 setShowMoreTopics(prev => !prev);
 } else {
 handleTopicSelect(topic.name);
-// Clear existing notification interval
-if (notificationIntervalId) {
-    notificationIntervalId.forEach(id => clearTimeout(id));
-}
-// Show topic-specific affirmations
-const topicAffirmations = {
-'Wealth': [
-'I attract abundance and prosperity effortlessly',
-'Money flows to me in expected and unexpected ways',
-'I am worthy of financial success and abundance'
-],
-'Health': [
-'My body is healing and getting stronger every day',
-'I am filled with energy and vitality',
-'I choose healthy habits that serve my wellbeing'
-],
-'Love': [
-'I am worthy of deep and meaningful love',
-'I attract loving and supportive relationships',
-'My heart is open to giving and receiving love'
-],
-'Career': [
-'I am confident in my professional abilities',
-'Success comes naturally to me in my career',
-'I attract amazing opportunities in my work'
-],
-'Confidence': [
-'I am confident and capable in all situations',
-'I trust my intuition and inner wisdom',
-'I radiate confidence and self-assurance'
-],
-'Spirituality': [
-'I am connected to my higher purpose',
-'Divine wisdom guides me in all I do',
-'I am aligned with universal energy'
-],
-'Motivation': [
-'I am driven to achieve my goals',
-'I take inspired action towards my dreams',
-'My determination knows no bounds'
-]
-};
-const affirmations = topicAffirmations[topic.name as keyof typeof topicAffirmations];
-if (affirmations) {
-const randomIndex = Math.floor(Math.random() * affirmations.length);
-setDailyAffirmation(affirmations[randomIndex]);
-// Show success message
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = `New ${topic.name} affirmation generated!`;
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}
 }
 }}
 className="flex flex-col items-center cursor-pointer !rounded-button"
@@ -1621,191 +1668,10 @@ selectedTopic === topic.name
 </div>
 {showMoreTopics && (
 <div className="grid grid-cols-4 gap-3 mb-6">
-{[
-{ name: 'Body & Mind', icon: 'fa-brain', affirmations: [
-'My body is strong and my mind is peaceful',
-'I nurture my body and mind with positive energy',
-'Every day I grow stronger in body and mind'
-]},
-{ name: 'Pregnancy', icon: 'fa-baby', affirmations: [
-'My body knows exactly how to nurture this new life',
-'I trust in the natural process of pregnancy',
-'I am creating a safe and loving space for my baby'
-]},
-{ name: 'Parenting', icon: 'fa-child', affirmations: [
-'I am a patient and loving parent',
-'I guide my children with wisdom and compassion',
-'I create beautiful memories with my family every day'
-]},
-{ name: 'Breakup Healing', icon: 'fa-heart-broken', affirmations: [
-'I release what no longer serves me with grace',
-'Every day I grow stronger and more whole',
-'I am worthy of deep and lasting love'
-]},
-{ name: 'Success Mindset', icon: 'fa-crown', affirmations: [
-'I am worthy of success and abundance',
-'Every challenge brings me closer to my goals',
-'Success flows to me naturally and effortlessly'
-]},
-{ name: 'Peace & Joy', icon: 'fa-dove', affirmations: [
-'I choose peace in every moment',
-'Joy flows through me naturally',
-'I radiate peace and happiness to others'
-]},
-{ name: 'True Love', icon: 'fa-heart', affirmations: [
-'I attract authentic and lasting love',
-'My heart is open to giving and receiving love',
-'I am worthy of deep, meaningful connections'
-]},
-{ name: 'Dream Home', icon: 'fa-home', affirmations: [
-'I am manifesting my perfect home',
-'My ideal living space is coming to me',
-'I create a peaceful and loving home environment'
-]},
-{ name: 'Let Go Fear', icon: 'fa-shield-alt', affirmations: [
-'I release all fears and embrace courage',
-'I am stronger than my fears',
-'Each day I grow more confident and fearless'
-]},
-{ name: 'Creative Flow', icon: 'fa-paint-brush', affirmations: [
-'Creativity flows through me effortlessly',
-'I am an endless source of creative ideas',
-'My creative expression inspires others'
-]},
-{ name: 'Positive Mind', icon: 'fa-smile-beam', affirmations: [
-'I choose positive thoughts and actions',
-'My mind is filled with uplifting ideas',
-'I attract positive energy and experiences'
-]},
-{ name: 'Relationship', icon: 'fa-users', affirmations: [
-'My relationships are harmonious and fulfilling',
-'I attract supportive and loving connections',
-'I communicate with clarity and compassion'
-]},
-{ name: 'Opportunities', icon: 'fa-door-open', affirmations: [
-'I am open to endless possibilities',
-'Opportunities flow to me naturally',
-'Every day brings new and exciting chances'
-]},
-{ name: 'Premium Clients', icon: 'fa-gem', affirmations: [
-'I attract ideal clients who value my work',
-'My services create tremendous value',
-'Success in business comes naturally to me'
-]},
-{ name: 'Business', icon: 'fa-briefcase', affirmations: [
-'My business grows and prospers every day',
-'I am a confident and successful entrepreneur',
-'I make wise business decisions effortlessly'
-]},
-{ name: 'Law Attraction', icon: 'fa-magnet', affirmations: [
-'I am a powerful manifestor',
-'The universe conspires to help me succeed',
-'I attract all my desires with ease'
-]},
-{ name: 'Positivity', icon: 'fa-sun', affirmations: [
-'I radiate positive energy to the world',
-'My positive mindset creates positive results',
-'I choose to see the good in every situation'
-]},
-{ name: 'Overthinking', icon: 'fa-brain', affirmations: [
-'My mind is calm and peaceful',
-'I trust my intuition and inner wisdom',
-'I release overthinking and embrace clarity'
-]},
-{ name: 'Inner Peace', icon: 'fa-peace', affirmations: [
-'I am at peace with myself and my surroundings',
-'Tranquility flows through me naturally',
-'I choose inner peace in every moment'
-]},
-{ name: 'Study Focus', icon: 'fa-book', affirmations: [
-'I absorb knowledge easily and effectively',
-'My mind is sharp and focused',
-'Learning comes naturally to me'
-]},
-{ name: 'Public Speaking', icon: 'fa-microphone', affirmations: [
-'I communicate with confidence and clarity',
-'My voice is powerful and inspiring',
-'I engage my audience effortlessly'
-]},
-{ name: 'Weight Goals', icon: 'fa-weight', affirmations: [
-'I achieve my ideal weight naturally',
-'My body is healthy and balanced',
-'I make healthy choices easily'
-]},
-{ name: 'Sleep Well', icon: 'fa-bed', affirmations: [
-'I fall asleep easily and peacefully',
-'My sleep is deep and rejuvenating',
-'I wake up refreshed and energized'
-]},
-{ name: 'Digital Detox', icon: 'fa-power-off', affirmations: [
-'I am present in the real world',
-'I control my digital habits',
-'I find joy in offline activities'
-]},
-{ name: 'Time Management', icon: 'fa-clock', affirmations: [
-'I use my time wisely and effectively',
-'I accomplish tasks with ease',
-'I maintain perfect work-life balance'
-]},
-{ name: 'Financial Freedom', icon: 'fa-piggy-bank', affirmations: [
-'I make smart financial decisions',
-'Money flows to me abundantly',
-'I am financially independent'
-]},
-{ name: 'Social Confidence', icon: 'fa-comments', affirmations: [
-'I connect with others naturally',
-'I am confident in social situations',
-'People enjoy my company'
-]},
-{ name: 'Travel Dreams', icon: 'fa-plane', affirmations: [
-'I explore the world freely',
-'Adventures come to me naturally',
-'I travel with joy and purpose'
-]},
-{ name: 'Stress Relief', icon: 'fa-cloud', affirmations: [
-'I release stress easily',
-'I remain calm under pressure',
-'Peace flows through me naturally'
-]},
-{ name: 'Career Growth', icon: 'fa-chart-line', affirmations: [
-'My career path is clear and rewarding',
-'I excel in my professional life',
-'Success comes naturally to me'
-]},
-{ name: 'Self Care', icon: 'fa-spa', affirmations: [
-'I prioritize my wellbeing',
-'I deserve time for self-care',
-'I nurture myself daily'
-]},
-{ name: 'Forgiveness', icon: 'fa-hands-helping', affirmations: [
-'I release all grudges with ease',
-'Forgiveness sets me free',
-'I choose peace over resentment'
-]},
-{ name: 'Mindful Eating', icon: 'fa-utensils', affirmations: [
-'I eat mindfully and healthily',
-'I nourish my body with good food',
-'I have a healthy relationship with food'
-]}
-].map((topic) => (
+{allTopics.filter(t => !topics.map(t2 => t2.name).includes(t.name)).map((topic) => (
 <button
 key={topic.name}
-onClick={() => {
-handleTopicSelect(topic.name);
-if (topic.affirmations) {
-const randomIndex = Math.floor(Math.random() * topic.affirmations.length);
-setDailyAffirmation(topic.affirmations[randomIndex]);
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = `New ${topic.name} affirmation generated!`;
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}
-}}
+onClick={() => handleTopicSelect(topic.name)}
 className="flex flex-col items-center cursor-pointer !rounded-button"
 >
 <div className={`w-14 h-14 rounded-full mb-1 flex items-center justify-center ${
