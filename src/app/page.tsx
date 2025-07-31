@@ -292,6 +292,13 @@ const Page: React.FC = () => {
     { emoji: '💪', label: 'Motivated' }
   ];
 
+  const applyNotificationSchedule = async (affirmation: string) => {
+    // This is a placeholder for the actual notification scheduling logic
+    // which is implemented on the dashboard page.
+    console.log("Scheduling notification for:", affirmation);
+  };
+  
+
   const updateAffirmation = (affirmation: string) => {
     setCurrentAffirmation(affirmation);
     localStorage.setItem('dailyAffirmation', affirmation);
@@ -313,10 +320,7 @@ const Page: React.FC = () => {
           clearTimeout(debounceTimeoutRef.current);
       }
       debounceTimeoutRef.current = setTimeout(() => {
-          // You would need to implement or import `applyNotificationSchedule` here
-          // For now, let's assume it exists and works like in the dashboard.
-          // applyNotificationSchedule(newAffirmation);
-          console.log("Scheduling notification for topic:", newAffirmation);
+          applyNotificationSchedule(newAffirmation);
       }, 500);
     }
   };
@@ -439,11 +443,7 @@ const Page: React.FC = () => {
           clearTimeout(debounceTimeoutRef.current);
       }
       debounceTimeoutRef.current = setTimeout(() => {
-          // This assumes a function `applyNotificationSchedule` exists and is accessible
-          // which is not the case in this file. This logic needs to be centralized
-          // or passed down. For now, logging the intent.
-          console.log("Scheduling notification for mood:", newAffirmation);
-          // applyNotificationSchedule(newAffirmation); 
+          applyNotificationSchedule(newAffirmation); 
       }, 500);
     }
   };

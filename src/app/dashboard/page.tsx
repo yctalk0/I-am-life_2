@@ -913,10 +913,8 @@ const getAffirmation = () => {
 // Send notification
 const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
-    const newAffirmation = getAffirmation();
-    updateAffirmation(newAffirmation); // Update state and local storage
     new Notification('Daily Affirmation', {
-        body: newAffirmation,
+        body: affirmation,
         icon: 'https://placehold.co/192x192.png'
     });
 }
