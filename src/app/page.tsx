@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Bell, User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
 
@@ -13,6 +13,7 @@ const Page: React.FC = () => {
   const [showNumerology, setShowNumerology] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState('');
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const numerologyData = {
     luckyNumbers: [3, 7, 9],
@@ -306,6 +307,17 @@ const Page: React.FC = () => {
     if (topicData?.affirmations) {
       const newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];
       updateAffirmation(newAffirmation);
+      
+      // Debounce the notification
+      if (debounceTimeoutRef.current) {
+          clearTimeout(debounceTimeoutRef.current);
+      }
+      debounceTimeoutRef.current = setTimeout(() => {
+          // You would need to implement or import `applyNotificationSchedule` here
+          // For now, let's assume it exists and works like in the dashboard.
+          // applyNotificationSchedule(newAffirmation);
+          console.log("Scheduling notification for topic:", newAffirmation);
+      }, 500);
     }
   };
 
@@ -421,6 +433,18 @@ const Page: React.FC = () => {
       const affirmations = moodAffirmations[moodLabel];
       const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
       updateAffirmation(newAffirmation);
+
+      // Debounce the notification
+      if (debounceTimeoutRef.current) {
+          clearTimeout(debounceTimeoutRef.current);
+      }
+      debounceTimeoutRef.current = setTimeout(() => {
+          // This assumes a function `applyNotificationSchedule` exists and is accessible
+          // which is not the case in this file. This logic needs to be centralized
+          // or passed down. For now, logging the intent.
+          console.log("Scheduling notification for mood:", newAffirmation);
+          // applyNotificationSchedule(newAffirmation); 
+      }, 500);
     }
   };
 

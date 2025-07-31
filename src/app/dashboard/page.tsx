@@ -1,7 +1,7 @@
 
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 
@@ -181,6 +181,8 @@ const moodAffirmations: { [key: string]: string[] } = {
     'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences."], //, "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Motivated': ["I am motivated and driven to achieve my goals.", "I am a magnet for success and opportunities.", "I am a source of motivation and inspiration to others." ] //, "I am a powerful creator, and I am creating a life of motivation and achievement.", "I am the architect of my own destiny, and I am building a future that is full of success and fulfillment." ]
   };
+
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
 useEffect(() => {
     // Set formattedDate on the client side to avoid hydration mismatch
@@ -769,24 +771,29 @@ const updateAffirmation = (affirmation: string) => {
     localStorage.setItem('dailyAffirmation', affirmation);
 };
 
-// Handle mood selection
 const handleMoodSelect = (mood: string) => {
     setCurrentMood(mood);
-    setSelectedTopic(''); 
+    setSelectedTopic('');
     localStorage.setItem('currentMood', mood);
     localStorage.removeItem('selectedTopic');
 
     const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
     updateAffirmation(newAffirmation);
-    setTopicAffirmations([]); 
-    applyNotificationSchedule(newAffirmation);
+    setTopicAffirmations([]);
+
+    // Debounce the notification
+    if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+    }
+    debounceTimeoutRef.current = setTimeout(() => {
+        applyNotificationSchedule(newAffirmation);
+    }, 500); // 500ms debounce time
 };
 
-// Handle topic selection
 const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
-    setCurrentMood(''); 
+    setCurrentMood('');
     localStorage.setItem('selectedTopic', topicName);
     localStorage.removeItem('currentMood');
     const topicData = allTopics.find(t => t.name === topicName);
@@ -795,7 +802,7 @@ const handleTopicSelect = (topicName: string) => {
     if (affirmations && affirmations.length > 0) {
         const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
         updateAffirmation(newAffirmation);
-        setTopicAffirmations(affirmations); 
+        setTopicAffirmations(affirmations);
 
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -807,7 +814,13 @@ const handleTopicSelect = (topicName: string) => {
             setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 2000);
 
-        applyNotificationSchedule(newAffirmation);
+        // Debounce the notification
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+        debounceTimeoutRef.current = setTimeout(() => {
+            applyNotificationSchedule(newAffirmation);
+        }, 500); // 500ms debounce time
     }
 };
 
@@ -863,7 +876,6 @@ const setupNotifications = async () => {
     return false;
   };
 
-// Get affirmation based on current mood or topic
 const getAffirmation = () => {
     const storedTopic = localStorage.getItem('selectedTopic');
     const storedMood = localStorage.getItem('currentMood');
@@ -875,8 +887,21 @@ const getAffirmation = () => {
             affirmations = topicData.affirmations;
         }
     } else if (storedMood) {
-        affirmations = moodAffirmations[storedMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+        affirmations = moodAffirmations[storedMood as keyof typeof moodAffirmations] || [];
     }
+    
+    // If we still don't have affirmations, fall back to the current state
+    if (affirmations.length === 0) {
+        if (selectedTopic) {
+             const topicData = allTopics.find(t => t.name === selectedTopic);
+             if (topicData && topicData.affirmations) {
+                affirmations = topicData.affirmations;
+             }
+        } else if (currentMood) {
+            affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+        }
+    }
+
 
     if (affirmations.length === 0) {
         // Fallback if no affirmations are found
@@ -884,13 +909,16 @@ const getAffirmation = () => {
     }
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
+
 // Send notification
 const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
-new Notification('Daily Affirmation', {
-body: affirmation,
-icon: 'https://placehold.co/192x192.png'
-});
+    const newAffirmation = getAffirmation();
+    updateAffirmation(newAffirmation); // Update state and local storage
+    new Notification('Daily Affirmation', {
+        body: newAffirmation,
+        icon: 'https://placehold.co/192x192.png'
+    });
 }
 };
 
