@@ -827,8 +827,6 @@ const setupNotifications = async () => {
 
 // Get affirmation based on current mood or topic
 const getAffirmation = () => {
-    // This function will get a *new* random affirmation, which is not what we want for notifications.
-    // The notification should send the *currently displayed* affirmation.
     const affirmations = topicAffirmations.length > 0 ? topicAffirmations : moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
@@ -850,15 +848,25 @@ const scheduleNotifications = (frequency: string) => {
   
     const newTimeoutIds: NodeJS.Timeout[] = [];
   
+    const sendAndSchedule = (affirmation: string) => {
+      sendNotification(affirmation);
+    };
+
     const schedule = (affirmation: string, delay: number) => {
-      const timeoutId = setTimeout(() => sendNotification(affirmation), delay);
-      newTimeoutIds.push(timeoutId);
+        const timeoutId = setTimeout(() => sendAndSchedule(affirmation), delay);
+        newTimeoutIds.push(timeoutId);
     };
 
     const scheduleRecurring = (task: () => void, interval: number) => {
         const timeoutId = setInterval(task, interval);
         newTimeoutIds.push(timeoutId);
     }
+
+    const recurringTask = () => {
+        const newAffirmation = getAffirmation();
+        updateAffirmation(newAffirmation);
+        sendNotification(newAffirmation);
+    };
   
     // First notification in 15 seconds
     schedule(dailyAffirmation, 15 * 1000);
@@ -871,7 +879,8 @@ const scheduleNotifications = (frequency: string) => {
 
         for (let i = 0; i < count; i++) {
             const randomDelay = Math.random() * timeRange;
-            schedule(getAffirmation(), randomDelay); // This should probably use dailyAffirmation if we want it to be consistent for the day
+            const timeoutId = setTimeout(recurringTask, randomDelay);
+            newTimeoutIds.push(timeoutId);
         }
     } else if (frequency === 'morning') {
         const scheduleMorning = () => {
@@ -883,8 +892,8 @@ const scheduleNotifications = (frequency: string) => {
                 delay = morning.getTime() - now.getTime();
             }
             const timeoutId = setTimeout(() => {
-                sendNotification(dailyAffirmation);
-                scheduleRecurring(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+                sendAndSchedule(dailyAffirmation);
+                scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
             }, delay);
             newTimeoutIds.push(timeoutId);
         };
@@ -900,8 +909,8 @@ const scheduleNotifications = (frequency: string) => {
                     if (scheduleTime.getTime() > now.getTime()) {
                         const delay = scheduleTime.getTime() - now.getTime();
                         const timeoutId = setTimeout(() => {
-                           sendNotification(getAffirmation());
-                           const intervalId = setInterval(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+                           recurringTask();
+                           const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
                            newTimeoutIds.push(intervalId);
                         }, delay)
                         newTimeoutIds.push(timeoutId);
@@ -917,7 +926,7 @@ const scheduleNotifications = (frequency: string) => {
         }
 
         if (interval > 0) {
-            scheduleRecurring(() => sendNotification(getAffirmation()), interval);
+            scheduleRecurring(recurringTask, interval);
         }
     }
   
@@ -973,19 +982,17 @@ useEffect(() => {
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
-        if (notificationIntervalId) {
-            notificationIntervalId.forEach(id => clearTimeout(id));
-            notificationIntervalId.forEach(id => clearInterval(id));
-        }
+        notificationIntervalId.forEach(id => clearTimeout(id));
+        notificationIntervalId.forEach(id => clearInterval(id));
         window.removeEventListener('storage', handleStorageChange);
     };
-}, [notificationIntervalId]);
+}, []);
 
 useEffect(() => {
     if (dailyAffirmation) { // Ensure dailyAffirmation is set before scheduling
         applyNotificationSchedule();
     }
-}, [scheduleType, dailyAffirmation]);
+}, [scheduleType]);
 
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
