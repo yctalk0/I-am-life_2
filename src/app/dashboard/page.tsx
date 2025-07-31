@@ -736,12 +736,20 @@ const updateAffirmation = (affirmation: string) => {
 };
 
 // Handle mood selection
-const handleMoodSelect = (mood: string) => {
-setCurrentMood(mood);
+const handleMoodSelect = async (mood: string) => {
+    setCurrentMood(mood);
+    setSelectedTopic(''); // Clear topic when mood is selected
+    const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+    updateAffirmation(newAffirmation);
+    setTopicAffirmations([]); // Clear topic affirmations
+    await applyNotificationSchedule();
 };
+
 // Handle topic selection
-const handleTopicSelect = (topicName: string) => {
+const handleTopicSelect = async (topicName: string) => {
     setSelectedTopic(topicName);
+    setCurrentMood(''); // Clear mood when topic is selected
     const topicData = allTopics.find(t => t.name === topicName);
     const affirmations = topicData?.affirmations;
 
@@ -750,9 +758,6 @@ const handleTopicSelect = (topicName: string) => {
         const newAffirmation = affirmations[randomIndex];
         updateAffirmation(newAffirmation);
         setTopicAffirmations(affirmations); 
-
-        // Send first notification after 15 seconds
-        setTimeout(() => sendNotification(newAffirmation), 15000);
 
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -763,8 +768,11 @@ const handleTopicSelect = (topicName: string) => {
             messageElement.classList.remove('opacity-100');
             setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 2000);
+
+        await applyNotificationSchedule();
     }
 };
+
 // Handle share
 const handleShare = (platform: string) => {
 // In a real app, this would implement the actual sharing functionality
@@ -835,6 +843,7 @@ icon: 'https://placehold.co/192x192.png'
 const scheduleNotifications = (frequency: string) => {
     // Clear any previously scheduled notifications
     notificationIntervalId.forEach(id => clearTimeout(id));
+    notificationIntervalId.forEach(id => clearInterval(id));
     setNotificationIntervalId([]);
   
     const newTimeoutIds: NodeJS.Timeout[] = [];
@@ -888,10 +897,12 @@ const scheduleNotifications = (frequency: string) => {
                     const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
                     if (scheduleTime.getTime() > now.getTime()) {
                         const delay = scheduleTime.getTime() - now.getTime();
-                        setTimeout(() => {
+                        const timeoutId = setTimeout(() => {
                            sendNotification(getAffirmation());
-                           setInterval(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+                           const intervalId = setInterval(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
+                           newTimeoutIds.push(intervalId);
                         }, delay)
+                        newTimeoutIds.push(timeoutId);
                     }
                 });
             }
@@ -911,16 +922,13 @@ const scheduleNotifications = (frequency: string) => {
     setNotificationIntervalId(newTimeoutIds);
   };
   
-
-// Handle schedule settings save
-const handleSaveSettings = async () => {
+const applyNotificationSchedule = async () => {
     const permissionGranted = await setupNotifications();
-
     if (permissionGranted) {
         scheduleNotifications(scheduleType);
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
-        messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications enabled successfully!';
+        messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications updated successfully!';
         document.body.appendChild(messageElement);
         setTimeout(() => messageElement.classList.add('opacity-100'), 100);
         setTimeout(() => {
@@ -930,7 +938,7 @@ const handleSaveSettings = async () => {
     } else {
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-        messageElement.textContent = 'Please enable notifications to save settings.';
+        messageElement.textContent = 'Please enable notifications to update settings.';
         document.body.appendChild(messageElement);
         setTimeout(() => messageElement.classList.add('opacity-100'), 100);
         setTimeout(() => {
@@ -938,6 +946,12 @@ const handleSaveSettings = async () => {
             setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 3000);
     }
+};
+
+
+// Handle schedule settings save
+const handleSaveSettings = async () => {
+    await applyNotificationSchedule();
 };
 // Clean up on component unmount
 useEffect(() => {
@@ -959,6 +973,7 @@ useEffect(() => {
     return () => {
         if (notificationIntervalId) {
             notificationIntervalId.forEach(id => clearTimeout(id));
+            notificationIntervalId.forEach(id => clearInterval(id));
         }
         window.removeEventListener('storage', handleStorageChange);
     };
@@ -1254,7 +1269,7 @@ return;
 const submitBtn = document.getElementById('reply-submit-btn');
 if (submitBtn) {
 submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-submitBtn.disabled = true;
+(submitBtn as HTMLButtonElement).disabled = true;
 }
 // Simulate API call delay
 await new Promise(resolve => setTimeout(resolve, 1000));
@@ -1312,7 +1327,7 @@ textarea.value = '';
 }
 if (submitBtn) {
 submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
-submitBtn.disabled = false;
+(submitBtn as HTMLButtonElement).disabled = false;
 }
 }}
 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#00ffcc] opacity-80 hover:opacity-100 disabled:opacity-50"
@@ -2822,5 +2837,3 @@ Set Timer
 );
 };
 export default App;
-
-    
