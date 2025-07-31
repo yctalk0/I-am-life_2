@@ -355,9 +355,37 @@ const Page: React.FC = () => {
       updateAffirmation(randomAffirmation);
     }
 
+    const storedMood = localStorage.getItem('currentMood');
+    if (storedMood) {
+      const moodIndex = moods.findIndex(m => m.label === storedMood);
+      if (moodIndex !== -1) {
+        setSelectedMood(moodIndex);
+      }
+    }
+
+    const storedTopic = localStorage.getItem('selectedTopic');
+    if (storedTopic) {
+      setSelectedTopic(storedTopic);
+      // If a topic is stored, we deselect the mood
+      if (storedMood) {
+        setSelectedMood(-1);
+      }
+    }
+
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'dailyAffirmation' && event.newValue) {
         setCurrentAffirmation(event.newValue);
+      }
+      if (event.key === 'currentMood' && event.newValue) {
+        const moodIndex = moods.findIndex(m => m.label === event.newValue);
+        if (moodIndex !== -1) {
+          setSelectedMood(moodIndex);
+          setSelectedTopic(''); // Clear topic when mood changes
+        }
+      }
+      if (event.key === 'selectedTopic' && event.newValue) {
+        setSelectedTopic(event.newValue);
+        setSelectedMood(-1); // Clear mood when topic changes
       }
     };
 
@@ -381,9 +409,15 @@ const Page: React.FC = () => {
 
   const handleMoodClick = (index: number) => {
     if (selectedMood !== index) {
+      const moodLabel = moods[index].label;
       setSelectedMood(index);
-      setSelectedTopic(''); // Deselect topic
-      getNewAffirmation();
+      setSelectedTopic(''); 
+      localStorage.setItem('currentMood', moodLabel);
+      localStorage.removeItem('selectedTopic');
+      
+      const affirmations = moodAffirmations[moodLabel];
+      const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+      updateAffirmation(newAffirmation);
     }
   };
 

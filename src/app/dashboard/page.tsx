@@ -519,13 +519,41 @@ const moods = [
 ];
 // Topics for affirmations
 const topics = [
-{ name: 'Wealth', icon: 'fa-coins', prompt: 'A golden coin with rays of light, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, wealth symbol, prosperity representation, financial success icon, money management, abundance visualization, economic growth imagery, investment concept' },
-{ name: 'Health', icon: 'fa-heart-pulse', prompt: 'A vibrant red heart with a pulse line, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, health symbol, wellness representation, vitality icon, physical fitness, medical concept, healthcare imagery, wellbeing visualization' },
-{ name: 'Love', icon: 'fa-heart', prompt: 'A soft pink heart with gentle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, love symbol, relationship representation, romance icon, emotional connection, affection concept, partnership imagery, compassion visualization' },
-{ name: 'Career', icon: 'fa-briefcase', prompt: 'A professional briefcase with subtle details, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, career symbol, professional representation, business icon, work concept, job imagery, professional growth visualization, success indicator' },
-{ name: 'Confidence', icon: 'fa-bolt', prompt: 'A dynamic lightning bolt with energy waves, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, confidence symbol, strength representation, power icon, self-assurance concept, courage imagery, personal growth visualization, empowerment indicator' },
-{ name: 'Spirituality', icon: 'fa-spa', prompt: 'A serene lotus flower with subtle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, spirituality symbol, mindfulness representation, meditation icon, inner peace concept, zen imagery, spiritual growth visualization, enlightenment indicator' },
-{ name: 'Motivation', icon: 'fa-fire', prompt: 'A vibrant flame with dynamic movement, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, motivation symbol, drive representation, passion icon, determination concept, ambition imagery, goal achievement visualization, inspiration indicator' },
+{ name: 'Wealth', icon: 'fa-coins', prompt: 'A golden coin with rays of light, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, wealth symbol, prosperity representation, financial success icon, money management, abundance visualization, economic growth imagery, investment concept', affirmations: [
+        'I am a magnet for wealth and abundance.',
+        'Money flows to me easily and effortlessly.',
+        'I am financially free and secure.'
+    ] },
+{ name: 'Health', icon: 'fa-heart-pulse', prompt: 'A vibrant red heart with a pulse line, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, health symbol, wellness representation, vitality icon, physical fitness, medical concept, healthcare imagery, wellbeing visualization', affirmations: [
+        'My body is healthy, vibrant, and full of energy.',
+        'I nourish my body with healthy food and positive thoughts.',
+        'I am grateful for my strong and healthy body.'
+    ] },
+{ name: 'Love', icon: 'fa-heart', prompt: 'A soft pink heart with gentle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, love symbol, relationship representation, romance icon, emotional connection, affection concept, partnership imagery, compassion visualization', affirmations: [
+        'I am worthy of love and I attract it into my life.',
+        'My heart is open to giving and receiving love.',
+        'I am surrounded by loving and supportive relationships.'
+    ] },
+{ name: 'Career', icon: 'fa-briefcase', prompt: 'A professional briefcase with subtle details, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, career symbol, professional representation, business icon, work concept, job imagery, professional growth visualization, success indicator', affirmations: [
+        'I am successful and fulfilled in my career.',
+        'I attract new opportunities and promotions.',
+        'I am confident in my skills and abilities.'
+    ] },
+{ name: 'Confidence', icon: 'fa-bolt', prompt: 'A dynamic lightning bolt with energy waves, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, confidence symbol, strength representation, power icon, self-assurance concept, courage imagery, personal growth visualization, empowerment indicator', affirmations: [
+        'I believe in myself and my abilities.',
+        'I am confident, courageous, and strong.',
+        'I can achieve anything I set my mind to.'
+    ] },
+{ name: 'Spirituality', icon: 'fa-spa', prompt: 'A serene lotus flower with subtle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, spirituality symbol, mindfulness representation, meditation icon, inner peace concept, zen imagery, spiritual growth visualization, enlightenment indicator', affirmations: [
+        'I am connected to the universe and its infinite wisdom.',
+        'I am at peace with myself and the world around me.',
+        'My spiritual practice brings me joy and fulfillment.'
+    ] },
+{ name: 'Motivation', icon: 'fa-fire', prompt: 'A vibrant flame with dynamic movement, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, motivation symbol, drive representation, passion icon, determination concept, ambition imagery, goal achievement visualization, inspiration indicator', affirmations: [
+        'I am motivated, focused, and determined to succeed.',
+        'I am inspired to take action towards my goals.',
+        'I have the power to create the life I desire.'
+    ] },
 ];
 
 const allTopics = [
@@ -739,6 +767,9 @@ const updateAffirmation = (affirmation: string) => {
 const handleMoodSelect = async (mood: string) => {
     setCurrentMood(mood);
     setSelectedTopic(''); // Clear topic when mood is selected
+    localStorage.setItem('currentMood', mood);
+    localStorage.removeItem('selectedTopic');
+
     const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
     updateAffirmation(newAffirmation);
@@ -750,6 +781,8 @@ const handleMoodSelect = async (mood: string) => {
 const handleTopicSelect = async (topicName: string) => {
     setSelectedTopic(topicName);
     setCurrentMood(''); // Clear mood when topic is selected
+    localStorage.setItem('selectedTopic', topicName);
+    localStorage.removeItem('currentMood');
     const topicData = allTopics.find(t => t.name === topicName);
     const affirmations = topicData?.affirmations;
 
@@ -826,24 +859,22 @@ const setupNotifications = async () => {
 
 // Get affirmation based on current mood or topic
 const getAffirmation = () => {
+    const storedTopic = localStorage.getItem('selectedTopic');
+    const storedMood = localStorage.getItem('currentMood');
+
     let affirmations: string[] = [];
-    if (selectedTopic) {
-        const topicData = allTopics.find(t => t.name === selectedTopic);
+    if (storedTopic) {
+        const topicData = allTopics.find(t => t.name === storedTopic);
         if (topicData && topicData.affirmations) {
             affirmations = topicData.affirmations;
         }
-    } else if (currentMood) {
-        affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    } else if (storedMood) {
+        affirmations = moodAffirmations[storedMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     }
 
     if (affirmations.length === 0) {
-        // Fallback if no affirmations are found for the selected topic
-        const topicData = allTopics.find(t => t.name === "Health");
-        if (topicData && topicData.affirmations) {
-          affirmations = topicData.affirmations;
-        } else {
-          return "Have a wonderful day!";
-        }
+        // Fallback if no affirmations are found
+        return "Have a wonderful day!";
     }
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
@@ -865,12 +896,14 @@ const scheduleNotifications = (frequency: string) => {
   
     const newTimeoutIds: NodeJS.Timeout[] = [];
   
-    const sendAndSchedule = (affirmation: string) => {
-      sendNotification(affirmation);
+    const recurringTask = () => {
+        const newAffirmation = getAffirmation();
+        updateAffirmation(newAffirmation);
+        sendNotification(newAffirmation);
     };
 
-    const schedule = (affirmation: string, delay: number) => {
-        const timeoutId = setTimeout(() => sendAndSchedule(affirmation), delay);
+    const schedule = (delay: number) => {
+        const timeoutId = setTimeout(recurringTask, delay);
         newTimeoutIds.push(timeoutId);
     };
 
@@ -878,15 +911,9 @@ const scheduleNotifications = (frequency: string) => {
         const timeoutId = setInterval(task, interval);
         newTimeoutIds.push(timeoutId);
     }
-
-    const recurringTask = () => {
-        const newAffirmation = getAffirmation();
-        updateAffirmation(newAffirmation);
-        sendNotification(newAffirmation);
-    };
   
     // First notification in 15 seconds
-    schedule(getAffirmation(), 15 * 1000);
+    schedule(15 * 1000);
   
     if (frequency === 'random') {
         const startTime = 4 * 60 * 60 * 1000; // 4 AM
@@ -896,8 +923,7 @@ const scheduleNotifications = (frequency: string) => {
 
         for (let i = 0; i < count; i++) {
             const randomDelay = Math.random() * timeRange;
-            const timeoutId = setTimeout(recurringTask, randomDelay);
-            newTimeoutIds.push(timeoutId);
+            schedule(randomDelay);
         }
     } else if (frequency === 'morning') {
         const scheduleMorning = () => {
@@ -909,7 +935,7 @@ const scheduleNotifications = (frequency: string) => {
                 delay = morning.getTime() - now.getTime();
             }
             const timeoutId = setTimeout(() => {
-                sendAndSchedule(dailyAffirmation);
+                recurringTask();
                 scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
             }, delay);
             newTimeoutIds.push(timeoutId);
@@ -962,7 +988,7 @@ const applyNotificationSchedule = async () => {
 const handleSaveSettings = async () => {
     await applyNotificationSchedule();
 };
-// Clean up on component unmount
+
 useEffect(() => {
     const storedAffirmation = localStorage.getItem('dailyAffirmation');
     if (storedAffirmation) {
@@ -971,13 +997,40 @@ useEffect(() => {
         updateAffirmation('I am capable of achieving anything I set my mind to. My potential is limitless.');
     }
 
+    const storedMood = localStorage.getItem('currentMood');
+    if (storedMood) {
+        setCurrentMood(storedMood);
+    }
+
+    const storedTopic = localStorage.getItem('selectedTopic');
+    if (storedTopic) {
+        setSelectedTopic(storedTopic);
+        // If a topic is stored, we clear the mood
+        if (storedMood) {
+          setCurrentMood('');
+        }
+    }
+    
     const handleStorageChange = (event: StorageEvent) => {
         if (event.key === 'dailyAffirmation' && event.newValue) {
             setDailyAffirmation(event.newValue);
         }
+        if (event.key === 'currentMood' && event.newValue) {
+            setCurrentMood(event.newValue);
+            setSelectedTopic(''); // Clear topic when mood changes
+        }
+        if (event.key === 'selectedTopic' && event.newValue) {
+            setSelectedTopic(event.newValue);
+            setCurrentMood(''); // Clear mood when topic changes
+        }
     };
 
     window.addEventListener('storage', handleStorageChange);
+    
+    // Initial schedule setup
+    if (dailyAffirmation) {
+        applyNotificationSchedule();
+    }
 
     return () => {
         notificationIntervalId.forEach(id => clearTimeout(id));
@@ -1321,9 +1374,9 @@ newReply.innerHTML = `
 </div>
 <div class="flex-1">
 <div class="flex items-center gap-2 mb-1">
-<h4 className="text-white font-medium">You</h4>
-<span className="text-white/40 text-sm">•</span>
-<span className="text-white/40 text-sm">Just now</span>
+<h4 class="text-white font-medium">You</h4>
+<span class="text-white/40 text-sm">•</span>
+<span class="text-white/40 text-sm">Just now</span>
 </div>
 <p class="text-white/80 text-sm mb-3">${replyContent}</p>
 <div class="flex items-center gap-4">
