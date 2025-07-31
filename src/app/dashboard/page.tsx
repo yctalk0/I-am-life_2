@@ -11,6 +11,8 @@ const [currentMood, setCurrentMood] = useState('Neutral');
 const [activeTab, setActiveTab] = useState('auto');
 const [isSessionActive, setIsSessionActive] = useState(false);
 const [sessionTimer, setSessionTimer] = useState<NodeJS.Timeout | null>(null);
+const [formattedDate, setFormattedDate] = useState('');
+
 const mirrorWorkSteps = [
 {
 title: 'Preparation',
@@ -180,28 +182,34 @@ const moodAffirmations: { [key: string]: string[] } = {
   };
 
 useEffect(() => {
-const handleClickOutside = (event: MouseEvent) => {
-// Handle notification dropdown
-const notificationDropdown = document.getElementById('notification-dropdown');
-const notificationBell = document.getElementById('notification-bell');
-if (notificationDropdown && notificationBell &&
-!notificationDropdown.contains(event.target as Node) &&
-!notificationBell.contains(event.target as Node)) {
-notificationDropdown.classList.add('hidden');
-}
-// Handle schedule dropdown
-const scheduleDropdown = document.getElementById('schedule-dropdown');
-const scheduleSelector = document.getElementById('schedule-selector');
-if (scheduleDropdown && scheduleSelector &&
-!scheduleDropdown.contains(event.target as Node) &&
-!scheduleSelector.contains(event.target as Node)) {
-scheduleDropdown.classList.add('hidden');
-}
-};
-document.addEventListener('click', handleClickOutside);
-return () => {
-document.removeEventListener('click', handleClickOutside);
-};
+    // Set formattedDate on the client side to avoid hydration mismatch
+    const today = new Date();
+    const options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
+    setFormattedDate(today.toLocaleDateString('en-US', options));
+
+
+    const handleClickOutside = (event: MouseEvent) => {
+        // Handle notification dropdown
+        const notificationDropdown = document.getElementById('notification-dropdown');
+        const notificationBell = document.getElementById('notification-bell');
+        if (notificationDropdown && notificationBell &&
+            !notificationDropdown.contains(event.target as Node) &&
+            !notificationBell.contains(event.target as Node)) {
+            notificationDropdown.classList.add('hidden');
+        }
+        // Handle schedule dropdown
+        const scheduleDropdown = document.getElementById('schedule-dropdown');
+        const scheduleSelector = document.getElementById('schedule-selector');
+        if (scheduleDropdown && scheduleSelector &&
+            !scheduleDropdown.contains(event.target as Node) &&
+            !scheduleSelector.contains(event.target as Node)) {
+            scheduleDropdown.classList.add('hidden');
+        }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+        document.removeEventListener('click', handleClickOutside);
+    };
 }, []);
 const toggleSelectedDay = (day: string) => {
 setSelectedDays(prev =>
@@ -484,10 +492,7 @@ const contacts = [
 { id: 'contact-11', name: 'Aisha Khan', phone: '+91 9876543220', avatar: 'AK' },
 { id: 'contact-12', name: 'Rohan Kapoor', phone: '+91 9876543221', avatar: 'RK' }
 ];
-// Get current date
-const today = new Date();
-const options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
-const formattedDate = today.toLocaleDateString('en-US', options);
+
 // Daily affirmation
 const [dailyAffirmation, setDailyAffirmation] = useState('');
 // Mood options with emojis
