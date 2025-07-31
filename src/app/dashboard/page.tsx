@@ -978,6 +978,13 @@ useEffect(() => {
         window.removeEventListener('storage', handleStorageChange);
     };
 }, [notificationIntervalId]);
+
+useEffect(() => {
+    if (currentMood || selectedTopic) {
+        applyNotificationSchedule();
+    }
+}, [scheduleType]);
+
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
 {/* Nav Bar */}
