@@ -12,6 +12,7 @@ const Page: React.FC = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showNumerology, setShowNumerology] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState('');
 
   const numerologyData = {
     luckyNumbers: [3, 7, 9],
@@ -45,6 +46,210 @@ const Page: React.FC = () => {
     'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences."], //, "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
     'Motivated': ["I am motivated and driven to achieve my goals.", "I am a magnet for success and opportunities.", "I am a source of motivation and inspiration to others." ] //, "I am a powerful creator, and I am creating a life of motivation and achievement.", "I am the architect of my own destiny, and I am building a future that is full of success and fulfillment." ]
   };
+
+    const allTopics = [
+    { name: 'Wealth', icon: 'fa-coins', affirmations: [
+        'I am a magnet for wealth and abundance.',
+        'Money flows to me easily and effortlessly.',
+        'I am financially free and secure.'
+    ] },
+    { name: 'Health', icon: 'fa-heart-pulse', affirmations: [
+        'My body is healthy, vibrant, and full of energy.',
+        'I nourish my body with healthy food and positive thoughts.',
+        'I am grateful for my strong and healthy body.'
+    ] },
+    { name: 'Love', icon: 'fa-heart', affirmations: [
+        'I am worthy of love and I attract it into my life.',
+        'My heart is open to giving and receiving love.',
+        'I am surrounded by loving and supportive relationships.'
+    ] },
+    { name: 'Career', icon: 'fa-briefcase', affirmations: [
+        'I am successful and fulfilled in my career.',
+        'I attract new opportunities and promotions.',
+        'I am confident in my skills and abilities.'
+    ] },
+    { name: 'Confidence', icon: 'fa-bolt', affirmations: [
+        'I believe in myself and my abilities.',
+        'I am confident, courageous, and strong.',
+        'I can achieve anything I set my mind to.'
+    ] },
+    { name: 'Spirituality', icon: 'fa-spa', affirmations: [
+        'I am connected to the universe and its infinite wisdom.',
+        'I am at peace with myself and the world around me.',
+        'My spiritual practice brings me joy and fulfillment.'
+    ] },
+    { name: 'Motivation', icon: 'fa-fire', affirmations: [
+        'I am motivated, focused, and determined to succeed.',
+        'I am inspired to take action towards my goals.',
+        'I have the power to create the life I desire.'
+    ] },
+    { name: 'Body & Mind', icon: 'fa-brain', affirmations: [
+    'My body is strong and my mind is peaceful',
+    'I nurture my body and mind with positive energy',
+    'Every day I grow stronger in body and mind'
+    ]},
+    { name: 'Pregnancy', icon: 'fa-baby', affirmations: [
+    'My body knows exactly how to nurture this new life',
+    'I trust in the natural process of pregnancy',
+    'I am creating a safe and loving space for my baby'
+    ]},
+    { name: 'Parenting', icon: 'fa-child', affirmations: [
+    'I am a patient and loving parent',
+    'I guide my children with wisdom and compassion',
+    'I create beautiful memories with my family every day'
+    ]},
+    { name: 'Breakup Healing', icon: 'fa-heart-broken', affirmations: [
+    'I release what no longer serves me with grace',
+    'Every day I grow stronger and more whole',
+    'I am worthy of deep and lasting love'
+    ]},
+    { name: 'Success Mindset', icon: 'fa-crown', affirmations: [
+    'I am worthy of success and abundance',
+    'Every challenge brings me closer to my goals',
+    'Success flows to me naturally and effortlessly'
+    ]},
+    { name: 'Peace & Joy', icon: 'fa-dove', affirmations: [
+    'I choose peace in every moment',
+    'Joy flows through me naturally',
+    'I radiate peace and happiness to others'
+    ]},
+    { name: 'True Love', icon: 'fa-heart', affirmations: [
+    'I attract authentic and lasting love',
+    'My heart is open to giving and receiving love',
+    'I am worthy of deep, meaningful connections'
+    ]},
+    { name: 'Dream Home', icon: 'fa-home', affirmations: [
+    'I am manifesting my perfect home',
+    'My ideal living space is coming to me',
+    'I create a peaceful and loving home environment'
+    ]},
+    { name: 'Let Go Fear', icon: 'fa-shield-alt', affirmations: [
+    'I release all fears and embrace courage',
+    'I am stronger than my fears',
+    'Each day I grow more confident and fearless'
+    ]},
+    { name: 'Creative Flow', icon: 'fa-paint-brush', affirmations: [
+    'Creativity flows through me effortlessly',
+    'I am an endless source of creative ideas',
+    'My creative expression inspires others'
+    ]},
+    { name: 'Positive Mind', icon: 'fa-smile-beam', affirmations: [
+    'I choose positive thoughts and actions',
+    'My mind is filled with uplifting ideas',
+
+    'I attract positive energy and experiences'
+    ]},
+    { name: 'Relationship', icon: 'fa-users', affirmations: [
+    'My relationships are harmonious and fulfilling',
+    'I attract supportive and loving connections',
+    'I communicate with clarity and compassion'
+    ]},
+    { name: 'Opportunities', icon: 'fa-door-open', affirmations: [
+    'I am open to endless possibilities',
+    'Opportunities flow to me naturally',
+    'Every day brings new and exciting chances'
+    ]},
+    { name: 'Premium Clients', icon: 'fa-gem', affirmations: [
+    'I attract ideal clients who value my work',
+    'My services create tremendous value',
+    'Success in business comes naturally to me'
+    ]},
+    { name: 'Business', icon: 'fa-briefcase', affirmations: [
+    'My business grows and prospers every day',
+    'I am a confident and successful entrepreneur',
+    'I make wise business decisions effortlessly'
+    ]},
+    { name: 'Law Attraction', icon: 'fa-magnet', affirmations: [
+    'I am a powerful manifestor',
+    'The universe conspires to help me succeed',
+    'I attract all my desires with ease'
+    ]},
+    { name: 'Positivity', icon: 'fa-sun', affirmations: [
+    'I radiate positive energy to the world',
+    'My positive mindset creates positive results',
+    'I choose to see the good in every situation'
+    ]},
+    { name: 'Overthinking', icon: 'fa-brain', affirmations: [
+    'My mind is calm and peaceful',
+    'I trust my intuition and inner wisdom',
+    'I release overthinking and embrace clarity'
+    ]},
+    { name: 'Inner Peace', icon: 'fa-peace', affirmations: [
+    'I am at peace with myself and my surroundings',
+    'Tranquility flows through me naturally',
+    'I choose inner peace in every moment'
+    ]},
+    { name: 'Study Focus', icon: 'fa-book', affirmations: [
+    'I absorb knowledge easily and effectively',
+    'My mind is sharp and focused',
+    'Learning comes naturally to me'
+    ]},
+    { name: 'Public Speaking', icon: 'fa-microphone', affirmations: [
+    'I communicate with confidence and clarity',
+    'My voice is powerful and inspiring',
+    'I engage my audience effortlessly'
+    ]},
+    { name: 'Weight Goals', icon: 'fa-weight', affirmations: [
+    'I achieve my ideal weight naturally',
+    'My body is healthy and balanced',
+    'I make healthy choices easily'
+    ]},
+    { name: 'Sleep Well', icon: 'fa-bed', affirmations: [
+    'I fall asleep easily and peacefully',
+    'My sleep is deep and rejuvenating',
+    'I wake up refreshed and energized'
+    ]},
+    { name: 'Digital Detox', icon: 'fa-power-off', affirmations: [
+    'I am present in the real world',
+    'I control my digital habits',
+    'I find joy in offline activities'
+    ]},
+    { name: 'Time Management', icon: 'fa-clock', affirmations: [
+    'I use my time wisely and effectively',
+    'I accomplish tasks with ease',
+    'I maintain perfect work-life balance'
+    ]},
+    { name: 'Financial Freedom', icon: 'fa-piggy-bank', affirmations: [
+    'I make smart financial decisions',
+    'Money flows to me abundantly',
+    'I am financially independent'
+    ]},
+    { name: 'Social Confidence', icon: 'fa-comments', affirmations: [
+    'I connect with others naturally',
+    'I am confident in social situations',
+    'People enjoy my company'
+    ]},
+    { name: 'Travel Dreams', icon: 'fa-plane', affirmations: [
+    'I explore the world freely',
+    'Adventures come to me naturally',
+    'I travel with joy and purpose'
+    ]},
+    { name: 'Stress Relief', icon: 'fa-cloud', affirmations: [
+    'I release stress easily',
+    'I remain calm under pressure',
+    'Peace flows through me naturally'
+    ]},
+    { name: 'Career Growth', icon: 'fa-chart-line', affirmations: [
+    'My career path is clear and rewarding',
+    'I excel in my professional life',
+    'Success comes naturally to me'
+    ]},
+    { name: 'Self Care', icon: 'fa-spa', affirmations: [
+    'I prioritize my wellbeing',
+    'I deserve time for self-care',
+    'I nurture myself daily'
+    ]},
+    { name: 'Forgiveness', icon: 'fa-hands-helping', affirmations: [
+    'I release all grudges with ease',
+    'Forgiveness sets me free',
+    'I choose peace over resentment'
+    ]},
+    { name: 'Mindful Eating', icon: 'fa-utensils', affirmations: [
+    'I eat mindfully and healthily',
+    'I nourish my body with good food',
+    'I have a healthy relationship with food'
+    ]}
+];
 
   const inspirationalImages = [
     'https://placehold.co/375x667.png',
@@ -91,28 +296,51 @@ const Page: React.FC = () => {
     localStorage.setItem('dailyAffirmation', affirmation);
   }
 
-  const getNewAffirmation = (moodLabel: string) => {
-    const affirmations = moodAffirmations[moodLabel];
-    if (!affirmations) return;
-    const usedAffirmations = JSON.parse(localStorage.getItem(`used_${moodLabel}_affirmations`) || '[]');
+  const handleTopicSelect = (topicName: string) => {
+    setSelectedTopic(topicName);
+    setSelectedMood(-1); // Deselect mood
+    const topicData = allTopics.find(t => t.name === topicName);
+    if (topicData?.affirmations) {
+      const newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];
+      updateAffirmation(newAffirmation);
+    }
+  };
+
+  const getNewAffirmation = () => {
+    let affirmations: string[] = [];
+    if (selectedTopic) {
+        const topicData = allTopics.find(t => t.name === selectedTopic);
+        if(topicData?.affirmations) {
+            affirmations = topicData.affirmations;
+        }
+    } else {
+        const moodLabel = moods[selectedMood]?.label;
+        if(moodLabel) {
+            affirmations = moodAffirmations[moodLabel];
+        }
+    }
+
+    if (!affirmations || affirmations.length === 0) return;
+
+    const usedKey = selectedTopic ? `used_${selectedTopic}_affirmations` : `used_${moods[selectedMood].label}_affirmations`;
+    const usedAffirmations = JSON.parse(localStorage.getItem(usedKey) || '[]');
     let availableAffirmations = affirmations.filter(aff => !usedAffirmations.includes(aff));
 
     if (availableAffirmations.length === 0) {
-      localStorage.setItem(`used_${moodLabel}_affirmations`, '[]');
+      localStorage.setItem(usedKey, '[]');
       availableAffirmations = affirmations;
     }
 
     const newAffirmation = availableAffirmations[Math.floor(Math.random() * availableAffirmations.length)];
     const updatedUsedAffirmations = [...usedAffirmations, newAffirmation];
-    localStorage.setItem(`used_${moodLabel}_affirmations`, JSON.stringify(updatedUsedAffirmations));
+    localStorage.setItem(usedKey, JSON.stringify(updatedUsedAffirmations));
     updateAffirmation(newAffirmation);
   }
 
   const handleNewAffirmationClick = () => {
     setIsRefreshing(true);
     setTimeout(() => {
-      const currentMood = moods[selectedMood].label;
-      getNewAffirmation(currentMood);
+      getNewAffirmation();
       setIsRefreshing(false);
     }, 800);
   };
@@ -154,7 +382,8 @@ const Page: React.FC = () => {
   const handleMoodClick = (index: number) => {
     if (selectedMood !== index) {
       setSelectedMood(index);
-      getNewAffirmation(moods[index].label);
+      setSelectedTopic(''); // Deselect topic
+      getNewAffirmation();
     }
   };
 

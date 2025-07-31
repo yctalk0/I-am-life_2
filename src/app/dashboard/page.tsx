@@ -838,7 +838,13 @@ const getAffirmation = () => {
     }
 
     if (affirmations.length === 0) {
-        return "Have a wonderful day!";
+        // Fallback if no affirmations are found for the selected topic
+        const topicData = allTopics.find(t => t.name === "Health");
+        if (topicData && topicData.affirmations) {
+          affirmations = topicData.affirmations;
+        } else {
+          return "Have a wonderful day!";
+        }
     }
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
@@ -881,7 +887,7 @@ const scheduleNotifications = (frequency: string) => {
     };
   
     // First notification in 15 seconds
-    schedule(dailyAffirmation, 15 * 1000);
+    schedule(getAffirmation(), 15 * 1000);
   
     if (frequency === 'random') {
         const startTime = 4 * 60 * 60 * 1000; // 4 AM
@@ -995,7 +1001,7 @@ const getNewAffirmation = () => {
         if (topicData && topicData.affirmations) {
             affirmations = topicData.affirmations;
         }
-    } else {
+    } else if (currentMood) {
         affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     }
 
