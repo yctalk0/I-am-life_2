@@ -827,7 +827,19 @@ const setupNotifications = async () => {
 
 // Get affirmation based on current mood or topic
 const getAffirmation = () => {
-    const affirmations = topicAffirmations.length > 0 ? topicAffirmations : moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    let affirmations: string[] = [];
+    if (selectedTopic) {
+        const topicData = allTopics.find(t => t.name === selectedTopic);
+        if (topicData && topicData.affirmations) {
+            affirmations = topicData.affirmations;
+        }
+    } else if (currentMood) {
+        affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    }
+
+    if (affirmations.length === 0) {
+        return "Have a wonderful day!";
+    }
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 // Send notification
@@ -937,25 +949,6 @@ const applyNotificationSchedule = async () => {
     const permissionGranted = await setupNotifications();
     if (permissionGranted) {
         scheduleNotifications(scheduleType);
-        const messageElement = document.createElement('div');
-        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300 flex items-center';
-        messageElement.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Notifications updated successfully!';
-        document.body.appendChild(messageElement);
-        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-        setTimeout(() => {
-            messageElement.classList.remove('opacity-100');
-            setTimeout(() => document.body.removeChild(messageElement), 300);
-        }, 3000);
-    } else {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-        messageElement.textContent = 'Please enable notifications to update settings.';
-        document.body.appendChild(messageElement);
-        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-        setTimeout(() => {
-            messageElement.classList.remove('opacity-100');
-            setTimeout(() => document.body.removeChild(messageElement), 300);
-        }, 3000);
     }
 };
 
@@ -993,6 +986,24 @@ useEffect(() => {
         applyNotificationSchedule();
     }
 }, [scheduleType]);
+
+const getNewAffirmation = () => {
+    let affirmations: string[] = [];
+
+    if (selectedTopic) {
+        const topicData = allTopics.find(t => t.name === selectedTopic);
+        if (topicData && topicData.affirmations) {
+            affirmations = topicData.affirmations;
+        }
+    } else {
+        affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+    }
+
+    if (affirmations.length > 0) {
+        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+        updateAffirmation(newAffirmation);
+    }
+};
 
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
@@ -1608,20 +1619,7 @@ className="w-full h-full object-cover object-top"
 <p className="text-white text-lg font-medium italic">"{dailyAffirmation}"</p>
 <div className="flex justify-between items-center mt-4">
 <button
-onClick={() => {
-const newAffirmation = getAffirmation();
-updateAffirmation(newAffirmation);
-// Show success message
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = 'New affirmation generated!';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}}
+onClick={getNewAffirmation}
 className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
 >
 <i className="fas fa-sync-alt mr-1"></i> New Affirmation
