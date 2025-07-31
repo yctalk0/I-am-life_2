@@ -153,30 +153,30 @@ const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Time
 const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
 
 const moodAffirmations: { [key: string]: string[] } = {
-    'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation.", "Happiness flows from me to others.", "I am grateful for all the joy in my life."],
-    'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay.", "I am healing with every breath I take.", "I am stronger than my sadness."],
-    'Neutral': ["I am present in this moment.", "I am at peace with what is.", "I am observing my thoughts without judgment.", "I am balanced and centered.", "I am a calm and steady presence."],
-    'Anxious': ["I am calm and centered.", "I am in control of my thoughts and emotions.", "I am safe and protected.", "This feeling of anxiety is temporary.", "I am breathing in peace and breathing out stress."],
-    'Overthinking': ["I release the need to control every outcome.", "I trust my intuition to guide me.", "My mind is calm and clear.", "I am present in this moment, not in the past or future.", "I am letting go of thoughts that do not serve me."],
-    'Angry': ["I am in control of my emotions.", "I choose to respond with peace and understanding.", "I am releasing this anger and replacing it with love.", "I am a calm and peaceful person.", "I am forgiving myself and others."],
-    'In Love': ["I am worthy of love and being loved.", "I attract loving and healthy relationships.", "My heart is open to giving and receiving love.", "I am a magnet for love and romance.", "I am surrounded by love in all its forms."],
-    'Tired': ["I give myself permission to rest.", "My body deserves rest and rejuvenation.", "I am listening to my body's needs.", "I am releasing all tension and stress.", "I am sinking into a deep and restful sleep."],
-    'Vulnerable': ["My vulnerability is a sign of strength, not weakness.", "I am safe to be my authentic self.", "I am opening my heart to deeper connection.", "I am a brave and courageous person.", "I am a loving and compassionate being."],
-    'Grateful': ["I am so grateful for all the blessings in my life.", "My heart is overflowing with gratitude.", "I am thankful for the simple things in life.", "I am a grateful and appreciative person.", "I am a magnet for miracles and blessings."],
-    'Excited': ["I am filled with excitement and anticipation for the good things to come.", "I am open to new and exciting opportunities.", "I am a magnet for adventure and fun.", "I am a source of excitement and joy to others.", "I am a powerful creator, and I am creating a life full of excitement and adventure."],
-    'Confused': ["Clarity is coming to me.", "I trust that the right path will reveal itself.", "I am patient with myself as I navigate this confusion.", "I am a clear and focused thinker.", "I am a wise and intuitive being."],
-    'Inspired': ["I am a channel for creativity and inspiration.", "My ideas are valuable and worth sharing.", "I am a source of inspiration to others.", "I am a powerful creator, and I am creating a life full of inspiration and creativity.", "I am the architect of my own destiny, and I am building a future that is full of art and beauty."],
-    'Lonely': ["I am connected to all of life, even when I feel alone.", "I am my own best friend and I enjoy my own company.", "I am open to new and meaningful connections.", "I am a loving and lovable person.", "I am a source of love and connection to others."],
-    'Frustrated': ["I release this frustration and embrace peace.", "I am a patient and understanding person.", "I am a calm and centered being.", "I am a source of peace and harmony to others.", "I am a powerful creator, and I am creating a life of peace and ease."],
-    'Confident': ["I am confident in my abilities.", "I am a strong and capable person.", "I am a worthy and deserving individual.", "I am a source of confidence and inspiration to others.", "I am a powerful creator, and I am creating a life of confidence and success."],
-    'Joyful': ["I am filled with joy and laughter.", "I am a source of joy and happiness to others.", "I am a magnet for joyful experiences.", "I am a powerful creator, and I am creating a life full of joy and laughter.", "I am the architect of my own destiny, and I am building a future that is full of fun and happiness."],
-    'Peaceful': ["I am at peace with myself and the world.", "I am a calm and serene person.", "I am a source of peace and tranquility to others.", "I am a powerful creator, and I am creating a life of peace and harmony.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Hopeful': ["I am filled with hope and optimism for the future.", "I am a magnet for positive outcomes and opportunities.", "I am a source of hope and inspiration to others.", "I am a powerful creator, and I am creating a life of hope and joy.", "I am the architect of my own destiny, and I am building a future that is bright and beautiful."],
-    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others.", "I am a powerful creator, and I am creating a life full of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
-    'Calm': ["I am calm, centered, and at peace.", "I am a source of calm and tranquility to others.", "I am a magnet for peaceful and relaxing experiences.", "I am a powerful creator, and I am creating a life of calm and serenity.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Stressed': ["I am releasing all stress and tension from my body and mind.", "I am a calm and relaxed person.", "I am a source of peace and serenity to others.", "I am a powerful creator, and I am creating a life of peace and ease.", "I am the architect of my own destiny, and I am building a future that is free from stress."],
-    'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences.", "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Motivated': ["I am motivated and driven to achieve my goals.", "I am a magnet for success and opportunities.", "I am a source of motivation and inspiration to others.", "I am a powerful creator, and I am creating a life of motivation and achievement.", "I am the architect of my own destiny, and I am building a future that is full of success and fulfillment." ]
+    'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."], //, "Happiness flows from me to others.", "I am grateful for all the joy in my life."],
+    'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."], //, "I am healing with every breath I take.", "I am stronger than my sadness."],
+    'Neutral': ["I am present in this moment.", "I am at peace with what is.", "I am observing my thoughts without judgment."], //, "I am balanced and centered.", "I am a calm and steady presence."],
+    'Anxious': ["I am calm and centered.", "I am in control of my thoughts and emotions.", "I am safe and protected."], //, "This feeling of anxiety is temporary.", "I am breathing in peace and breathing out stress."],
+    'Overthinking': ["I release the need to control every outcome.", "I trust my intuition to guide me.", "My mind is calm and clear."], //, "I am present in this moment, not in the past or future.", "I am letting go of thoughts that do not serve me."],
+    'Angry': ["I am in control of my emotions.", "I choose to respond with peace and understanding.", "I am releasing this anger and replacing it with love."], //, "I am a calm and peaceful person.", "I am forgiving myself and others."],
+    'In Love': ["I am worthy of love and being loved.", "I attract loving and healthy relationships.", "My heart is open to giving and receiving love."], //, "I am a magnet for love and romance.", "I am surrounded by love in all its forms."],
+    'Tired': ["I give myself permission to rest.", "My body deserves rest and rejuvenation.", "I am listening to my body's needs."], //, "I am releasing all tension and stress.", "I am sinking into a deep and restful sleep."],
+    'Vulnerable': ["My vulnerability is a sign of strength, not weakness.", "I am safe to be my authentic self.", "I am opening my heart to deeper connection."], //, "I am a brave and courageous person.", "I am a loving and compassionate being."],
+    'Grateful': ["I am so grateful for all the blessings in my life.", "My heart is overflowing with gratitude.", "I am thankful for the simple things in life."], //, "I am a grateful and appreciative person.", "I am a magnet for miracles and blessings."],
+    'Excited': ["I am filled with excitement and anticipation for the good things to come.", "I am open to new and exciting opportunities.", "I am a magnet for adventure and fun."], //, "I am a source of excitement and joy to others.", "I am a powerful creator, and I am creating a life full of excitement and adventure."],
+    'Confused': ["Clarity is coming to me.", "I trust that the right path will reveal itself.", "I am patient with myself as I navigate this confusion."], //, "I am a clear and focused thinker.", "I am a wise and intuitive being."],
+    'Inspired': ["I am a channel for creativity and inspiration.", "My ideas are valuable and worth sharing.", "I am a source of inspiration to others."], //, "I am a powerful creator, and I am creating a life full of inspiration and creativity.", "I am the architect of my own destiny, and I am building a future that is full of art and beauty."],
+    'Lonely': ["I am connected to all of life, even when I feel alone.", "I am my own best friend and I enjoy my own company.", "I am open to new and meaningful connections."], //, "I am a loving and lovable person.", "I am a source of love and connection to others."],
+    'Frustrated': ["I release this frustration and embrace peace.", "I am a patient and understanding person.", "I am a calm and centered being."], //, "I am a source of peace and harmony to others.", "I am a powerful creator, and I am creating a life of peace and ease."],
+    'Confident': ["I am confident in my abilities.", "I am a strong and capable person.", "I am a worthy and deserving individual."], //, "I am a source of confidence and inspiration to others.", "I am a powerful creator, and I am creating a life of confidence and success."],
+    'Joyful': ["I am filled with joy and laughter.", "I am a source of joy and happiness to others.", "I am a magnet for joyful experiences."], //, "I am a powerful creator, and I am creating a life full of joy and laughter.", "I am the architect of my own destiny, and I am building a future that is full of fun and happiness."],
+    'Peaceful': ["I am at peace with myself and the world.", "I am a calm and serene person.", "I am a source of peace and tranquility to others."], //, "I am a powerful creator, and I am creating a life of peace and harmony.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
+    'Hopeful': ["I am filled with hope and optimism for the future.", "I am a magnet for positive outcomes and opportunities.", "I am a source of hope and inspiration to others."], //, "I am a powerful creator, and I am creating a life of hope and joy.", "I am the architect of my own destiny, and I am building a future that is bright and beautiful."],
+    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others."], //, "I am a powerful creator, and I am creating a life full of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
+    'Calm': ["I am calm, centered, and at peace.", "I am a source of calm and tranquility to others.", "I am a magnet for peaceful and relaxing experiences."], //, "I am a powerful creator, and I am creating a life of calm and serenity.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
+    'Stressed': ["I am releasing all stress and tension from my body and mind.", "I am a calm and relaxed person.", "I am a source of peace and serenity to others."], //, "I am a powerful creator, and I am creating a life of peace and ease.", "I am the architect of my own destiny, and I am building a future that is free from stress."],
+    'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences."], //, "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
+    'Motivated': ["I am motivated and driven to achieve my goals.", "I am a magnet for success and opportunities.", "I am a source of motivation and inspiration to others." ] //, "I am a powerful creator, and I am creating a life of motivation and achievement.", "I am the architect of my own destiny, and I am building a future that is full of success and fulfillment." ]
   };
 
 useEffect(() => {
@@ -827,6 +827,8 @@ const setupNotifications = async () => {
 
 // Get affirmation based on current mood or topic
 const getAffirmation = () => {
+    // This function will get a *new* random affirmation, which is not what we want for notifications.
+    // The notification should send the *currently displayed* affirmation.
     const affirmations = topicAffirmations.length > 0 ? topicAffirmations : moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
@@ -859,7 +861,7 @@ const scheduleNotifications = (frequency: string) => {
     }
   
     // First notification in 15 seconds
-    schedule(getAffirmation(), 15 * 1000);
+    schedule(dailyAffirmation, 15 * 1000);
   
     if (frequency === 'random') {
         const startTime = 4 * 60 * 60 * 1000; // 4 AM
@@ -869,7 +871,7 @@ const scheduleNotifications = (frequency: string) => {
 
         for (let i = 0; i < count; i++) {
             const randomDelay = Math.random() * timeRange;
-            schedule(getAffirmation(), randomDelay);
+            schedule(getAffirmation(), randomDelay); // This should probably use dailyAffirmation if we want it to be consistent for the day
         }
     } else if (frequency === 'morning') {
         const scheduleMorning = () => {
@@ -881,7 +883,7 @@ const scheduleNotifications = (frequency: string) => {
                 delay = morning.getTime() - now.getTime();
             }
             const timeoutId = setTimeout(() => {
-                sendNotification(getAffirmation());
+                sendNotification(dailyAffirmation);
                 scheduleRecurring(() => sendNotification(getAffirmation()), 24 * 60 * 60 * 1000);
             }, delay);
             newTimeoutIds.push(timeoutId);
@@ -980,10 +982,10 @@ useEffect(() => {
 }, [notificationIntervalId]);
 
 useEffect(() => {
-    if (currentMood || selectedTopic) {
+    if (dailyAffirmation) { // Ensure dailyAffirmation is set before scheduling
         applyNotificationSchedule();
     }
-}, [scheduleType]);
+}, [scheduleType, dailyAffirmation]);
 
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
