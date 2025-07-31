@@ -299,6 +299,9 @@ const Page: React.FC = () => {
   const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
     setSelectedMood(-1); // Deselect mood
+    localStorage.setItem('selectedTopic', topicName);
+    localStorage.removeItem('currentMood');
+
     const topicData = allTopics.find(t => t.name === topicName);
     if (topicData?.affirmations) {
       const newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];

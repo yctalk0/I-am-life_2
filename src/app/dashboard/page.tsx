@@ -3,6 +3,7 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -769,23 +770,23 @@ const updateAffirmation = (affirmation: string) => {
 };
 
 // Handle mood selection
-const handleMoodSelect = async (mood: string) => {
+const handleMoodSelect = (mood: string) => {
     setCurrentMood(mood);
-    setSelectedTopic(''); // Clear topic when mood is selected
+    setSelectedTopic(''); 
     localStorage.setItem('currentMood', mood);
     localStorage.removeItem('selectedTopic');
 
     const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
     updateAffirmation(newAffirmation);
-    setTopicAffirmations([]); // Clear topic affirmations
-    await applyNotificationSchedule();
+    setTopicAffirmations([]); 
+    applyNotificationSchedule(newAffirmation);
 };
 
 // Handle topic selection
-const handleTopicSelect = async (topicName: string) => {
+const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
-    setCurrentMood(''); // Clear mood when topic is selected
+    setCurrentMood(''); 
     localStorage.setItem('selectedTopic', topicName);
     localStorage.removeItem('currentMood');
     const topicData = allTopics.find(t => t.name === topicName);
@@ -806,7 +807,7 @@ const handleTopicSelect = async (topicName: string) => {
             setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 2000);
 
-        await applyNotificationSchedule();
+        applyNotificationSchedule(newAffirmation);
     }
 };
 
@@ -893,7 +894,7 @@ icon: 'https://placehold.co/192x192.png'
 }
 };
 
-const scheduleNotifications = (frequency: string) => {
+const scheduleNotifications = (frequency: string, firstAffirmation: string) => {
     // Clear any previously scheduled notifications
     notificationIntervalId.forEach(id => clearTimeout(id));
     notificationIntervalId.forEach(id => clearInterval(id));
@@ -907,8 +908,8 @@ const scheduleNotifications = (frequency: string) => {
         sendNotification(newAffirmation);
     };
 
-    const schedule = (delay: number) => {
-        const timeoutId = setTimeout(recurringTask, delay);
+    const schedule = (task: () => void, delay: number) => {
+        const timeoutId = setTimeout(task, delay);
         newTimeoutIds.push(timeoutId);
     };
 
@@ -917,8 +918,8 @@ const scheduleNotifications = (frequency: string) => {
         newTimeoutIds.push(timeoutId);
     }
   
-    // First notification in 15 seconds
-    schedule(15 * 1000);
+    // First notification in 15 seconds with the specific affirmation
+    schedule(() => sendNotification(firstAffirmation), 15 * 1000);
   
     if (frequency === 'random') {
         const startTime = 4 * 60 * 60 * 1000; // 4 AM
@@ -928,7 +929,10 @@ const scheduleNotifications = (frequency: string) => {
 
         for (let i = 0; i < count; i++) {
             const randomDelay = Math.random() * timeRange;
-            schedule(randomDelay);
+            // Ensure first random notification is after the initial 15s one
+            if (randomDelay > 15 * 1000) {
+                schedule(recurringTask, randomDelay);
+            }
         }
     } else if (frequency === 'morning') {
         const scheduleMorning = () => {
@@ -939,11 +943,14 @@ const scheduleNotifications = (frequency: string) => {
                 morning.setDate(morning.getDate() + 1);
                 delay = morning.getTime() - now.getTime();
             }
-            const timeoutId = setTimeout(() => {
-                recurringTask();
-                scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
-            }, delay);
-            newTimeoutIds.push(timeoutId);
+             // Ensure first random notification is after the initial 15s one
+            if(delay > 15 * 1000) {
+                const timeoutId = setTimeout(() => {
+                    recurringTask();
+                    scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
+                }, delay);
+                newTimeoutIds.push(timeoutId);
+            }
         };
         scheduleMorning();
     } else {
@@ -956,12 +963,15 @@ const scheduleNotifications = (frequency: string) => {
                     const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
                     if (scheduleTime.getTime() > now.getTime()) {
                         const delay = scheduleTime.getTime() - now.getTime();
-                        const timeoutId = setTimeout(() => {
-                           recurringTask();
-                           const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
-                           newTimeoutIds.push(intervalId);
-                        }, delay)
-                        newTimeoutIds.push(timeoutId);
+                         // Ensure first random notification is after the initial 15s one
+                        if (delay > 15 * 1000) {
+                            const timeoutId = setTimeout(() => {
+                               recurringTask();
+                               const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
+                               newTimeoutIds.push(intervalId);
+                            }, delay)
+                            newTimeoutIds.push(timeoutId);
+                        }
                     }
                 });
             }
@@ -974,24 +984,28 @@ const scheduleNotifications = (frequency: string) => {
         }
 
         if (interval > 0) {
-            scheduleRecurring(recurringTask, interval);
+             // Schedule the recurring task to start after the interval, so it doesn't clash with the initial 15s notification
+            setTimeout(() => {
+                 recurringTask(); // send one immediately after interval
+                 scheduleRecurring(recurringTask, interval);
+            }, interval);
         }
     }
   
     setNotificationIntervalId(newTimeoutIds);
   };
   
-const applyNotificationSchedule = async () => {
+const applyNotificationSchedule = async (affirmation: string) => {
     const permissionGranted = await setupNotifications();
     if (permissionGranted) {
-        scheduleNotifications(scheduleType);
+        scheduleNotifications(scheduleType, affirmation);
     }
 };
 
 
 // Handle schedule settings save
-const handleSaveSettings = async () => {
-    await applyNotificationSchedule();
+const handleSaveSettings = () => {
+    applyNotificationSchedule(dailyAffirmation);
 };
 
 useEffect(() => {
@@ -1032,9 +1046,10 @@ useEffect(() => {
 
     window.addEventListener('storage', handleStorageChange);
     
-    // Initial schedule setup
-    if (dailyAffirmation) {
-        applyNotificationSchedule();
+    // Initial schedule setup on load
+    const currentAffirmation = localStorage.getItem('dailyAffirmation');
+    if (currentAffirmation) {
+        applyNotificationSchedule(currentAffirmation);
     }
 
     return () => {
@@ -1046,26 +1061,29 @@ useEffect(() => {
 
 useEffect(() => {
     if (dailyAffirmation) { // Ensure dailyAffirmation is set before scheduling
-        applyNotificationSchedule();
+        handleSaveSettings();
     }
 }, [scheduleType]);
 
-const getNewAffirmation = () => {
-    let affirmations: string[] = [];
+const getNewAffirmation = async () => {
+    let newAffirmation: string;
 
     if (selectedTopic) {
         const topicData = allTopics.find(t => t.name === selectedTopic);
         if (topicData && topicData.affirmations) {
-            affirmations = topicData.affirmations;
+            newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];
+        } else {
+             const result = await generateAffirmation({topic: selectedTopic});
+             newAffirmation = result.affirmation;
         }
     } else if (currentMood) {
-        affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+        const affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+        newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+    } else {
+        newAffirmation = "Select a mood or topic to get an affirmation.";
     }
 
-    if (affirmations.length > 0) {
-        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-        updateAffirmation(newAffirmation);
-    }
+    updateAffirmation(newAffirmation);
 };
 
 return (
