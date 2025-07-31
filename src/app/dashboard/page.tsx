@@ -754,8 +754,7 @@ const handleTopicSelect = async (topicName: string) => {
     const affirmations = topicData?.affirmations;
 
     if (affirmations && affirmations.length > 0) {
-        const randomIndex = Math.floor(Math.random() * affirmations.length);
-        const newAffirmation = affirmations[randomIndex];
+        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
         updateAffirmation(newAffirmation);
         setTopicAffirmations(affirmations); 
 
