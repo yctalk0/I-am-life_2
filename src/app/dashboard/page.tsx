@@ -1357,8 +1357,8 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
             <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
         </div>
     </div>
-    <div className="p-4 flex-grow flex flex-col justify-center">
-        <p className="text-white text-lg font-medium italic text-center mb-4 flex-grow flex items-center justify-center h-24">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
+    <div className="p-4 flex-grow flex flex-col">
+        <p className="text-white text-lg font-medium italic mb-4">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
         <div className="flex justify-between items-center w-full mt-auto">
             <button
                 onClick={getNewAffirmation}
