@@ -165,7 +165,10 @@ const Page: React.FC = () => {
   };
   
   useEffect(() => {
-    setBackgroundImage(getImageUrl());
+    const imageUrl = getImageUrl();
+    if(imageUrl) {
+      setBackgroundImage(imageUrl);
+    }
 
 
     const storedScheduleType = localStorage.getItem('scheduleType');
@@ -257,7 +260,7 @@ const Page: React.FC = () => {
       {/* Header */}
       <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
-          <img src="/notification-logo.png.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(-10px)' }} />
+          <img src="/Notification_logo.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
         </div>
         <h1 className="text-[25px] font-semibold tracking-wide" style={{ transform: 'translateY(-5px)' }}>I AM LIFE</h1>
         <div className="flex items-center space-x-3">
