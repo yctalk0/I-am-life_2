@@ -11,7 +11,7 @@ const Page: React.FC = () => {
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [currentAffirmation, setCurrentAffirmation] = useState('');
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [backgroundImage, setBackgroundImage] = useState('');
   const [showNumerology, setShowNumerology] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState('');
@@ -27,19 +27,6 @@ const Page: React.FC = () => {
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
-
-  const inspirationalImages = [
-    'https://placehold.co/375x667.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png',
-    'https://placehold.co/343x500.png'
-  ];
 
   const moods = [
     { emoji: '😊', label: 'Happy' },
@@ -68,8 +55,6 @@ const Page: React.FC = () => {
     { emoji: '💪', label: 'Motivated' }
   ];
 
-  
-
   const updateAffirmation = (affirmation: string) => {
     setCurrentAffirmation(affirmation);
     localStorage.setItem('dailyAffirmation', affirmation);
@@ -77,54 +62,62 @@ const Page: React.FC = () => {
 
   const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
-    setSelectedMood(-1); // Deselect mood
+    setSelectedMood(-1);
     localStorage.setItem('selectedTopic', topicName);
     localStorage.removeItem('currentMood');
-
     const topicData = allTopics.find(t => t.name === topicName);
-    if (topicData?.affirmations) {
-      const newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];
-      updateAffirmation(newAffirmation);
-      
-      if (debounceTimeoutRef.current) {
-        clearTimeout(debounceTimeoutRef.current);
-      }
-      debounceTimeoutRef.current = setTimeout(() => {
-        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
-      }, 15000);
+    const affirmations = topicData?.affirmations;
+
+    if (affirmations && affirmations.length > 0) {
+        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+        updateAffirmation(newAffirmation);
+        
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+        debounceTimeoutRef.current = setTimeout(() => {
+            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
+        }, 15000);
     }
   };
 
   const getNewAffirmation = () => {
     let affirmations: string[] = [];
+    let currentCategoryKey: string | null = null;
+  
     if (selectedTopic) {
-        const topicData = allTopics.find(t => t.name === selectedTopic);
-        if(topicData?.affirmations) {
-            affirmations = topicData.affirmations;
-        }
-    } else {
-        const moodLabel = moods[selectedMood]?.label;
-        if(moodLabel) {
-            affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations];
-        }
+      const topicData = allTopics.find(t => t.name === selectedTopic);
+      if (topicData?.affirmations) {
+        affirmations = topicData.affirmations;
+        currentCategoryKey = `used_${selectedTopic}_affirmations`;
+      }
+    } else if (selectedMood !== -1) {
+      const moodLabel = moods[selectedMood]?.label;
+      if (moodLabel) {
+        affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations] || [];
+        currentCategoryKey = `used_${moodLabel}_affirmations`;
+      }
     }
-
-    if (!affirmations || affirmations.length === 0) return;
-
-    const usedKey = selectedTopic ? `used_${selectedTopic}_affirmations` : `used_${moods[selectedMood].label}_affirmations`;
-    const usedAffirmations = JSON.parse(localStorage.getItem(usedKey) || '[]');
+  
+    if (!affirmations || affirmations.length === 0 || !currentCategoryKey) {
+      updateAffirmation("Select a mood or topic to receive your daily affirmation.");
+      return;
+    }
+  
+    const usedAffirmations = JSON.parse(localStorage.getItem(currentCategoryKey) || '[]');
     let availableAffirmations = affirmations.filter(aff => !usedAffirmations.includes(aff));
-
+  
     if (availableAffirmations.length === 0) {
-      localStorage.setItem(usedKey, '[]');
+      localStorage.setItem(currentCategoryKey, '[]');
       availableAffirmations = affirmations;
     }
-
+  
     const newAffirmation = availableAffirmations[Math.floor(Math.random() * availableAffirmations.length)];
     const updatedUsedAffirmations = [...usedAffirmations, newAffirmation];
-    localStorage.setItem(usedKey, JSON.stringify(updatedUsedAffirmations));
+    localStorage.setItem(currentCategoryKey, JSON.stringify(updatedUsedAffirmations));
     updateAffirmation(newAffirmation);
-  }
+  };
+  
 
   const handleNewAffirmationClick = () => {
     setIsRefreshing(true);
@@ -140,7 +133,6 @@ const Page: React.FC = () => {
     }
 
     try {
-      // Ensure image has crossOrigin attribute set before converting to PNG
       const imageElement = affirmationCardRef.current.querySelector('img');
       if (imageElement) {
         imageElement.crossOrigin = 'anonymous';
@@ -157,7 +149,6 @@ const Page: React.FC = () => {
           files: [file],
         });
       } else {
-        // Fallback for browsers that don't support Web Share API or file sharing
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = 'affirmation.png';
@@ -165,15 +156,29 @@ const Page: React.FC = () => {
       }
     } catch (error) {
       console.error('Oops, something went wrong!', error);
-      // Fallback for any error during image generation
       const link = document.createElement('a');
-      link.href = inspirationalImages[currentImageIndex]; // or some placeholder
+      link.href = backgroundImage; 
       link.download = 'affirmation_background.png';
       link.click();
     }
   };
   
   useEffect(() => {
+    const totalImages = 10;
+    const getDayOfYear = () => {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now.getTime() - start.getTime();
+      const oneDay = 1000 * 60 * 60 * 24;
+      return Math.floor(diff / oneDay);
+    };
+
+    const dayOfYear = getDayOfYear();
+    const imageIndex = (dayOfYear % totalImages) + 1;
+    const imageUrl = `https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.appspot.com/o/background%20images%2F${imageIndex}.jpg?alt=media`;
+    setBackgroundImage(imageUrl);
+
+
     const storedScheduleType = localStorage.getItem('scheduleType');
     if (storedScheduleType) {
       setScheduleType(storedScheduleType);
@@ -188,19 +193,16 @@ const Page: React.FC = () => {
     }
 
     const storedMood = localStorage.getItem('currentMood');
-    if (storedMood) {
-      const moodIndex = moods.findIndex(m => m.label === storedMood);
-      if (moodIndex !== -1) {
-        setSelectedMood(moodIndex);
-      }
-    }
-
     const storedTopic = localStorage.getItem('selectedTopic');
+
     if (storedTopic) {
-      setSelectedTopic(storedTopic);
-      if (storedMood) {
+        setSelectedTopic(storedTopic);
         setSelectedMood(-1);
-      }
+    } else if (storedMood) {
+        const moodIndex = moods.findIndex(m => m.label === storedMood);
+        if (moodIndex !== -1) {
+            setSelectedMood(moodIndex);
+        }
     }
 
     const handleStorageChange = (event: StorageEvent) => {
@@ -246,16 +248,18 @@ const Page: React.FC = () => {
       localStorage.setItem('currentMood', moodLabel);
       localStorage.removeItem('selectedTopic');
       
-      const affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations];
-      const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-      updateAffirmation(newAffirmation);
+      const affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations] || [];
+      if (affirmations.length > 0) {
+        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+        updateAffirmation(newAffirmation);
 
-      if (debounceTimeoutRef.current) {
-          clearTimeout(debounceTimeoutRef.current);
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+        debounceTimeoutRef.current = setTimeout(() => {
+          applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel);
+        }, 15000);
       }
-      debounceTimeoutRef.current = setTimeout(() => {
-        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel);
-      }, 15000);
     }
   };
 
@@ -335,22 +339,27 @@ const Page: React.FC = () => {
 
         {/* Affirmation Card */}
         <div ref={affirmationCardRef} className="relative overflow-hidden mb-6" style={{ height: '667px', borderRadius: '0px' }}>
-          <img
-            src="https://placehold.co/375x667.png"
-            alt="Inspirational landscape"
-            className="w-full h-full object-cover"
-            data-ai-hint="landscape nature"
-            crossOrigin="anonymous"
-          />
+          {backgroundImage ? (
+            <img
+              src={backgroundImage}
+              alt="Inspirational landscape"
+              className="w-full h-full object-cover"
+              crossOrigin="anonymous"
+            />
+          ) : (
+             <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                <p className="text-white">Loading image...</p>
+             </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
-            <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8">
+            <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md">
               {currentAffirmation || "Select a mood to receive your daily affirmation"}
             </p>
             <button
               onClick={handleNewAffirmationClick}
               disabled={isRefreshing}
-              className="bg-black/40 backdrop-blur-sm px-6 py-3 flex items-center space-x-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-black/40 backdrop-blur-sm px-6 py-3 flex items-center space-x-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
             >
               <RefreshCw className={`text-white text-sm transition-transform duration-500 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="text-white text-sm font-medium">New Affirmation</span>
@@ -384,14 +393,14 @@ const Page: React.FC = () => {
           <div className="absolute bottom-6 left-0 right-0 px-4">
             <div className="flex justify-between space-x-4">
               <Link href="/dashboard" className="flex-1 w-full">
-                <button className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors">
+                <button className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md">
                   Explore
                 </button>
               </Link>
               <div className="flex-1">
                 <button
                   onClick={() => setShowNumerology(true)}
-                  className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors"
+                  className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
                 >
                   Daily Numerology
                 </button>
@@ -488,3 +497,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
