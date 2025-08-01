@@ -1058,9 +1058,9 @@ newReply.innerHTML = `
 </div>
 <div class="flex-1">
 <div class="flex items-center gap-2 mb-1">
-<h4 class="text-white font-medium">You</h4>
-<span class="text-white/40 text-sm">•</span>
-<span class="text-white/40 text-sm">Just now</span>
+<h4 className="text-white font-medium">You</h4>
+<span className="text-white/40 text-sm">•</span>
+<span className="text-white/40 text-sm">Just now</span>
 </div>
 <p class="text-white/80 text-sm mb-3">${replyContent}</p>
 <div class="flex items-center gap-4">
@@ -1346,59 +1346,59 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 <p className="text-sm text-white">{formattedDate}</p>
 </div>
 {/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col h-[220px]">
-<div className="relative h-32 overflow-hidden">
-<img
-src={backgroundImage}
-alt="Daily inspiration"
-className="w-full h-full object-cover object-top"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
-<h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
-</div>
-</div>
-<div className="p-4 flex-grow flex flex-col justify-center">
-<p className="text-white text-lg font-medium italic text-center mb-4 flex-grow flex items-center justify-center">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
-<div className="flex justify-between items-center w-full mt-auto">
-<button
-onClick={getNewAffirmation}
-className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
->
-<i className="fas fa-sync-alt mr-1"></i> New Affirmation
-</button>
-<div className="flex space-x-3">
-<button
-id="bookmark-button"
-onClick={() => {
-setIsBookmarked(!isBookmarked);
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}}
-className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
-isBookmarked
-? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
-: 'bg-[#1a2634] text-white hover:bg-[#2a3844]'
-}`}
->
-<i className="fas fa-bookmark"></i>
-</button>
-<button
-id="share-button"
-onClick={() => setShowShareDialog(true)}
-className="w-8 h-8 rounded-full bg-[#1a2634] flex items-center justify-center text-white cursor-pointer hover:bg-[#2a3844] !rounded-button"
->
-<i className="fas fa-share-alt"></i>
-</button>
-</div>
-</div>
-</div>
+<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col">
+    <div className="relative h-48 overflow-hidden">
+        <img
+            src={backgroundImage}
+            alt="Daily inspiration"
+            className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+            <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
+        </div>
+    </div>
+    <div className="p-4 flex-grow flex flex-col justify-center">
+        <p className="text-white text-lg font-medium italic text-center mb-4 flex-grow flex items-center justify-center h-24">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
+        <div className="flex justify-between items-center w-full mt-auto">
+            <button
+                onClick={getNewAffirmation}
+                className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
+            >
+                <i className="fas fa-sync-alt mr-1"></i> New Affirmation
+            </button>
+            <div className="flex space-x-3">
+                <button
+                    id="bookmark-button"
+                    onClick={() => {
+                        setIsBookmarked(!isBookmarked);
+                        const messageElement = document.createElement('div');
+                        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+                        messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
+                        document.body.appendChild(messageElement);
+                        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+                        setTimeout(() => {
+                            messageElement.classList.remove('opacity-100');
+                            setTimeout(() => document.body.removeChild(messageElement), 300);
+                        }, 2000);
+                    }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
+                        isBookmarked
+                            ? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
+                            : 'bg-[#1a2634] text-white hover:bg-[#2a3844]'
+                    }`}
+                >
+                    <i className="fas fa-bookmark"></i>
+                </button>
+                <button
+                    id="share-button"
+                    onClick={() => setShowShareDialog(true)}
+                    className="w-8 h-8 rounded-full bg-[#1a2634] flex items-center justify-center text-white cursor-pointer hover:bg-[#2a3844] !rounded-button"
+                >
+                    <i className="fas fa-share-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 {/* Mode Switcher */}
 <div className="bg-[#2a3844] p-1 rounded-lg flex mb-6">
