@@ -105,7 +105,7 @@ const Page: React.FC = () => {
     } else {
         const moodLabel = moods[selectedMood]?.label;
         if(moodLabel) {
-            affirmations = moodAffirmations[moodLabel];
+            affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations];
         }
     }
 
@@ -140,6 +140,12 @@ const Page: React.FC = () => {
     }
 
     try {
+      // Ensure image has crossOrigin attribute set before converting to PNG
+      const imageElement = affirmationCardRef.current.querySelector('img');
+      if (imageElement) {
+        imageElement.crossOrigin = 'anonymous';
+      }
+      
       const dataUrl = await toPng(affirmationCardRef.current, { cacheBust: true });
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.png', { type: blob.type });
@@ -330,7 +336,7 @@ const Page: React.FC = () => {
         {/* Affirmation Card */}
         <div ref={affirmationCardRef} className="relative overflow-hidden mb-6" style={{ height: '667px', borderRadius: '0px' }}>
           <img
-            src="https://placehold.co/375x192.png"
+            src="https://placehold.co/375x667.png"
             alt="Inspirational landscape"
             className="w-full h-full object-cover"
             data-ai-hint="landscape nature"
