@@ -1,7 +1,7 @@
 import { getDayOfYear } from './getDayOfYear';
 
 const TOTAL_IMAGES = 89;
-const BUCKET_URL = 'https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.appspot.com/o';
+const BUCKET_URL = 'https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.firebasestorage.app/o';
 
 export const getImageUrl = () => {
   const dayOfYear = getDayOfYear();

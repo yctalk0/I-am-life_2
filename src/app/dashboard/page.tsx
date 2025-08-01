@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
+import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 
 const App: React.FC = () => {
@@ -14,6 +15,7 @@ const [activeTab, setActiveTab] = useState('auto');
 const [isSessionActive, setIsSessionActive] = useState(false);
 const [sessionTimer, setSessionTimer] = useState<NodeJS.Timeout | null>(null);
 const [formattedDate, setFormattedDate] = useState('');
+const [backgroundImage, setBackgroundImage] = useState('');
 
 const mirrorWorkSteps = [
 {
@@ -678,6 +680,7 @@ const handleSaveSettings = () => {
 };
 
 useEffect(() => {
+    setBackgroundImage(getImageUrl());
     const storedAffirmation = localStorage.getItem('dailyAffirmation');
     if (storedAffirmation) {
         setDailyAffirmation(storedAffirmation);
@@ -1346,288 +1349,289 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 </div>
 </div>
 ) : (
-<div className="pt-24 pb-16 px-4">
-{/* Date Display */}
-<div className="mt-4 mb-2">
-<p className="text-sm text-white">{formattedDate}</p>
-</div>
-{/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6">
-<div className="relative h-48 overflow-hidden">
-<img
-src="https://placehold.co/375x192.png"
-alt="Daily inspiration"
-className="w-full h-full object-cover object-top"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
-<h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
-</div>
-</div>
-<div className="p-4">
-<p className="text-white text-lg font-medium italic">"{dailyAffirmation}"</p>
-<div className="flex justify-between items-center mt-4">
-<button
-onClick={getNewAffirmation}
-className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
->
-<i className="fas fa-sync-alt mr-1"></i> New Affirmation
-</button>
-<div className="flex space-x-3">
-<button
-id="bookmark-button"
-onClick={() => {
-setIsBookmarked(!isBookmarked);
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}}
-className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
-isBookmarked
-? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
-: 'bg-[#1a2634] text-white hover:bg-[#2a3844]'
-}`}
->
-<i className="fas fa-bookmark"></i>
-</button>
-<button
-id="share-button"
-onClick={() => setShowShareDialog(true)}
-className="w-8 h-8 rounded-full bg-[#1a2634] flex items-center justify-center text-white cursor-pointer hover:bg-[#2a3844] !rounded-button"
->
-<i className="fas fa-share-alt"></i>
-</button>
-</div>
-</div>
-</div>
-</div>
-{/* Mode Switcher */}
-<div className="bg-[#2a3844] p-1 rounded-lg flex mb-6">
-<button
-onClick={() => setActiveTab('auto')}
-className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
-activeTab === 'auto'
-? 'bg-[#4F46E5] text-white font-medium shadow-sm'
-: 'text-white hover:bg-[#1a2634]/50'
-}`}
->
-Auto Affirm
-</button>
-<button
-onClick={() => setActiveTab('deep')}
-className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
-activeTab === 'deep'
-? 'bg-[#4F46E5] text-white font-medium shadow-sm'
-: 'text-white hover:bg-[#1a2634]/50'
-}`}
->
-Deep Affirm
-</button>
-</div>
-{/* Content based on active tab */}
-{activeTab === 'auto' ? (
-<>
-{/* Active Notification Theme */}
-<div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
-<div className="flex items-center justify-between mb-3">
-<h3 className="text-white font-medium">Active Notification Theme</h3>
-<span className="text-[#00ffcc] text-sm px-2 py-0.5 rounded-full bg-[#00ffcc]/10">Active</span>
-</div>
-<div className="flex items-center gap-4">
-<div className="w-12 h-12 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-{selectedTopic ? (
-<i className={`fas ${topics.find(t => t.name === selectedTopic)?.icon || 'fa-star'} text-[#00ffcc] text-xl`}></i>
-) : (
-<span className="text-2xl">{moods.find(m => m.name === currentMood)?.emoji}</span>
-)}
-</div>
-<div className="flex-1">
-<div className="flex items-center gap-2">
-<h4 className="text-white font-medium">
-{selectedTopic || currentMood}
-</h4>
-{selectedTopic && (
-<span className="text-xs text-white/40">•</span>
-)}
-{selectedTopic && (
-<span className="text-xs text-white/40">Focus</span>
-)}
-</div>
-<p className="text-white/60 text-sm">
-{selectedTopic ? 'Receiving focus-based affirmations' : 'Receiving mood-based affirmations'}
-</p>
-</div>
-</div>
-</div>
-{/* Topics Grid */}
-<h3 className="text-white/90 font-medium mb-3">Choose Your Focus</h3>
-<div className="grid grid-cols-4 gap-3 mb-6">
-{[...topics, {
-name: 'More',
-icon: 'fa-ellipsis-h',
-prompt: 'A minimalist plus icon with subtle glow, clean design icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, modern style'
-}].map((topic) => (
-<button
-key={topic.name}
-onClick={() => {
-if (topic.name === 'More') {
-setShowMoreTopics(prev => !prev);
-} else {
-handleTopicSelect(topic.name);
-}
-}}
-className="flex flex-col items-center cursor-pointer !rounded-button"
->
-<div className={`w-14 h-14 rounded-full mb-1 flex items-center justify-center ${
-selectedTopic === topic.name
-? 'bg-[#00ffcc] text-[#1a2634] border-2 border-[#00ffcc]/30'
-: 'bg-[#2a3844] text-white/70 hover:bg-[#2a3844]/80'
-}`}>
-<i className={`fas ${topic.icon} text-lg`}></i>
-</div>
-<p className="text-xs text-white whitespace-nowrap overflow-hidden text-overflow-ellipsis">{topic.name}</p>
-</button>
-))}
-</div>
-{showMoreTopics && (
-<div className="grid grid-cols-4 gap-3 mb-6">
-{allTopics.filter(t => !topics.map(t2 => t2.name).includes(t.name)).map((topic) => (
-<button
-key={topic.name}
-onClick={() => handleTopicSelect(topic.name)}
-className="flex flex-col items-center cursor-pointer !rounded-button"
->
-<div className={`w-14 h-14 rounded-full mb-1 flex items-center justify-center ${
-selectedTopic === topic.name
-? 'bg-[#00ffcc] text-[#1a2634] border-2 border-[#00ffcc]/30'
-: 'bg-[#2a3844] text-white/70 hover:bg-[#2a3844]/80'
-}`}>
-<i className={`fas ${topic.icon} text-lg`}></i>
-</div>
-<p className="text-xs text-white whitespace-nowrap overflow-hidden text-overflow-ellipsis">{topic.name}</p>
-</button>
-))}
-</div>
-)}
-{/* Schedule Settings */}
-<div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
-<h3 className="text-white font-medium mb-3">Schedule Settings</h3>
-<div className="mb-4">
-<label className="block text-sm text-white font-bold mb-1">Frequency</label>
-<div className="relative">
-<select
-className="w-full bg-[#1a2634] border-none rounded-lg py-2 px-3 appearance-none text-white focus:outline-none focus:ring-2 focus:ring-[#00ffcc]"
-onChange={(e) => setScheduleType(e.target.value)}
-value={scheduleType}
->
-<option value="random">Randomly (Recommended)</option>
-<option value="morning">Every Morning (5:00 AM)</option>
-<option value="three">Every 3 Hours (5 AM, 8 AM, 11 AM, etc.)</option>
-<option value="hourly">Hourly</option>
-<option value="half">Every 30 Minutes</option>
-</select>
-<div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-<i className="fas fa-chevron-down text-white"></i>
-</div>
-</div>
-</div>
-<div className="mb-4">
-<label className="block text-sm text-white font-bold mb-1">Delivery Method</label>
-<div className="flex space-x-3">
-<div className="flex items-center">
-<div 
-onClick={() => setDeliveryMethod('push')}
-className={`w-5 h-5 rounded-full flex items-center justify-center cursor-pointer ${
-deliveryMethod === 'push' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white/60'
-}`}
->
-<i className="fas fa-check text-xs"></i>
-</div>
-<label htmlFor="push" className="ml-2 text-sm text-white font-bold cursor-pointer">Push</label>
-</div>
-</div>
-</div>
-<button
-id="save-settings-btn"
-onClick={handleSaveSettings}
-className="w-full bg-purple-700 text-white py-2 rounded-lg font-medium cursor-pointer hover:bg-purple-800 !rounded-button"
->
-Save Settings
-</button>
-</div>
-{/* Numerology Prediction Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden shadow-sm mb-6">
-<div className="relative h-40">
-<img
-src="https://placehold.co/375x160.png"
-alt="Numerology"
-className="w-full h-full object-cover"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
-<h3 className="text-white font-medium text-lg">Daily Numerology</h3>
-</div>
-</div>
-<div className="p-4">
-<div className="flex items-center justify-between mb-4">
-<div>
-<h4 className="text-white font-medium">Aditya Sharma</h4>
-<p className="text-white/60 text-sm">{formattedDate}</p>
-</div>
-<div className="flex items-center gap-2">
-<div className="flex flex-col items-center">
-<span className="text-xs text-white/60">Life Path</span>
-<div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<span className="text-[#00ffcc] text-lg font-bold">7</span>
-</div>
-</div>
-<div className="flex flex-col items-center">
-<span className="text-xs text-white/60">Destiny</span>
-<div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<span className="text-[#00ffcc] text-lg font-bold">4</span>
-</div>
-</div>
-</div>
-</div>
-<div className="space-y-3">
-<div className="bg-[#1a2634] rounded-lg p-3">
-<div className="flex items-center gap-2 mb-1">
-<i className="fas fa-dice text-[#00ffcc]"></i>
-<h5 className="text-white font-medium">Lucky Numbers</h5>
-</div>
-<p className="text-white/70 text-sm">Today's lucky numbers are 3, 7, and 9. Use these numbers for important decisions or activities.</p>
-</div>
-<div className="bg-[#1a2634] rounded-lg p-3">
-<div className="flex items-center gap-2 mb-1">
-<i className="fas fa-palette text-[#00ffcc]"></i>
-<h5 className="text-white font-medium">Lucky Colors</h5>
-</div>
-<p className="text-white/70 text-sm">Wear or surround yourself with Purple and Gold today for enhanced positive energy and success.</p>
-</div>
-<div className="bg-[#1a2634] rounded-lg p-3">
-<div className="flex items-center gap-2 mb-1">
-<i className="fas fa-calendar-check text-[#00ffcc]"></i>
-<h5 className="text-white font-medium">Favorable Activities</h5>
-</div>
-<p className="text-white/70 text-sm">Perfect day for creative work, important meetings, and starting new projects. Avoid major financial decisions.</p>
-</div>
-<div className="bg-[#1a2634] rounded-lg p-3">
-<div className="flex items-center gap-2 mb-1">
-<i className="fas fa-clock text-[#00ffcc]"></i>
-<h5 className="text-white font-medium">Auspicious Timing</h5>
-</div>
-<p className="text-white/70 text-sm">Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM. Plan important tasks during these times.</p>
-</div>
-</div>
-<button
-onClick={() => {
-const numerologyModal = document.createElement('div');
-numerologyModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
-numerologyModal.innerHTML = `
+<div className="pt-24 pb-16 px-4 flex flex-col items-center">
+    <div className="w-full max-w-md">
+        {/* Date Display */}
+        <div className="mt-4 mb-2">
+            <p className="text-sm text-white">{formattedDate}</p>
+        </div>
+        {/* Daily Affirmation Card */}
+        <div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col min-h-[350px]">
+            <div className="relative h-32 overflow-hidden">
+                <img
+                    src={backgroundImage}
+                    alt="Daily inspiration"
+                    className="w-full h-full object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                    <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
+                </div>
+            </div>
+            <div className="p-4 flex-grow flex flex-col items-center justify-center">
+                <p className="text-white text-lg font-medium italic text-center mb-4 flex-grow flex items-center">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
+                <div className="flex justify-between items-center w-full mt-auto">
+                    <button
+                        onClick={getNewAffirmation}
+                        className="text-white text-sm font-medium flex items-center cursor-pointer hover:text-[#00ffcc]"
+                    >
+                        <i className="fas fa-sync-alt mr-1"></i> New Affirmation
+                    </button>
+                    <div className="flex space-x-3">
+                        <button
+                            id="bookmark-button"
+                            onClick={() => {
+                                setIsBookmarked(!isBookmarked);
+                                const messageElement = document.createElement('div');
+                                messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+                                messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
+                                document.body.appendChild(messageElement);
+                                setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+                                setTimeout(() => {
+                                    messageElement.classList.remove('opacity-100');
+                                    setTimeout(() => document.body.removeChild(messageElement), 300);
+                                }, 2000);
+                            }}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
+                                isBookmarked
+                                    ? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
+                                    : 'bg-[#1a2634] text-white hover:bg-[#2a3844]'
+                            }`}
+                        >
+                            <i className="fas fa-bookmark"></i>
+                        </button>
+                        <button
+                            id="share-button"
+                            onClick={() => setShowShareDialog(true)}
+                            className="w-8 h-8 rounded-full bg-[#1a2634] flex items-center justify-center text-white cursor-pointer hover:bg-[#2a3844] !rounded-button"
+                        >
+                            <i className="fas fa-share-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {/* Mode Switcher */}
+        <div className="bg-[#2a3844] p-1 rounded-lg flex mb-6">
+            <button
+                onClick={() => setActiveTab('auto')}
+                className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
+                    activeTab === 'auto'
+                        ? 'bg-[#4F46E5] text-white font-medium shadow-sm'
+                        : 'text-white hover:bg-[#1a2634]/50'
+                }`}
+            >
+                Auto Affirm
+            </button>
+            <button
+                onClick={() => setActiveTab('deep')}
+                className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
+                    activeTab === 'deep'
+                        ? 'bg-[#4F46E5] text-white font-medium shadow-sm'
+                        : 'text-white hover:bg-[#1a2634]/50'
+                }`}
+            >
+                Deep Affirm
+            </button>
+        </div>
+        {/* Content based on active tab */}
+        {activeTab === 'auto' ? (
+            <>
+                {/* Active Notification Theme */}
+                <div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
+                    <div className="flex items-center justify-between mb-3">
+                        <h3 className="text-white font-medium">Active Notification Theme</h3>
+                        <span className="text-[#00ffcc] text-sm px-2 py-0.5 rounded-full bg-[#00ffcc]/10">Active</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
+                            {selectedTopic ? (
+                                <i className={`fas ${topics.find(t => t.name === selectedTopic)?.icon || 'fa-star'} text-[#00ffcc] text-xl`}></i>
+                            ) : (
+                                <span className="text-2xl">{moods.find(m => m.name === currentMood)?.emoji}</span>
+                            )}
+                        </div>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                                <h4 className="text-white font-medium">
+                                    {selectedTopic || currentMood}
+                                </h4>
+                                {selectedTopic && (
+                                    <span className="text-xs text-white/40">•</span>
+                                )}
+                                {selectedTopic && (
+                                    <span className="text-xs text-white/40">Focus</span>
+                                )}
+                            </div>
+                            <p className="text-white/60 text-sm">
+                                {selectedTopic ? 'Receiving focus-based affirmations' : 'Receiving mood-based affirmations'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {/* Topics Grid */}
+                <h3 className="text-white/90 font-medium mb-3">Choose Your Focus</h3>
+                <div className="grid grid-cols-4 gap-3 mb-6">
+                    {[...topics, {
+                        name: 'More',
+                        icon: 'fa-ellipsis-h',
+                        prompt: 'A minimalist plus icon with subtle glow, clean design icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, modern style'
+                    }].map((topic) => (
+                        <button
+                            key={topic.name}
+                            onClick={() => {
+                                if (topic.name === 'More') {
+                                    setShowMoreTopics(prev => !prev);
+                                } else {
+                                    handleTopicSelect(topic.name);
+                                }
+                            }}
+                            className="flex flex-col items-center cursor-pointer !rounded-button"
+                        >
+                            <div className={`w-14 h-14 rounded-full mb-1 flex items-center justify-center ${
+                                selectedTopic === topic.name
+                                    ? 'bg-[#00ffcc] text-[#1a2634] border-2 border-[#00ffcc]/30'
+                                    : 'bg-[#2a3844] text-white/70 hover:bg-[#2a3844]/80'
+                            }`}>
+                                <i className={`fas ${topic.icon} text-lg`}></i>
+                            </div>
+                            <p className="text-xs text-white whitespace-nowrap overflow-hidden text-overflow-ellipsis">{topic.name}</p>
+                        </button>
+                    ))}
+                </div>
+                {showMoreTopics && (
+                    <div className="grid grid-cols-4 gap-3 mb-6">
+                        {allTopics.filter(t => !topics.map(t2 => t2.name).includes(t.name)).map((topic) => (
+                            <button
+                                key={topic.name}
+                                onClick={() => handleTopicSelect(topic.name)}
+                                className="flex flex-col items-center cursor-pointer !rounded-button"
+                            >
+                                <div className={`w-14 h-14 rounded-full mb-1 flex items-center justify-center ${
+                                    selectedTopic === topic.name
+                                        ? 'bg-[#00ffcc] text-[#1a2634] border-2 border-[#00ffcc]/30'
+                                        : 'bg-[#2a3844] text-white/70 hover:bg-[#2a3844]/80'
+                                }`}>
+                                    <i className={`fas ${topic.icon} text-lg`}></i>
+                                </div>
+                                <p className="text-xs text-white whitespace-nowrap overflow-hidden text-overflow-ellipsis">{topic.name}</p>
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {/* Schedule Settings */}
+                <div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
+                    <h3 className="text-white font-medium mb-3">Schedule Settings</h3>
+                    <div className="mb-4">
+                        <label className="block text-sm text-white font-bold mb-1">Frequency</label>
+                        <div className="relative">
+                            <select
+                                className="w-full bg-[#1a2634] border-none rounded-lg py-2 px-3 appearance-none text-white focus:outline-none focus:ring-2 focus:ring-[#00ffcc]"
+                                onChange={(e) => setScheduleType(e.target.value)}
+                                value={scheduleType}
+                            >
+                                <option value="random">Randomly (Recommended)</option>
+                                <option value="morning">Every Morning (5:00 AM)</option>
+                                <option value="three">Every 3 Hours (5 AM, 8 AM, 11 AM, etc.)</option>
+                                <option value="hourly">Hourly</option>
+                                <option value="half">Every 30 Minutes</option>
+                            </select>
+                            <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i className="fas fa-chevron-down text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="mb-4">
+                        <label className="block text-sm text-white font-bold mb-1">Delivery Method</label>
+                        <div className="flex space-x-3">
+                            <div className="flex items-center">
+                                <div
+                                    onClick={() => setDeliveryMethod('push')}
+                                    className={`w-5 h-5 rounded-full flex items-center justify-center cursor-pointer ${
+                                        deliveryMethod === 'push' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white/60'
+                                    }`}
+                                >
+                                    <i className="fas fa-check text-xs"></i>
+                                </div>
+                                <label htmlFor="push" className="ml-2 text-sm text-white font-bold cursor-pointer">Push</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        id="save-settings-btn"
+                        onClick={handleSaveSettings}
+                        className="w-full bg-purple-700 text-white py-2 rounded-lg font-medium cursor-pointer hover:bg-purple-800 !rounded-button"
+                    >
+                        Save Settings
+                    </button>
+                </div>
+                {/* Numerology Prediction Card */}
+                <div className="bg-[#2a3844] rounded-xl overflow-hidden shadow-sm mb-6">
+                    <div className="relative h-40">
+                        <img
+                            src="https://placehold.co/375x160.png"
+                            alt="Numerology"
+                            className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                            <h3 className="text-white font-medium text-lg">Daily Numerology</h3>
+                        </div>
+                    </div>
+                    <div className="p-4">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 className="text-white font-medium">Aditya Sharma</h4>
+                                <p className="text-white/60 text-sm">{formattedDate}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="flex flex-col items-center">
+                                    <span className="text-xs text-white/60">Life Path</span>
+                                    <div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
+                                        <span className="text-[#00ffcc] text-lg font-bold">7</span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center">
+                                    <span className="text-xs text-white/60">Destiny</span>
+                                    <div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
+                                        <span className="text-[#00ffcc] text-lg font-bold">4</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="space-y-3">
+                            <div className="bg-[#1a2634] rounded-lg p-3">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <i className="fas fa-dice text-[#00ffcc]"></i>
+                                    <h5 className="text-white font-medium">Lucky Numbers</h5>
+                                </div>
+                                <p className="text-white/70 text-sm">Today's lucky numbers are 3, 7, and 9. Use these numbers for important decisions or activities.</p>
+                            </div>
+                            <div className="bg-[#1a2634] rounded-lg p-3">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <i className="fas fa-palette text-[#00ffcc]"></i>
+                                    <h5 className="text-white font-medium">Lucky Colors</h5>
+                                </div>
+                                <p className="text-white/70 text-sm">Wear or surround yourself with Purple and Gold today for enhanced positive energy and success.</p>
+                            </div>
+                            <div className="bg-[#1a2634] rounded-lg p-3">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <i className="fas fa-calendar-check text-[#00ffcc]"></i>
+                                    <h5 className="text-white font-medium">Favorable Activities</h5>
+                                </div>
+                                <p className="text-white/70 text-sm">Perfect day for creative work, important meetings, and starting new projects. Avoid major financial decisions.</p>
+                            </div>
+                            <div className="bg-[#1a2634] rounded-lg p-3">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <i className="fas fa-clock text-[#00ffcc]"></i>
+                                    <h5 className="text-white font-medium">Auspicious Timing</h5>
+                                </div>
+                                <p className="text-white/70 text-sm">Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM. Plan important tasks during these times.</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => {
+                                const numerologyModal = document.createElement('div');
+                                numerologyModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
+                                numerologyModal.innerHTML = `
 <div class="bg-[#1a2634] rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden">
 <div class="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 class="text-xl font-medium text-white">Your Numerology Report</h3>
@@ -1797,279 +1801,279 @@ From our end: While we strive to provide accurate readings, these interpretation
 </div>
 </div>
 `;
-document.body.appendChild(numerologyModal);
-// Close modal handler
-const closeBtn = numerologyModal.querySelector('#close-numerology-modal');
-if (closeBtn) {
-closeBtn.addEventListener('click', () => {
-document.body.removeChild(numerologyModal);
-});
-}
-// Close on outside click
-numerologyModal.addEventListener('click', (e) => {
-if (e.target === numerologyModal) {
-document.body.removeChild(numerologyModal);
-}
-});
-}}
-className="w-full mt-4 bg-purple-700 text-white py-2 rounded-lg font-medium hover:bg-purple-800 !rounded-button no-underline inline-block text-center"
->
-Get Detailed Analysis
-</button>
-</div>
-</div>
-</>
-) : (
-<>
-{/* Categories */}
-<div className="space-y-6">
-{/* Custom Flows */}
-<div className="grid grid-cols-2 gap-4">
-{/* Health Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Health Flow"
-className="w-full h-full object-cover"
-data-ai-hint="healing energy"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Infinite • ₹249/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Health</h3>
-<p className="text-white/80 text-sm">Enhance your physical wellbeing</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Health Affirmation
-</button>
-</div>
-</div>
-{/* Wealth Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Wealth Flow"
-className="w-full h-full object-cover"
-data-ai-hint="golden coins"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Wealth</h3>
-<p className="text-white/80 text-sm">Manifest abundance and prosperity</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Wealth Affirmation
-</button>
-</div>
-</div>
-{/* Breathing Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Breathing Flow"
-className="w-full h-full object-cover"
-data-ai-hint="breathing visualization"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-star text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Free</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Breathing</h3>
-<p className="text-white/80 text-sm">Master mindful breathing techniques</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Start Exercise
-</button>
-</div>
-</div>
-{/* Night Sound Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Night Sound Flow"
-className="w-full h-full object-cover"
-data-ai-hint="night sky"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Night Sound</h3>
-<p className="text-white/80 text-sm">Peaceful night ambience</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Browse Tracks
-</button>
-</div>
-</div>
-{/* Mirror Work Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Mirror Work Flow"
-className="w-full h-full object-cover"
-data-ai-hint="mirror reflection"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Mirror Work</h3>
-<p className="text-white/80 text-sm">Build self-love and confidence</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Start Exercise
-</button>
-</div>
-</div>
-{/* Sound Healing Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Sound Healing Flow"
-className="w-full h-full object-cover"
-data-ai-hint="sound waves"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Sound Healing</h3>
-<p className="text-white/80 text-sm">Heal through vibrational therapy</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Browse Tracks
-</button>
-</div>
-</div>
-{/* Chakra Meditation Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Chakra Meditation"
-className="w-full h-full object-cover"
-data-ai-hint="chakra meditation"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Chakra Meditation</h3>
-<p className="text-white/80 text-sm">Balance your energy centers</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Start Meditation
-</button>
-</div>
-</div>
-{/* Planetary Tracks Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Planetary Tracks"
-className="w-full h-full object-cover"
-data-ai-hint="planetary space"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-crown text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Planetary Tracks</h3>
-<p className="text-white/80 text-sm">Align with cosmic frequencies</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Explore Frequencies
-</button>
-</div>
-</div>
-{/* Send Message to Universe Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Send Message to Universe"
-className="w-full h-full object-cover"
-data-ai-hint="galaxy nebula"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-star text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Free</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Send Message to Universe</h3>
-<p className="text-white/80 text-sm">Manifest your desires</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Write Message
-</button>
-</div>
-</div>
-{/* Custom Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl overflow-hidden">
-<div className="relative h-40">
-<img
-src="https://placehold.co/300x160.png"
-alt="Custom Affirmation"
-className="w-full h-full object-cover"
-data-ai-hint="pen writing"
-/>
-<div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
-<div className="flex items-center gap-2 mb-2">
-<i className="fas fa-star text-amber-300 text-sm"></i>
-<span className="text-white/90 text-sm">I Am Free</span>
-</div>
-<h3 className="text-white text-xl font-medium mb-1">Custom Affirmation</h3>
-<p className="text-white/80 text-sm">Create your own powerful affirmations</p>
-</div>
-</div>
-<div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Create New
-</button>
-</div>
-</div>
-</div>
-</div>
-</>
-)}
-{/* Current Mood Display */}
+                                document.body.appendChild(numerologyModal);
+                                // Close modal handler
+                                const closeBtn = numerologyModal.querySelector('#close-numerology-modal');
+                                if (closeBtn) {
+                                    closeBtn.addEventListener('click', () => {
+                                        document.body.removeChild(numerologyModal);
+                                    });
+                                }
+                                // Close on outside click
+                                numerologyModal.addEventListener('click', (e) => {
+                                    if (e.target === numerologyModal) {
+                                        document.body.removeChild(numerologyModal);
+                                    }
+                                });
+                            }}
+                            className="w-full mt-4 bg-purple-700 text-white py-2 rounded-lg font-medium hover:bg-purple-800 !rounded-button no-underline inline-block text-center"
+                        >
+                            Get Detailed Analysis
+                        </button>
+                    </div>
+                </div>
+            </>
+        ) : (
+            <>
+                {/* Categories */}
+                <div className="space-y-6">
+                    {/* Custom Flows */}
+                    <div className="grid grid-cols-2 gap-4">
+                        {/* Health Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Health Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="healing energy"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Infinite • ₹249/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Health</h3>
+                                    <p className="text-white/80 text-sm">Enhance your physical wellbeing</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Health Affirmation
+                                </button>
+                            </div>
+                        </div>
+                        {/* Wealth Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Wealth Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="golden coins"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Wealth</h3>
+                                    <p className="text-white/80 text-sm">Manifest abundance and prosperity</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Wealth Affirmation
+                                </button>
+                            </div>
+                        </div>
+                        {/* Breathing Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Breathing Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="breathing visualization"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-star text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Free</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Breathing</h3>
+                                    <p className="text-white/80 text-sm">Master mindful breathing techniques</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Start Exercise
+                                </button>
+                            </div>
+                        </div>
+                        {/* Night Sound Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Night Sound Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="night sky"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Night Sound</h3>
+                                    <p className="text-white/80 text-sm">Peaceful night ambience</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Browse Tracks
+                                </button>
+                            </div>
+                        </div>
+                        {/* Mirror Work Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Mirror Work Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="mirror reflection"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Mirror Work</h3>
+                                    <p className="text-white/80 text-sm">Build self-love and confidence</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Start Exercise
+                                </button>
+                            </div>
+                        </div>
+                        {/* Sound Healing Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Sound Healing Flow"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="sound waves"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Sound Healing</h3>
+                                    <p className="text-white/80 text-sm">Heal through vibrational therapy</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Browse Tracks
+                                </button>
+                            </div>
+                        </div>
+                        {/* Chakra Meditation Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Chakra Meditation"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="chakra meditation"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Chakra Meditation</h3>
+                                    <p className="text-white/80 text-sm">Balance your energy centers</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Start Meditation
+                                </button>
+                            </div>
+                        </div>
+                        {/* Planetary Tracks Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Planetary Tracks"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="planetary space"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-crown text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Empowered • ₹199/mo</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Planetary Tracks</h3>
+                                    <p className="text-white/80 text-sm">Align with cosmic frequencies</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Explore Frequencies
+                                </button>
+                            </div>
+                        </div>
+                        {/* Send Message to Universe Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Send Message to Universe"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="galaxy nebula"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-star text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Free</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Send Message to Universe</h3>
+                                    <p className="text-white/80 text-sm">Manifest your desires</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Write Message
+                                </button>
+                            </div>
+                        </div>
+                        {/* Custom Affirmation Card */}
+                        <div className="bg-[#2a3844] rounded-xl overflow-hidden">
+                            <div className="relative h-40">
+                                <img
+                                    src="https://placehold.co/300x160.png"
+                                    alt="Custom Affirmation"
+                                    className="w-full h-full object-cover"
+                                    data-ai-hint="pen writing"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <i className="fas fa-star text-amber-300 text-sm"></i>
+                                        <span className="text-white/90 text-sm">I Am Free</span>
+                                    </div>
+                                    <h3 className="text-white text-xl font-medium mb-1">Custom Affirmation</h3>
+                                    <p className="text-white/80 text-sm">Create your own powerful affirmations</p>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+                                    Create New
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </>
+        )}
+    </div>
 </div>
 )}
 {/* Share Dialog */}

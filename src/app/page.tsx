@@ -327,19 +327,16 @@ const Page: React.FC = () => {
         
 
         {/* Affirmation Card */}
-        <div ref={affirmationCardRef} className="relative overflow-hidden mb-6" style={{ height: 'calc(100vh - 260px)', borderRadius: '24px' }}>
-          {backgroundImage ? (
-            <img
-              src={backgroundImage}
-              alt="Inspirational landscape"
-              className="w-full h-full object-cover"
-              crossOrigin="anonymous"
-            />
-          ) : (
-             <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                <p className="text-white">Loading image...</p>
-             </div>
-          )}
+        <div
+          ref={affirmationCardRef}
+          className="relative w-full bg-cover bg-center overflow-hidden mb-6"
+          style={{
+            backgroundImage: `url(${backgroundImage})`,
+            height: 'calc(100vh - 260px)',
+            minHeight: '400px',
+            borderRadius: '0px',
+          }}
+        >
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
             <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md">
@@ -486,5 +483,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    
