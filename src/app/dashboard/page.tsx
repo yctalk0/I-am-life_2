@@ -680,40 +680,31 @@ const handleSaveSettings = () => {
 };
 
 useEffect(() => {
-    setBackgroundImage(getImageUrl());
-    const storedAffirmation = localStorage.getItem('dailyAffirmation');
-    if (storedAffirmation) {
-        setDailyAffirmation(storedAffirmation);
-    } else {
-        updateAffirmation('I am capable of achieving anything I set my mind to. My potential is limitless.');
-    }
-
-    const storedMood = localStorage.getItem('currentMood');
-    if (storedMood) {
-        setCurrentMood(storedMood);
-    }
-
-    const storedTopic = localStorage.getItem('selectedTopic');
-    if (storedTopic) {
-        setSelectedTopic(storedTopic);
-        // If a topic is stored, we clear the mood
-        if (storedMood) {
-          setCurrentMood('');
+    const syncState = () => {
+        setBackgroundImage(getImageUrl());
+        const storedAffirmation = localStorage.getItem('dailyAffirmation');
+        if (storedAffirmation) {
+            setDailyAffirmation(storedAffirmation);
+        } else {
+            updateAffirmation('I am capable of achieving anything I set my mind to. My potential is limitless.');
         }
-    }
+
+        const storedMood = localStorage.getItem('currentMood');
+        const storedTopic = localStorage.getItem('selectedTopic');
+        
+        if (storedTopic) {
+            setSelectedTopic(storedTopic);
+            setCurrentMood('');
+        } else if (storedMood) {
+            setCurrentMood(storedMood);
+            setSelectedTopic('');
+        }
+    };
     
+    syncState();
+
     const handleStorageChange = (event: StorageEvent) => {
-        if (event.key === 'dailyAffirmation' && event.newValue) {
-            setDailyAffirmation(event.newValue);
-        }
-        if (event.key === 'currentMood' && event.newValue) {
-            setCurrentMood(event.newValue);
-            setSelectedTopic(''); // Clear topic when mood changes
-        }
-        if (event.key === 'selectedTopic' && event.newValue) {
-            setSelectedTopic(event.newValue);
-            setCurrentMood(''); // Clear mood when topic changes
-        }
+        syncState();
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -2602,3 +2593,5 @@ Set Timer
 );
 };
 export default App;
+
+    
