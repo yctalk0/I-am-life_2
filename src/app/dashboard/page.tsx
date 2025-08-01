@@ -15,7 +15,7 @@ const [activeTab, setActiveTab] = useState('auto');
 const [isSessionActive, setIsSessionActive] = useState(false);
 const [sessionTimer, setSessionTimer] = useState<NodeJS.Timeout | null>(null);
 const [formattedDate, setFormattedDate] = useState('');
-const [backgroundImage, setBackgroundImage] = useState('');
+const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
 
 const mirrorWorkSteps = [
 {
@@ -173,35 +173,11 @@ useEffect(() => {
 }, [scheduleType]);
 
 useEffect(() => {
-    // Set formattedDate on the client side to avoid hydration mismatch
     const today = new Date();
     const options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
     setFormattedDate(today.toLocaleDateString('en-US', options));
-
-
-    const handleClickOutside = (event: MouseEvent) => {
-        // Handle notification dropdown
-        const notificationDropdown = document.getElementById('notification-dropdown');
-        const notificationBell = document.getElementById('notification-bell');
-        if (notificationDropdown && notificationBell &&
-            !notificationDropdown.contains(event.target as Node) &&
-            !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.add('hidden');
-        }
-        // Handle schedule dropdown
-        const scheduleDropdown = document.getElementById('schedule-dropdown');
-        const scheduleSelector = document.getElementById('schedule-selector');
-        if (scheduleDropdown && scheduleSelector &&
-            !scheduleDropdown.contains(event.target as Node) &&
-            !scheduleSelector.contains(event.target as Node)) {
-            scheduleDropdown.classList.add('hidden');
-        }
-    };
-    document.addEventListener('click', handleClickOutside);
-    return () => {
-        document.removeEventListener('click', handleClickOutside);
-    };
 }, []);
+
 const toggleSelectedDay = (day: string) => {
 setSelectedDays(prev =>
 prev.includes(day)
@@ -681,7 +657,8 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const syncState = () => {
-        setBackgroundImage(getImageUrl());
+        const imageUrl = getImageUrl();
+        if(imageUrl) setBackgroundImage(imageUrl);
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
         if (storedAffirmation) {
             setDailyAffirmation(storedAffirmation);
@@ -1109,7 +1086,6 @@ className="absolute right-3 top-1/2 -translate-y-1/2 text-[#00ffcc] opacity-80 h
 </div>
 </div>
 </div>
-</div>
 <div
 id="mindfulness-badge-notification"
 className="p-3 hover:bg-[#1a2634] cursor-pointer"
@@ -1340,19 +1316,21 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 </div>
 </div>
 ) : (
-<div className="pt-24 pb-16 px-4">
+<div className="pt-24 pb-16 px-4 flex flex-col items-center">
 {/* Date Display */}
-<div className="mt-4 mb-2">
+<div className="mt-4 mb-2 w-full max-w-md">
 <p className="text-sm text-white">{formattedDate}</p>
 </div>
 {/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col">
+<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col w-full max-w-md">
     <div className="relative h-48 overflow-hidden">
+    {backgroundImage && (
         <img
             src={backgroundImage}
             alt="Daily inspiration"
             className="w-full h-full object-cover"
         />
+    )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
             <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
         </div>
@@ -1401,7 +1379,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
     </div>
 </div>
 {/* Mode Switcher */}
-<div className="bg-[#2a3844] p-1 rounded-lg flex mb-6">
+<div className="bg-[#2a3844] p-1 rounded-lg flex mb-6 w-full max-w-md">
 <button
 onClick={() => setActiveTab('auto')}
 className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
@@ -1425,7 +1403,7 @@ Deep Affirm
 </div>
 {/* Content based on active tab */}
 {activeTab === 'auto' ? (
-<>
+<div className="w-full max-w-md">
 {/* Active Notification Theme */}
 <div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
 <div className="flex items-center justify-between mb-3">
@@ -1812,9 +1790,9 @@ Get Detailed Analysis
 </button>
 </div>
 </div>
-</>
+</div>
 ) : (
-<>
+<div className="w-full max-w-md">
 {/* Categories */}
 <div className="space-y-6">
 {/* Custom Flows */}
@@ -2061,7 +2039,7 @@ Create New
 </div>
 </div>
 </div>
-</>
+</div>
 )}
 {/* Current Mood Display */}
 </div>
@@ -2593,5 +2571,3 @@ Set Timer
 );
 };
 export default App;
-
-    
