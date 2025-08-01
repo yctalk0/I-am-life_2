@@ -284,7 +284,7 @@ export const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
     new Notification('Daily Affirmation', {
         body: affirmation,
-        icon: '/notification-logo.png'
+        icon: '/notification-logo.png.png'
     });
 }
 };

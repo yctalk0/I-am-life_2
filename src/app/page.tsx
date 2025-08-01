@@ -253,15 +253,13 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-800 text-white overflow-hidden" style={{ position: 'relative', top: '10px' }}>
+    <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
       {/* Header */}
-      <div className="fixed top-[-8px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
+      <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
-          <div className="w-[42px] h-[42px] bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center">
-            <div className="w-5 h-5 bg-white rounded-full"></div>
-          </div>
+          <img src="/notification-logo.png.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(-10px)' }} />
         </div>
-        <h1 className="text-lg font-semibold tracking-wide">I AM LIFE</h1>
+        <h1 className="text-[25px] font-semibold tracking-wide" style={{ transform: 'translateY(-5px)' }}>I AM LIFE</h1>
         <div className="flex items-center space-x-3">
           <div className="relative">
             <button
@@ -372,9 +370,9 @@ const Page: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-12 pb-20 px-4">
+      <div className="pt-20 pb-20 px-4">
         {/* Greeting Section */}
-        <div className="mb-2 mt-[5px]">
+        <div className="mb-2">
           <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
           <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
         </div>
@@ -435,7 +433,6 @@ const Page: React.FC = () => {
             borderRadius: '0px',
           }}
         >
-          <img src="/Notification_logo.png" alt="Logo" className="absolute top-4 left-4 w-12 h-12" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
             <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md">
