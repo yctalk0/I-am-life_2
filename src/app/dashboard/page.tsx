@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
+import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -154,35 +155,20 @@ const [showMirrorWorkSession, setShowMirrorWorkSession] = useState(false);
 const [deliveryMethod, setDeliveryMethod] = useState('push');
 const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Timeout[]>([]);
 const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
-
-const moodAffirmations: { [key: string]: string[] } = {
-    'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."], //, "Happiness flows from me to others.", "I am grateful for all the joy in my life."],
-    'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."], //, "I am healing with every breath I take.", "I am stronger than my sadness."],
-    'Neutral': ["I am present in this moment.", "I am at peace with what is.", "I am observing my thoughts without judgment."], //, "I am balanced and centered.", "I am a calm and steady presence."],
-    'Anxious': ["I am calm and centered.", "I am in control of my thoughts and emotions.", "I am safe and protected."], //, "This feeling of anxiety is temporary.", "I am breathing in peace and breathing out stress."],
-    'Overthinking': ["I release the need to control every outcome.", "I trust my intuition to guide me.", "My mind is calm and clear."], //, "I am present in this moment, not in the past or future.", "I am letting go of thoughts that do not serve me."],
-    'Angry': ["I am in control of my emotions.", "I choose to respond with peace and understanding.", "I am releasing this anger and replacing it with love."], //, "I am a calm and peaceful person.", "I am forgiving myself and others."],
-    'In Love': ["I am worthy of love and being loved.", "I attract loving and healthy relationships.", "My heart is open to giving and receiving love."], //, "I am a magnet for love and romance.", "I am surrounded by love in all its forms."],
-    'Tired': ["I give myself permission to rest.", "My body deserves rest and rejuvenation.", "I am listening to my body's needs."], //, "I am releasing all tension and stress.", "I am sinking into a deep and restful sleep."],
-    'Vulnerable': ["My vulnerability is a sign of strength, not weakness.", "I am safe to be my authentic self.", "I am opening my heart to deeper connection."], //, "I am a brave and courageous person.", "I am a loving and compassionate being."],
-    'Grateful': ["I am so grateful for all the blessings in my life.", "My heart is overflowing with gratitude.", "I am thankful for the simple things in life."], //, "I am a grateful and appreciative person.", "I am a magnet for miracles and blessings."],
-    'Excited': ["I am filled with excitement and anticipation for the good things to come.", "I am open to new and exciting opportunities.", "I am a magnet for adventure and fun."], //, "I am a source of excitement and joy to others.", "I am a powerful creator, and I am creating a life full of excitement and adventure."],
-    'Confused': ["Clarity is coming to me.", "I trust that the right path will reveal itself.", "I am patient with myself as I navigate this confusion."], //, "I am a clear and focused thinker.", "I am a wise and intuitive being."],
-    'Inspired': ["I am a channel for creativity and inspiration.", "My ideas are valuable and worth sharing.", "I am a source of inspiration to others."], //, "I am a powerful creator, and I am creating a life full of inspiration and creativity.", "I am the architect of my own destiny, and I am building a future that is full of art and beauty."],
-    'Lonely': ["I am connected to all of life, even when I feel alone.", "I am my own best friend and I enjoy my own company.", "I am open to new and meaningful connections."], //, "I am a loving and lovable person.", "I am a source of love and connection to others."],
-    'Frustrated': ["I release this frustration and embrace peace.", "I am a patient and understanding person.", "I am a calm and centered being."], //, "I am a source of peace and harmony to others.", "I am a powerful creator, and I am creating a life of peace and ease."],
-    'Confident': ["I am confident in my abilities.", "I am a strong and capable person.", "I am a worthy and deserving individual."], //, "I am a source of confidence and inspiration to others.", "I am a powerful creator, and I am creating a life of confidence and success."],
-    'Joyful': ["I am filled with joy and laughter.", "I am a source of joy and happiness to others.", "I am a magnet for joyful experiences."], //, "I am a powerful creator, and I am creating a life full of joy and laughter.", "I am the architect of my own destiny, and I am building a future that is full of fun and happiness."],
-    'Peaceful': ["I am at peace with myself and the world.", "I am a calm and serene person.", "I am a source of peace and tranquility to others."], //, "I am a powerful creator, and I am creating a life of peace and harmony.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Hopeful': ["I am filled with hope and optimism for the future.", "I am a magnet for positive outcomes and opportunities.", "I am a source of hope and inspiration to others."], //, "I am a powerful creator, and I am creating a life of hope and joy.", "I am the architect of my own destiny, and I am building a future that is bright and beautiful."],
-    'Energetic': ["I am filled with boundless energy and vitality.", "I am a magnet for energetic and enthusiastic people.", "I am a source of energy and inspiration to others."], //, "I am a powerful creator, and I am creating a life full of energy and excitement.", "I am the architect of my own destiny, and I am building a future that is full of vitality and joy."],
-    'Calm': ["I am calm, centered, and at peace.", "I am a source of calm and tranquility to others.", "I am a magnet for peaceful and relaxing experiences."], //, "I am a powerful creator, and I am creating a life of calm and serenity.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Stressed': ["I am releasing all stress and tension from my body and mind.", "I am a calm and relaxed person.", "I am a source of peace and serenity to others."], //, "I am a powerful creator, and I am creating a life of peace and ease.", "I am the architect of my own destiny, and I am building a future that is free from stress."],
-    'Content': ["I am content with who I am and where I am in life.", "I am a source of contentment and peace to others.", "I am a magnet for peaceful and satisfying experiences."], //, "I am a powerful creator, and I am creating a life of contentment and joy.", "I am the architect of my own destiny, and I am building a future that is full of peace and love."],
-    'Motivated': ["I am motivated and driven to achieve my goals.", "I am a magnet for success and opportunities.", "I am a source of motivation and inspiration to others." ] //, "I am a powerful creator, and I am creating a life of motivation and achievement.", "I am the architect of my own destiny, and I am building a future that is full of success and fulfillment." ]
-  };
+const allTopics = allTopicsFromNotifications;
 
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+useEffect(() => {
+    const storedScheduleType = localStorage.getItem('scheduleType');
+    if (storedScheduleType) {
+        setScheduleType(storedScheduleType);
+    }
+}, []);
+
+useEffect(() => {
+    localStorage.setItem('scheduleType', scheduleType);
+}, [scheduleType]);
 
 useEffect(() => {
     // Set formattedDate on the client side to avoid hydration mismatch
@@ -564,175 +550,6 @@ const topics = [
     ] },
 ];
 
-const allTopics = [
-    ...topics,
-    { name: 'Body & Mind', icon: 'fa-brain', affirmations: [
-    'My body is strong and my mind is peaceful',
-    'I nurture my body and mind with positive energy',
-    'Every day I grow stronger in body and mind'
-    ]},
-    { name: 'Pregnancy', icon: 'fa-baby', affirmations: [
-    'My body knows exactly how to nurture this new life',
-    'I trust in the natural process of pregnancy',
-    'I am creating a safe and loving space for my baby'
-    ]},
-    { name: 'Parenting', icon: 'fa-child', affirmations: [
-    'I am a patient and loving parent',
-    'I guide my children with wisdom and compassion',
-    'I create beautiful memories with my family every day'
-    ]},
-    { name: 'Breakup Healing', icon: 'fa-heart-broken', affirmations: [
-    'I release what no longer serves me with grace',
-    'Every day I grow stronger and more whole',
-    'I am worthy of deep and lasting love'
-    ]},
-    { name: 'Success Mindset', icon: 'fa-crown', affirmations: [
-    'I am worthy of success and abundance',
-    'Every challenge brings me closer to my goals',
-    'Success flows to me naturally and effortlessly'
-    ]},
-    { name: 'Peace & Joy', icon: 'fa-dove', affirmations: [
-    'I choose peace in every moment',
-    'Joy flows through me naturally',
-    'I radiate peace and happiness to others'
-    ]},
-    { name: 'True Love', icon: 'fa-heart', affirmations: [
-    'I attract authentic and lasting love',
-    'My heart is open to giving and receiving love',
-    'I am worthy of deep, meaningful connections'
-    ]},
-    { name: 'Dream Home', icon: 'fa-home', affirmations: [
-    'I am manifesting my perfect home',
-    'My ideal living space is coming to me',
-    'I create a peaceful and loving home environment'
-    ]},
-    { name: 'Let Go Fear', icon: 'fa-shield-alt', affirmations: [
-    'I release all fears and embrace courage',
-    'I am stronger than my fears',
-    'Each day I grow more confident and fearless'
-    ]},
-    { name: 'Creative Flow', icon: 'fa-paint-brush', affirmations: [
-    'Creativity flows through me effortlessly',
-    'I am an endless source of creative ideas',
-    'My creative expression inspires others'
-    ]},
-    { name: 'Positive Mind', icon: 'fa-smile-beam', affirmations: [
-    'I choose positive thoughts and actions',
-    'My mind is filled with uplifting ideas',
-
-    'I attract positive energy and experiences'
-    ]},
-    { name: 'Relationship', icon: 'fa-users', affirmations: [
-    'My relationships are harmonious and fulfilling',
-    'I attract supportive and loving connections',
-    'I communicate with clarity and compassion'
-    ]},
-    { name: 'Opportunities', icon: 'fa-door-open', affirmations: [
-    'I am open to endless possibilities',
-    'Opportunities flow to me naturally',
-    'Every day brings new and exciting chances'
-    ]},
-    { name: 'Premium Clients', icon: 'fa-gem', affirmations: [
-    'I attract ideal clients who value my work',
-    'My services create tremendous value',
-    'Success in business comes naturally to me'
-    ]},
-    { name: 'Business', icon: 'fa-briefcase', affirmations: [
-    'My business grows and prospers every day',
-    'I am a confident and successful entrepreneur',
-    'I make wise business decisions effortlessly'
-    ]},
-    { name: 'Law Attraction', icon: 'fa-magnet', affirmations: [
-    'I am a powerful manifestor',
-    'The universe conspires to help me succeed',
-    'I attract all my desires with ease'
-    ]},
-    { name: 'Positivity', icon: 'fa-sun', affirmations: [
-    'I radiate positive energy to the world',
-    'My positive mindset creates positive results',
-    'I choose to see the good in every situation'
-    ]},
-    { name: 'Overthinking', icon: 'fa-brain', affirmations: [
-    'My mind is calm and peaceful',
-    'I trust my intuition and inner wisdom',
-    'I release overthinking and embrace clarity'
-    ]},
-    { name: 'Inner Peace', icon: 'fa-peace', affirmations: [
-    'I am at peace with myself and my surroundings',
-    'Tranquility flows through me naturally',
-    'I choose inner peace in every moment'
-    ]},
-    { name: 'Study Focus', icon: 'fa-book', affirmations: [
-    'I absorb knowledge easily and effectively',
-    'My mind is sharp and focused',
-    'Learning comes naturally to me'
-    ]},
-    { name: 'Public Speaking', icon: 'fa-microphone', affirmations: [
-    'I communicate with confidence and clarity',
-    'My voice is powerful and inspiring',
-    'I engage my audience effortlessly'
-    ]},
-    { name: 'Weight Goals', icon: 'fa-weight', affirmations: [
-    'I achieve my ideal weight naturally',
-    'My body is healthy and balanced',
-    'I make healthy choices easily'
-    ]},
-    { name: 'Sleep Well', icon: 'fa-bed', affirmations: [
-    'I fall asleep easily and peacefully',
-    'My sleep is deep and rejuvenating',
-    'I wake up refreshed and energized'
-    ]},
-    { name: 'Digital Detox', icon: 'fa-power-off', affirmations: [
-    'I am present in the real world',
-    'I control my digital habits',
-    'I find joy in offline activities'
-    ]},
-    { name: 'Time Management', icon: 'fa-clock', affirmations: [
-    'I use my time wisely and effectively',
-    'I accomplish tasks with ease',
-    'I maintain perfect work-life balance'
-    ]},
-    { name: 'Financial Freedom', icon: 'fa-piggy-bank', affirmations: [
-    'I make smart financial decisions',
-    'Money flows to me abundantly',
-    'I am financially independent'
-    ]},
-    { name: 'Social Confidence', icon: 'fa-comments', affirmations: [
-    'I connect with others naturally',
-    'I am confident in social situations',
-    'People enjoy my company'
-    ]},
-    { name: 'Travel Dreams', icon: 'fa-plane', affirmations: [
-    'I explore the world freely',
-    'Adventures come to me naturally',
-    'I travel with joy and purpose'
-    ]},
-    { name: 'Stress Relief', icon: 'fa-cloud', affirmations: [
-    'I release stress easily',
-    'I remain calm under pressure',
-    'Peace flows through me naturally'
-    ]},
-    { name: 'Career Growth', icon: 'fa-chart-line', affirmations: [
-    'My career path is clear and rewarding',
-    'I excel in my professional life',
-    'Success comes naturally to me'
-    ]},
-    { name: 'Self Care', icon: 'fa-spa', affirmations: [
-    'I prioritize my wellbeing',
-    'I deserve time for self-care',
-    'I nurture myself daily'
-    ]},
-    { name: 'Forgiveness', icon: 'fa-hands-helping', affirmations: [
-    'I release all grudges with ease',
-    'Forgiveness sets me free',
-    'I choose peace over resentment'
-    ]},
-    { name: 'Mindful Eating', icon: 'fa-utensils', affirmations: [
-    'I eat mindfully and healthily',
-    'I nourish my body with good food',
-    'I have a healthy relationship with food'
-    ]}
-];
 
 // Deep affirm tools
 const deepAffirmTools = [
@@ -787,8 +604,8 @@ const handleMoodSelect = (mood: string) => {
         clearTimeout(debounceTimeoutRef.current);
     }
     debounceTimeoutRef.current = setTimeout(() => {
-        applyNotificationSchedule(newAffirmation);
-    }, 500); // 500ms debounce time
+        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, mood);
+    }, 15000);
 };
 
 const handleTopicSelect = (topicName: string) => {
@@ -819,8 +636,8 @@ const handleTopicSelect = (topicName: string) => {
             clearTimeout(debounceTimeoutRef.current);
         }
         debounceTimeoutRef.current = setTimeout(() => {
-            applyNotificationSchedule(newAffirmation);
-        }, 500); // 500ms debounce time
+            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
+        }, 15000);
     }
 };
 
@@ -855,183 +672,9 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 )
 }))
 .filter(category => category.templates.length > 0);
-// Setup notification system
-const setupNotifications = async () => {
-    if (!('Notification' in window)) {
-      alert('This browser does not support desktop notification');
-      return false;
-    }
-
-    if (Notification.permission === 'granted') {
-      return true;
-    }
-
-    if (Notification.permission !== 'denied') {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        return true;
-      }
-    }
-    
-    return false;
-  };
-
-const getAffirmation = () => {
-    const storedTopic = localStorage.getItem('selectedTopic');
-    const storedMood = localStorage.getItem('currentMood');
-
-    let affirmations: string[] = [];
-    if (storedTopic) {
-        const topicData = allTopics.find(t => t.name === storedTopic);
-        if (topicData && topicData.affirmations) {
-            affirmations = topicData.affirmations;
-        }
-    } else if (storedMood) {
-        affirmations = moodAffirmations[storedMood as keyof typeof moodAffirmations] || [];
-    }
-    
-    // If we still don't have affirmations, fall back to the current state
-    if (affirmations.length === 0) {
-        if (selectedTopic) {
-             const topicData = allTopics.find(t => t.name === selectedTopic);
-             if (topicData && topicData.affirmations) {
-                affirmations = topicData.affirmations;
-             }
-        } else if (currentMood) {
-            affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
-        }
-    }
-
-
-    if (affirmations.length === 0) {
-        // Fallback if no affirmations are found
-        return "Have a wonderful day!";
-    }
-    return affirmations[Math.floor(Math.random() * affirmations.length)];
-};
-
-// Send notification
-const sendNotification = (affirmation: string) => {
-if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification('Daily Affirmation', {
-        body: affirmation,
-        icon: '/notification-logo.png'
-    });
-}
-};
-
-const scheduleNotifications = (frequency: string, firstAffirmation: string) => {
-    // Clear any previously scheduled notifications
-    notificationIntervalId.forEach(id => clearTimeout(id));
-    notificationIntervalId.forEach(id => clearInterval(id));
-    setNotificationIntervalId([]);
-  
-    const newTimeoutIds: NodeJS.Timeout[] = [];
-  
-    const recurringTask = () => {
-        const newAffirmation = getAffirmation();
-        updateAffirmation(newAffirmation);
-        sendNotification(newAffirmation);
-    };
-
-    const schedule = (task: () => void, delay: number) => {
-        const timeoutId = setTimeout(task, delay);
-        newTimeoutIds.push(timeoutId);
-    };
-
-    const scheduleRecurring = (task: () => void, interval: number) => {
-        const timeoutId = setInterval(task, interval);
-        newTimeoutIds.push(timeoutId);
-    }
-  
-    // First notification in 15 seconds with the specific affirmation
-    schedule(() => sendNotification(firstAffirmation), 15 * 1000);
-  
-    if (frequency === 'random') {
-        const startTime = 4 * 60 * 60 * 1000; // 4 AM
-        const endTime = 23 * 60 * 60 * 1000 + 59 * 60 * 1000; // 11:59 PM
-        const timeRange = endTime - startTime;
-        const count = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
-
-        for (let i = 0; i < count; i++) {
-            const randomDelay = Math.random() * timeRange;
-            // Ensure first random notification is after the initial 15s one
-            if (randomDelay > 15 * 1000) {
-                schedule(recurringTask, randomDelay);
-            }
-        }
-    } else if (frequency === 'morning') {
-        const scheduleMorning = () => {
-            const now = new Date();
-            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
-            let delay = morning.getTime() - now.getTime();
-            if (delay < 0) { // If it's already past 5 AM today
-                morning.setDate(morning.getDate() + 1);
-                delay = morning.getTime() - now.getTime();
-            }
-             // Ensure first random notification is after the initial 15s one
-            if(delay > 15 * 1000) {
-                const timeoutId = setTimeout(() => {
-                    recurringTask();
-                    scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
-                }, delay);
-                newTimeoutIds.push(timeoutId);
-            }
-        };
-        scheduleMorning();
-    } else {
-        let interval = 0;
-        if (frequency === 'three') {
-            const scheduleThreeHours = () => {
-                const now = new Date();
-                const scheduleTimes = [5, 8, 11, 14, 17, 20, 23]; // 5am, 8am, 11am, 2pm, 5pm, 8pm, 11pm
-                scheduleTimes.forEach(hour => {
-                    const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
-                    if (scheduleTime.getTime() > now.getTime()) {
-                        const delay = scheduleTime.getTime() - now.getTime();
-                         // Ensure first random notification is after the initial 15s one
-                        if (delay > 15 * 1000) {
-                            const timeoutId = setTimeout(() => {
-                               recurringTask();
-                               const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
-                               newTimeoutIds.push(intervalId);
-                            }, delay)
-                            newTimeoutIds.push(timeoutId);
-                        }
-                    }
-                });
-            }
-            scheduleThreeHours();
-
-        } else if (frequency === 'hourly') {
-            interval = 60 * 60 * 1000;
-        } else if (frequency === 'half') {
-            interval = 30 * 60 * 1000;
-        }
-
-        if (interval > 0) {
-             // Schedule the recurring task to start after the interval, so it doesn't clash with the initial 15s notification
-            setTimeout(() => {
-                 recurringTask(); // send one immediately after interval
-                 scheduleRecurring(recurringTask, interval);
-            }, interval);
-        }
-    }
-  
-    setNotificationIntervalId(newTimeoutIds);
-  };
-  
-const applyNotificationSchedule = async (affirmation: string) => {
-    const permissionGranted = await setupNotifications();
-    if (permissionGranted) {
-        scheduleNotifications(scheduleType, affirmation);
-    }
-};
-
-
 // Handle schedule settings save
 const handleSaveSettings = () => {
-    applyNotificationSchedule(dailyAffirmation);
+    applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
 };
 
 useEffect(() => {
@@ -1075,12 +718,10 @@ useEffect(() => {
     // Initial schedule setup on load
     const currentAffirmation = localStorage.getItem('dailyAffirmation');
     if (currentAffirmation) {
-        applyNotificationSchedule(currentAffirmation);
+        applyNotificationSchedule(currentAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
     }
 
     return () => {
-        notificationIntervalId.forEach(id => clearTimeout(id));
-        notificationIntervalId.forEach(id => clearInterval(id));
         window.removeEventListener('storage', handleStorageChange);
     };
 }, []);
