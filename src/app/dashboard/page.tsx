@@ -1355,7 +1355,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 <p className="text-sm text-white">{formattedDate}</p>
 </div>
 {/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col" style={{height: '220px'}}>
+<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col h-[220px]">
 <div className="relative h-32 overflow-hidden">
 <img
 src={backgroundImage}
@@ -1366,8 +1366,8 @@ className="w-full h-full object-cover object-top"
 <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
 </div>
 </div>
-<div className="p-4 flex-grow flex flex-col items-center justify-center">
-<p className="text-white text-lg font-medium italic text-center mb-4">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
+<div className="p-4 flex-grow flex flex-col justify-center">
+<p className="text-white text-lg font-medium italic text-center mb-4 flex-grow flex items-center justify-center">"{dailyAffirmation || "My life is filled with wonderful blessings."}"</p>
 <div className="flex justify-between items-center w-full mt-auto">
 <button
 onClick={getNewAffirmation}
