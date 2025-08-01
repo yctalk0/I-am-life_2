@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
+import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toPng } from 'html-to-image';
@@ -263,10 +263,6 @@ const Page: React.FC = () => {
         </div>
         <h1 className="text-lg font-semibold tracking-wide">I AM LIFE</h1>
         <div className="flex items-center space-x-3">
-          <div className="relative">
-            <Bell className="text-xl cursor-pointer" />
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
-          </div>
           <div className="w-[42px] h-[42px] bg-gray-600 rounded-full flex items-center justify-center cursor-pointer">
             <User className="text-base" />
           </div>
@@ -483,3 +479,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
