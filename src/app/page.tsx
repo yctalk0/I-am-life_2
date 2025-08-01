@@ -5,6 +5,7 @@ import { Bell, User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Shar
 import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toPng } from 'html-to-image';
+import { getImageUrl } from '@/lib/getImageUrl';
 
 const Page: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState(0);
@@ -164,19 +165,7 @@ const Page: React.FC = () => {
   };
   
   useEffect(() => {
-    const totalImages = 10;
-    const getDayOfYear = () => {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const diff = now.getTime() - start.getTime();
-      const oneDay = 1000 * 60 * 60 * 24;
-      return Math.floor(diff / oneDay);
-    };
-
-    const dayOfYear = getDayOfYear();
-    const imageIndex = (dayOfYear % totalImages) + 1;
-    const imageUrl = `https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.appspot.com/o/background%20images%2F${imageIndex}.jpg?alt=media`;
-    setBackgroundImage(imageUrl);
+    setBackgroundImage(getImageUrl());
 
 
     const storedScheduleType = localStorage.getItem('scheduleType');
@@ -338,7 +327,7 @@ const Page: React.FC = () => {
         
 
         {/* Affirmation Card */}
-        <div ref={affirmationCardRef} className="relative overflow-hidden mb-6" style={{ height: '667px', borderRadius: '0px' }}>
+        <div ref={affirmationCardRef} className="relative overflow-hidden mb-6" style={{ height: 'calc(100vh - 260px)', borderRadius: '24px' }}>
           {backgroundImage ? (
             <img
               src={backgroundImage}
