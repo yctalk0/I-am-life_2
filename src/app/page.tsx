@@ -253,7 +253,7 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
+    <div className="min-h-screen bg-slate-800 text-white overflow-hidden" style={{ position: 'relative', top: '10px' }}>
       {/* Header */}
       <div className="fixed top-[-8px] w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
@@ -263,6 +263,111 @@ const Page: React.FC = () => {
         </div>
         <h1 className="text-lg font-semibold tracking-wide">I AM LIFE</h1>
         <div className="flex items-center space-x-3">
+          <div className="relative">
+            <button
+              id="notification-bell"
+              className="text-white hover:text-[#00ffcc] cursor-pointer"
+              onClick={() => {
+                const dropdown = document.getElementById('notification-dropdown');
+                if (dropdown) {
+                  dropdown.classList.toggle('hidden');
+                }
+              }}
+            >
+              <i className="fas fa-bell text-2xl"></i>
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <div
+              id="notification-dropdown"
+              className="hidden absolute right-0 mt-2 w-80 bg-[#2a3844] rounded-xl shadow-lg z-50 border border-[#3a4854] overflow-hidden"
+            >
+              <div className="p-3 border-b border-[#3a4854] flex justify-between items-center">
+                <h3 className="text-white font-medium">Notifications</h3>
+                <button
+                  id="mark-all-read"
+                  className="text-[#00ffcc] text-sm hover:text-[#00ffcc]/80"
+                  onClick={() => {
+                    const notifications = document.querySelectorAll('.notification-unread');
+                    notifications.forEach(notification => {
+                      notification.classList.remove('notification-unread');
+                    });
+                  }}
+                >
+                  Mark all as read
+                </button>
+              </div>
+              <div className="max-h-96 overflow-y-auto">
+                <div
+                  id="streak-notification"
+                  className="notification-unread p-3 bg-[#1a2634]/50 hover:bg-[#1a2634] cursor-pointer border-l-2 border-[#00ffcc]"
+                  onClick={() => {
+                    const modal = document.getElementById('streak-modal');
+                    if (modal) {
+                      modal.classList.remove('hidden');
+                    }
+                  }}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
+                      <i className="fas fa-star text-[#00ffcc]"></i>
+                    </div>
+                    <div>
+                      <p className="text-white text-sm">You've maintained your affirmation streak for 7 days! 🎉</p>
+                      <p className="text-white/50 text-xs mt-1">2 hours ago</p>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  id="sarah-comment-notification"
+                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
+                  onClick={() => {
+                    const modal = document.getElementById('comment-dialog');
+                    if (modal) {
+                      modal.classList.remove('hidden');
+                    }
+                  }}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                      <i className="fas fa-users text-purple-500"></i>
+                    </div>
+                    <div>
+                      <p className="text-white text-sm">Sarah commented on your affirmation journey</p>
+                      <p className="text-white/50 text-xs mt-1">Yesterday</p>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  id="mindfulness-badge-notification"
+                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
+                  onClick={() => {
+                    const modal = document.getElementById('mindfulness-badge-modal');
+                    if (modal) {
+                      modal.classList.remove('hidden');
+                    }
+                  }}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                      <i className="fas fa-medal text-blue-500"></i>
+                    </div>
+                    <div>
+                      <p className="text-white text-sm">You've earned the "Mindfulness Master" badge!</p>
+                      <p className="text-white/50 text-xs mt-1">2 days ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 border-t border-[#3a4854]">
+                <a href="#" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
+                  View All Notifications
+                </a>
+              </div>
+            </div>
+          </div>
+          <a href="#" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
+            <i className="fas fa-user-circle text-2xl"></i>
+          </a>
         </div>
       </div>
 
@@ -330,6 +435,7 @@ const Page: React.FC = () => {
             borderRadius: '0px',
           }}
         >
+          <img src="/Notification_logo.png" alt="Logo" className="absolute top-4 left-4 w-12 h-12" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
             <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md">
@@ -476,5 +582,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    

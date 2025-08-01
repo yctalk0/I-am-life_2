@@ -1,4 +1,3 @@
-
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -173,11 +172,35 @@ useEffect(() => {
 }, [scheduleType]);
 
 useEffect(() => {
+    // Set formattedDate on the client side to avoid hydration mismatch
     const today = new Date();
     const options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
     setFormattedDate(today.toLocaleDateString('en-US', options));
-}, []);
 
+
+    const handleClickOutside = (event: MouseEvent) => {
+        // Handle notification dropdown
+        const notificationDropdown = document.getElementById('notification-dropdown');
+        const notificationBell = document.getElementById('notification-bell');
+        if (notificationDropdown && notificationBell &&
+            !notificationDropdown.contains(event.target as Node) &&
+            !notificationBell.contains(event.target as Node)) {
+            notificationDropdown.classList.add('hidden');
+        }
+        // Handle schedule dropdown
+        const scheduleDropdown = document.getElementById('schedule-dropdown');
+        const scheduleSelector = document.getElementById('schedule-selector');
+        if (scheduleDropdown && scheduleSelector &&
+            !scheduleDropdown.contains(event.target as Node) &&
+            !scheduleSelector.contains(event.target as Node)) {
+            scheduleDropdown.classList.add('hidden');
+        }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+        document.removeEventListener('click', handleClickOutside);
+    };
+}, []);
 const toggleSelectedDay = (day: string) => {
 setSelectedDays(prev =>
 prev.includes(day)
@@ -657,8 +680,7 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const syncState = () => {
-        const imageUrl = getImageUrl();
-        if(imageUrl) setBackgroundImage(imageUrl);
+        setBackgroundImage(getImageUrl());
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
         if (storedAffirmation) {
             setDailyAffirmation(storedAffirmation);
@@ -728,7 +750,7 @@ return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
 {/* Nav Bar */}
 <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
-<div className="flex justify-between items-center px-4 py-3 mt-8">
+<div className="flex justify-between items-center px-4 py-3 mt-9">
 <div className="flex items-center">
 <img
 src="https://placehold.co/32x32.png"
@@ -738,492 +760,6 @@ className="h-8 w-8 mr-2"
 <div className="text-lg font-semibold text-white">I am Life</div>
 </div>
 <div className="flex items-center space-x-4">
-<div className="relative">
-<button
-id="notification-bell"
-className="text-white hover:text-[#00ffcc] cursor-pointer"
-onClick={() => {
-const dropdown = document.getElementById('notification-dropdown');
-if (dropdown) {
-dropdown.classList.toggle('hidden');
-}
-}}
->
-<i className="fas fa-bell text-2xl"></i>
-<span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-</button>
-<div
-id="notification-dropdown"
-className="hidden absolute right-0 mt-2 w-80 bg-[#2a3844] rounded-xl shadow-lg z-50 border border-[#3a4854] overflow-hidden"
->
-<div className="p-3 border-b border-[#3a4854] flex justify-between items-center">
-<h3 className="text-white font-medium">Notifications</h3>
-<button
-id="mark-all-read"
-className="text-[#00ffcc] text-sm hover:text-[#00ffcc]/80"
-onClick={() => {
-const notifications = document.querySelectorAll('.notification-unread');
-notifications.forEach(notification => {
-notification.classList.remove('notification-unread');
-});
-}}
->
-Mark all as read
-</button>
-</div>
-<div className="max-h-96 overflow-y-auto">
-<div
-id="streak-notification"
-className="notification-unread p-3 bg-[#1a2634]/50 hover:bg-[#1a2634] cursor-pointer border-l-2 border-[#00ffcc]"
-onClick={() => {
-const modal = document.getElementById('streak-modal');
-if (modal) {
-modal.classList.remove('hidden');
-}
-}}
->
-<div className="flex items-start gap-3">
-<div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
-<i className="fas fa-star text-[#00ffcc]"></i>
-</div>
-<div>
-<p className="text-white text-sm">You've maintained your affirmation streak for 7 days! 🎉</p>
-<p className="text-white/50 text-xs mt-1">2 hours ago</p>
-</div>
-</div>
-</div>
-{/* Streak Achievement Modal */}
-<div id="streak-modal" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 hidden pt-[15vh]">
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
-<div className="relative p-6 text-center">
-{/* Close Button */}
-<button
-className="absolute top-4 right-4 text-white/60 hover:text-white"
-onClick={() => {
-const modal = document.getElementById('streak-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-<i className="fas fa-times text-xl"></i>
-</button>
-{/* Trophy Animation */}
-<div className="w-24 h-24 mx-auto mb-6 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<i className="fas fa-trophy text-[#00ffcc] text-4xl"></i>
-</div>
-{/* Achievement Title */}
-<h3 className="text-2xl font-bold text-white mb-2">Magnificent 7!</h3>
-<p className="text-white/70 mb-6">You've completed a full week of daily affirmations!</p>
-{/* Stats Display */}
-<div className="grid grid-cols-3 gap-4 mb-6">
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-[#00ffcc] text-2xl font-bold">7</div>
-<div className="text-white/50 text-sm">Days</div>
-</div>
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-[#00ffcc] text-2xl font-bold">21</div>
-<div className="text-white/50 text-sm">Affirmations</div>
-</div>
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-[#00ffcc] text-2xl font-bold">3</div>
-<div className="text-white/50 text-sm">Topics</div>
-</div>
-</div>
-{/* Benefits */}
-<div className="bg-[#2a3844] rounded-xl p-4 mb-6 text-left">
-<h4 className="text-white font-medium mb-3">Benefits Unlocked</h4>
-<ul className="space-y-2">
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-[#00ffcc] mr-2"></i>
-Exclusive Sound Healing Track
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-[#00ffcc] mr-2"></i>
-Special Affirmation Collection
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-[#00ffcc] mr-2"></i>
-7-Day Streak Badge
-</li>
-</ul>
-</div>
-{/* Motivational Message */}
-<p className="text-white/60 text-sm mb-6">
-Keep going! Your next milestone awaits at 14 days with even more rewards!
-</p>
-{/* Action Buttons */}
-<div className="flex space-x-3">
-<button
-className="flex-1 py-3 bg-[#2a3844] text-white rounded-xl font-medium hover:bg-[#2a3844]/80 !rounded-button"
-onClick={() => {
-const modal = document.getElementById('streak-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-Maybe Later
-</button>
-<button
-className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:bg-[#00ffcc]/80 !rounded-button"
-onClick={() => {
-const modal = document.getElementById('streak-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-Keep Going!
-</button>
-</div>
-</div>
-</div>
-</div>
-<div
-id="sarah-comment-notification"
-className="p-3 hover:bg-[#1a2634] cursor-pointer"
-onClick={() => {
-const modal = document.getElementById('comment-dialog');
-if (modal) {
-modal.classList.remove('hidden');
-}
-}}
->
-<div className="flex items-start gap-3">
-<div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-<i className="fas fa-users text-purple-500"></i>
-</div>
-<div>
-<p className="text-white text-sm">Sarah commented on your affirmation journey</p>
-<p className="text-white/50 text-xs mt-1">Yesterday</p>
-</div>
-</div>
-</div>
-{/* Comment Dialog */}
-<div id="comment-dialog" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 hidden pt-[15vh]">
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
-<div className="p-4 border-b border-[#2a3844]">
-<div className="flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Comment</h3>
-<button
-id="close-comment-dialog"
-className="text-white/60 hover:text-white"
-onClick={() => {
-const modal = document.getElementById('comment-dialog');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-</div>
-<div className="p-4">
-{/* Original Affirmation */}
-<div className="bg-[#2a3844] rounded-xl p-4 mb-4">
-<p className="text-white/70 text-sm italic">"{dailyAffirmation}"</p>
-</div>
-{/* Comment Content */}
-<div className="flex gap-3 mb-6">
-<div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-<span className="text-purple-500 font-medium">S</span>
-</div>
-<div className="flex-1">
-<div className="flex items-center gap-2 mb-1">
-<h4 className="text-white font-medium">Sarah Williams</h4>
-<span className="text-white/40 text-sm">•</span>
-<span className="text-white/40 text-sm">Yesterday at 2:34 PM</span>
-</div>
-<p className="text-white/80 text-sm mb-3">
-This is such a powerful affirmation! I've been using similar ones in my morning routine and they've really helped shift my mindset. Keep going! 🌟
-</p>
-<div className="flex items-center gap-4">
-<button className="text-white/60 hover:text-[#00ffcc] text-sm flex items-center gap-1">
-<i className="fas fa-heart"></i>
-<span>12 Likes</span>
-</button>
-<button
-onClick={() => {
-const textarea = document.getElementById('reply-textarea');
-if (textarea) {
-textarea.focus();
-}
-}}
-className="text-white/60 hover:text-[#00ffcc] text-sm flex items-center gap-1">
-<i className="fas fa-reply"></i>
-<span>Reply</span>
-</button>
-</div>
-</div>
-</div>
-{/* Reply Input */}
-<div id="comments-container">
-<div className="flex gap-3 mb-6">
-<div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-<span className="text-purple-500 font-medium">S</span>
-</div>
-<div className="flex-1">
-<div className="flex items-center gap-2 mb-1">
-<h4 className="text-white font-medium">Sarah Williams</h4>
-<span className="text-white/40 text-sm">•</span>
-<span className="text-white/40 text-sm">Yesterday at 2:34 PM</span>
-</div>
-<p className="text-white/80 text-sm mb-3">
-This is such a powerful affirmation! I've been using similar ones in my morning routine and they've really helped shift my mindset. Keep going! 🌟
-</p>
-<div className="flex items-center gap-4">
-<button className="text-white/60 hover:text-[#00ffcc] text-sm flex items-center gap-1">
-<i className="fas fa-heart"></i>
-<span>12 Likes</span>
-</button>
-<button
-onClick={() => {
-const textarea = document.getElementById('reply-textarea');
-if (textarea) {
-textarea.focus();
-}
-}}
-className="text-white/60 hover:text-[#00ffcc] text-sm flex items-center gap-1">
-<i className="fas fa-reply"></i>
-<span>Reply</span>
-</button>
-</div>
-</div>
-</div>
-<div className="flex gap-3">
-<div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
-<span className="text-[#00ffcc] font-medium">Y</span>
-</div>
-<div className="flex-1">
-<div className="relative">
-<textarea
-id="reply-textarea"
-placeholder="Write a reply..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-xl py-3 px-4 pr-10 border-none focus:ring-2 focus:ring-[#00ffcc] resize-none"
-rows={2}
-></textarea>
-<button
-id="reply-submit-btn"
-onClick={async () => {
-const textarea = document.getElementById('reply-textarea') as HTMLTextAreaElement;
-const replyContent = textarea?.value?.trim();
-if (!replyContent) {
-return;
-}
-const submitBtn = document.getElementById('reply-submit-btn');
-if (submitBtn) {
-submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-(submitBtn as HTMLButtonElement).disabled = true;
-}
-// Simulate API call delay
-await new Promise(resolve => setTimeout(resolve, 1000));
-const commentsContainer = document.getElementById('comments-container');
-if (commentsContainer) {
-const newReply = document.createElement('div');
-newReply.className = 'flex gap-3 mb-6 opacity-0 transform translate-y-4 transition-all duration-300';
-const now = new Date();
-const timeString = now.toLocaleTimeString('en-US', {
-hour: 'numeric',
-minute: 'numeric',
-hour12: true
-});
-newReply.innerHTML = `
-<div class="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
-<span class="text-[#00ffcc] font-medium">Y</span>
-</div>
-<div class="flex-1">
-<div class="flex items-center gap-2 mb-1">
-<h4 className="text-white font-medium">You</h4>
-<span className="text-white/40 text-sm">•</span>
-<span className="text-white/40 text-sm">Just now</span>
-</div>
-<p class="text-white/80 text-sm mb-3">${replyContent}</p>
-<div class="flex items-center gap-4">
-<button class="text-white/60 hover:text-[#00ffcc] text-sm flex items-center gap-1">
-<i class="fas fa-heart"></i>
-<span>Like</span>
-</button>
-</div>
-</div>
-`;
-// Insert the new reply before the reply input area
-const replyInput = commentsContainer.lastElementChild;
-if (replyInput) {
-commentsContainer.insertBefore(newReply, replyInput);
-// Trigger animation after a brief delay
-setTimeout(() => {
-newReply.classList.remove('opacity-0', 'translate-y-4');
-}, 50);
-}
-// Show success message
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = 'Reply posted successfully!';
-document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 2000);
-}
-if (textarea) {
-textarea.value = '';
-}
-if (submitBtn) {
-submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
-(submitBtn as HTMLButtonElement).disabled = false;
-}
-}}
-className="absolute right-3 top-1/2 -translate-y-1/2 text-[#00ffcc] opacity-80 hover:opacity-100 disabled:opacity-50"
->
-<i className="fas fa-paper-plane"></i>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div
-id="mindfulness-badge-notification"
-className="p-3 hover:bg-[#1a2634] cursor-pointer"
-onClick={() => {
-const modal = document.getElementById('mindfulness-badge-modal');
-if (modal) {
-modal.classList.remove('hidden');
-}
-}}
->
-<div className="flex items-start gap-3">
-<div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-<i className="fas fa-medal text-blue-500"></i>
-</div>
-<div>
-<p className="text-white text-sm">You've earned the "Mindfulness Master" badge!</p>
-<p className="text-white/50 text-xs mt-1">2 days ago</p>
-</div>
-</div>
-</div>
-{/* Mindfulness Badge Achievement Modal */}
-<div id="mindfulness-badge-modal" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 hidden pt-[15vh]">
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
-<div className="relative p-6 text-center">
-{/* Close Button */}
-<button
-className="absolute top-4 right-4 text-white/60 hover:text-white"
-onClick={() => {
-const modal = document.getElementById('mindfulness-badge-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-<i className="fas fa-times text-xl"></i>
-</button>
-{/* Badge Animation */}
-<div className="w-24 h-24 mx-auto mb-6 rounded-full bg-blue-500/20 flex items-center justify-center">
-<i className="fas fa-medal text-blue-500 text-4xl animate-bounce"></i>
-</div>
-{/* Achievement Title */}
-<h3 className="text-2xl font-bold text-white mb-2">Mindfulness Master</h3>
-<p className="text-white/70 mb-6">You've achieved mastery in mindful meditation!</p>
-{/* Achievement Stats */}
-<div className="grid grid-cols-3 gap-4 mb-6">
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-blue-500 text-2xl font-bold">30</div>
-<div className="text-white/50 text-sm">Sessions</div>
-</div>
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-blue-500 text-2xl font-bold">450</div>
-<div className="text-white/50 text-sm">Minutes</div>
-</div>
-<div className="bg-[#2a3844] p-3 rounded-xl">
-<div className="text-blue-500 text-2xl font-bold">15</div>
-<div className="text-white/50 text-sm">Days</div>
-</div>
-</div>
-{/* Achievement Criteria */}
-<div className="bg-[#2a3844] rounded-xl p-4 mb-6 text-left">
-<h4 className="text-white font-medium mb-3">Achievement Criteria Met</h4>
-<ul className="space-y-2">
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-blue-500 mr-2"></i>
-Completed 30 mindfulness sessions
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-blue-500 mr-2"></i>
-Maintained 15-day practice streak
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-check-circle text-blue-500 mr-2"></i>
-Explored 5 different meditation techniques
-</li>
-</ul>
-</div>
-{/* Benefits Unlocked */}
-<div className="bg-[#2a3844] rounded-xl p-4 mb-6 text-left">
-<h4 className="text-white font-medium mb-3">Benefits Unlocked</h4>
-<ul className="space-y-2">
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-gift text-blue-500 mr-2"></i>
-Access to advanced meditation tracks
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-gift text-blue-500 mr-2"></i>
-Exclusive mindfulness workshop invitation
-</li>
-<li className="flex items-center text-white/70 text-sm">
-<i className="fas fa-gift text-blue-500 mr-2"></i>
-Special profile badge and recognition
-</li>
-</ul>
-</div>
-{/* Next Steps */}
-<p className="text-white/60 text-sm mb-6">
-Ready for your next challenge? Aim for the "Zen Master" badge by completing 50 sessions and maintaining a 30-day streak!
-</p>
-{/* Action Buttons */}
-<div className="flex space-x-3">
-<button
-className="flex-1 py-3 bg-[#2a3844] text-white rounded-xl font-medium hover:bg-[#2a3844]/80 !rounded-button"
-onClick={() => {
-const modal = document.getElementById('mindfulness-badge-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-setShowShareDialog(true);
-}}
->
-Share Achievement
-</button>
-<button
-className="flex-1 py-3 bg-blue-500 text-white rounded-xl font-medium hover:bg-blue-600 !rounded-button"
-onClick={() => {
-const modal = document.getElementById('mindfulness-badge-modal');
-if (modal) {
-modal.classList.add('hidden');
-}
-}}
->
-Continue Practice
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div className="p-3 border-t border-[#3a4854]">
-<a href="#" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
-View All Notifications
-</a>
-</div>
-</div>
-</div>
-<a href="#" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
-<i className="fas fa-user-circle text-2xl"></i>
-</a>
 </div>
 </div>
 </div>
@@ -1316,21 +852,21 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
 </div>
 </div>
 ) : (
-<div className="pt-24 pb-16 px-4 flex flex-col items-center">
+<div className="pt-24 pb-16 px-4">
 {/* Date Display */}
-<div className="mt-4 mb-2 w-full max-w-md">
+<div className="mt-4 mb-2">
 <p className="text-sm text-white">{formattedDate}</p>
 </div>
 {/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col w-full max-w-md">
+<div className="bg-[#2a3844] rounded-xl shadow-sm overflow-hidden mb-6 flex flex-col">
     <div className="relative h-48 overflow-hidden">
-    {backgroundImage && (
-        <img
-            src={backgroundImage}
-            alt="Daily inspiration"
-            className="w-full h-full object-cover"
-        />
-    )}
+        {backgroundImage && (
+            <img
+                src={backgroundImage}
+                alt="Daily inspiration"
+                className="w-full h-full object-cover"
+            />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
             <h3 className="text-white font-medium text-lg">Daily Affirmation</h3>
         </div>
@@ -1379,7 +915,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
     </div>
 </div>
 {/* Mode Switcher */}
-<div className="bg-[#2a3844] p-1 rounded-lg flex mb-6 w-full max-w-md">
+<div className="bg-[#2a3844] p-1 rounded-lg flex mb-6">
 <button
 onClick={() => setActiveTab('auto')}
 className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
@@ -1403,7 +939,7 @@ Deep Affirm
 </div>
 {/* Content based on active tab */}
 {activeTab === 'auto' ? (
-<div className="w-full max-w-md">
+<>
 {/* Active Notification Theme */}
 <div className="bg-[#2a3844] rounded-xl p-4 shadow-sm mb-6">
 <div className="flex items-center justify-between mb-3">
@@ -1601,62 +1137,62 @@ const numerologyModal = document.createElement('div');
 numerologyModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 numerologyModal.innerHTML = `
 <div class="bg-[#1a2634] rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden">
-<div class="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 class="text-xl font-medium text-white">Your Numerology Report</h3>
+<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
+<h3 className="text-xl font-medium text-white">Your Numerology Report</h3>
 <button id="close-numerology-modal" class="text-white/60 hover:text-white">
 <i class="fas fa-times text-xl"></i>
 </button>
 </div>
-<div class="p-4 overflow-y-auto max-h-[70vh]">
+<div className="p-4 overflow-y-auto max-h-[70vh]">
 <!-- Birth Date Analysis -->
 <div class="bg-[#2a3844] rounded-xl p-4 mb-6">
 <div class="flex items-center gap-3 mb-4">
-<div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
-<i class="fas fa-calendar-alt text-purple-500"></i>
+<div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+<i className="fas fa-calendar-alt text-purple-500"></i>
 </div>
 <div>
-<h4 class="text-white font-medium">Birth Date Analysis</h4>
-<p class="text-white/60 text-sm">June 2, 2025</p>
+<h4 className="text-white font-medium">Birth Date Analysis</h4>
+<p className="text-white/60 text-sm">June 2, 2025</p>
 </div>
 </div>
-<div class="space-y-3">
-<div class="flex items-center justify-between">
-<span class="text-white/70">Life Path Number</span>
-<span class="text-purple-400 font-medium">7</span>
+<div className="space-y-3">
+<div className="flex items-center justify-between">
+<span className="text-white/70">Life Path Number</span>
+<span className="text-purple-400 font-medium">7</span>
 </div>
-<div class="flex items-center justify-between">
-<span class="text-white/70">Expression Number</span>
-<span class="text-purple-400 font-medium">4</span>
+<div className="flex items-center justify-between">
+<span className="text-white/70">Expression Number</span>
+<span className="text-purple-400 font-medium">4</span>
 </div>
-<div class="flex items-center justify-between">
-<span class="text-white/70">Soul Urge Number</span>
-<span class="text-purple-400 font-medium">9</span>
+<div className="flex items-center justify-between">
+<span className="text-white/70">Soul Urge Number</span>
+<span className="text-purple-400 font-medium">9</span>
 </div>
-<div class="flex items-center justify-between">
-<span class="text-white/70">Personality Number</span>
-<span class="text-purple-400 font-medium">5</span>
+<div className="flex items-center justify-between">
+<span className="text-white/70">Personality Number</span>
+<span className="text-purple-400 font-medium">5</span>
 </div>
 </div>
 </div>
 <!-- Life Path Number -->
-<div class="bg-[#2a3844] rounded-xl p-4 mb-6">
-<h4 class="text-white font-medium mb-3">Life Path Number 7</h4>
-<p class="text-white/70 text-sm mb-4">
+<div className="bg-[#2a3844] rounded-xl p-4 mb-6">
+<h4 className="text-white font-medium mb-3">Life Path Number 7</h4>
+<p className="text-white/70 text-sm mb-4">
 As a Life Path 7, you are the seeker of truth and wisdom. Your analytical mind and spiritual inclination make you an excellent researcher and philosopher.
 </p>
-<div class="space-y-2">
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Strengths</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="space-y-2">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Strengths</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Deep analytical thinking</li>
 <li>• Strong intuition</li>
 <li>• Spiritual awareness</li>
 <li>• Technical expertise</li>
 </ul>
 </div>
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Challenges</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Challenges</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Can be too perfectionist</li>
 <li>• May appear distant</li>
 <li>• Difficulty trusting others</li>
@@ -1665,15 +1201,15 @@ As a Life Path 7, you are the seeker of truth and wisdom. Your analytical mind a
 </div>
 </div>
 <!-- Expression Number -->
-<div class="bg-[#2a3844] rounded-xl p-4 mb-6">
-<h4 class="text-white font-medium mb-3">Expression Number 4</h4>
-<p class="text-white/70 text-sm mb-4">
+<div className="bg-[#2a3844] rounded-xl p-4 mb-6">
+<h4 className="text-white font-medium mb-3">Expression Number 4</h4>
+<p className="text-white/70 text-sm mb-4">
 Your Expression Number 4 reveals your natural abilities in organization and building solid foundations. You are practical, reliable, and have a strong work ethic.
 </p>
-<div class="space-y-2">
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Career Paths</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="space-y-2">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Career Paths</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Project Management</li>
 <li>• Engineering</li>
 <li>• Architecture</li>
@@ -1683,14 +1219,14 @@ Your Expression Number 4 reveals your natural abilities in organization and buil
 </div>
 </div>
 <!-- Soul Urge Number -->
-<div class="bg-[#2a3844] rounded-xl p-4 mb-6">
-<h4 class="text-white font-medium mb-3">Soul Urge Number 9</h4>
-<p class="text-white/70 text-sm mb-4">
+<div className="bg-[#2a3844] rounded-xl p-4 mb-6">
+<h4 className="text-white font-medium mb-3">Soul Urge Number 9</h4>
+<p className="text-white/70 text-sm mb-4">
 With Soul Urge Number 9, you have a deep desire to serve humanity. You are compassionate, selfless, and naturally drawn to humanitarian causes.
 </p>
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Inner Desires</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Inner Desires</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Making a difference in the world</li>
 <li>• Helping others grow</li>
 <li>• Creative expression</li>
@@ -1699,15 +1235,15 @@ With Soul Urge Number 9, you have a deep desire to serve humanity. You are compa
 </div>
 </div>
 <!-- Personality Number -->
-<div class="bg-[#2a3844] rounded-xl p-4 mb-6">
-<h4 class="text-white font-medium mb-3">Personality Number 5</h4>
-<p class="text-white/70 text-sm mb-4">
+<div className="bg-[#2a3844] rounded-xl p-4 mb-6">
+<h4 className="text-white font-medium mb-3">Personality Number 5</h4>
+<p className="text-white/70 text-sm mb-4">
 Your Personality Number 5 shows that you appear adventurous and adaptable to others. You have a magnetic personality that attracts diverse experiences and people.
 </p>
-<div class="space-y-2">
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Social Traits</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="space-y-2">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Social Traits</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Versatile communicator</li>
 <li>• Natural networker</li>
 <li>• Freedom-loving</li>
@@ -1717,48 +1253,48 @@ Your Personality Number 5 shows that you appear adventurous and adaptable to oth
 </div>
 </div>
 <!-- Recommendations -->
-<div class="bg-[#2a3844] rounded-xl p-4">
-<h4 class="text-white font-medium mb-3">Personal Recommendations</h4>
-<div class="space-y-3">
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Focus Areas</h5>
-<ul class="text-white/70 text-sm space-y-1">
+<div className="bg-[#2a3844] rounded-xl p-4">
+<h4 className="text-white font-medium mb-3">Personal Recommendations</h4>
+<div className="space-y-3">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Focus Areas</h5>
+<ul className="text-white/70 text-sm space-y-1">
 <li>• Balance analytical thinking with intuition</li>
 <li>• Develop trust in close relationships</li>
 <li>• Channel humanitarian desires into practical action</li>
 <li>• Embrace change while maintaining stability</li>
 </ul>
 </div>
-<div class="bg-[#1a2634] rounded-lg p-3">
-<h5 class="text-purple-400 text-sm font-medium mb-2">Lucky Elements</h5>
-<div class="grid grid-cols-2 gap-3">
+<div className="bg-[#1a2634] rounded-lg p-3">
+<h5 className="text-purple-400 text-sm font-medium mb-2">Lucky Elements</h5>
+<div className="grid grid-cols-2 gap-3">
 <div>
-<p class="text-white/40 text-xs mb-1">Colors</p>
-<p class="text-white/70 text-sm">Purple, Blue</p>
+<p className="text-white/40 text-xs mb-1">Colors</p>
+<p className="text-white/70 text-sm">Purple, Blue</p>
 </div>
 <div>
-<p class="text-white/40 text-xs mb-1">Numbers</p>
-<p class="text-white/70 text-sm">7, 4, 9</p>
+<p className="text-white/40 text-xs mb-1">Numbers</p>
+<p className="text-white/70 text-sm">7, 4, 9</p>
 </div>
 <div>
-<p class="text-white/40 text-xs mb-1">Days</p>
-<p class="text-white/70 text-sm">Monday, Thursday</p>
+<p className="text-white/40 text-xs mb-1">Days</p>
+<p className="text-white/70 text-sm">Monday, Thursday</p>
 </div>
 <div>
-<p class="text-white/40 text-xs mb-1">Stones</p>
-<p class="text-white/70 text-sm">Amethyst, Sapphire</p>
+<p className="text-white/40 text-xs mb-1">Stones</p>
+<p className="text-white/70 text-sm">Amethyst, Sapphire</p>
 </div>
 </div>
 </div>
 <!-- Note about results -->
-<div class="bg-[#1a2634] rounded-lg p-3 border border-[#3a4854]/30">
-<div class="flex items-start gap-2">
-<i class="fas fa-info-circle text-purple-400 mt-1"></i>
-<div class="space-y-2">
-<p class="text-white/70 text-xs">
+<div className="bg-[#1a2634] rounded-lg p-3 border border-[#3a4854]/30">
+<div className="flex items-start gap-2">
+<i className="fas fa-info-circle text-purple-400 mt-1"></i>
+<div className="space-y-2">
+<p className="text-white/70 text-xs">
 The numerological insights provided are based on traditional calculations and modern interpretations. Results may vary depending on the accuracy and completeness of your provided details.
 </p>
-<p class="text-white/50 text-xs">
+<p className="text-white/50 text-xs">
 From our end: While we strive to provide accurate readings, these interpretations should be used as guidance rather than definitive predictions. Your personal journey and free will play significant roles in shaping your path.
 </p>
 </div>
@@ -1790,9 +1326,9 @@ Get Detailed Analysis
 </button>
 </div>
 </div>
-</div>
+</>
 ) : (
-<div className="w-full max-w-md">
+<>
 {/* Categories */}
 <div className="space-y-6">
 {/* Custom Flows */}
@@ -2039,7 +1575,7 @@ Create New
 </div>
 </div>
 </div>
-</div>
+</>
 )}
 {/* Current Mood Display */}
 </div>
@@ -2503,10 +2039,10 @@ onClick={() => {
 const timerModal = document.createElement('div');
 timerModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 timerModal.innerHTML = `
-<div class="bg-[#1a2634] rounded-2xl w-full max-w-sm overflow-hidden">
-<div class="p-6 text-center">
-<h4 class="text-white text-lg font-medium mb-4">Set Timer</h4>
-<div class="grid grid-cols-3 gap-3 mb-6">
+<div className="bg-[#1a2634] rounded-2xl w-full max-w-sm overflow-hidden">
+<div className="p-6 text-center">
+<h4 className="text-white text-lg font-medium mb-4">Set Timer</h4>
+<div className="grid grid-cols-3 gap-3 mb-6">
 ${[5, 10, 15, 20, 30, 45, 60, 90].map(minutes => `
 <button onclick="
 this.closest('.fixed').remove();
