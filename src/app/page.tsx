@@ -263,9 +263,6 @@ const Page: React.FC = () => {
         </div>
         <h1 className="text-lg font-semibold tracking-wide">I AM LIFE</h1>
         <div className="flex items-center space-x-3">
-          <div className="w-[42px] h-[42px] bg-gray-600 rounded-full flex items-center justify-center cursor-pointer">
-            <User className="text-base" />
-          </div>
         </div>
       </div>
 
