@@ -915,7 +915,7 @@ const sendNotification = (affirmation: string) => {
 if ('Notification' in window && Notification.permission === 'granted') {
     new Notification('Daily Affirmation', {
         body: affirmation,
-        icon: 'https://placehold.co/192x192.png'
+        icon: '/notification-logo.png'
     });
 }
 };
