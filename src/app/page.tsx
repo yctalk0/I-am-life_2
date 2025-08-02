@@ -586,19 +586,24 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
-            <button
-              onClick={() => {
-                const shareMenu = document.getElementById("share-menu");
-                if (shareMenu) {
-                  shareMenu.classList.toggle("hidden");
-                }
-              }}
-              className="relative w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
-            >
-              <i className="fas fa-share-alt text-white text-lg"></i>
+            <div className="relative">
+              <button
+                onClick={() => {
+                  const shareMenu = document.getElementById("share-menu");
+                  if (shareMenu) {
+                    shareMenu.classList.toggle("hidden");
+                  }
+                }}
+                className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
+              >
+                <i className="fas fa-share-alt text-white text-lg"></i>
+              </button>
               <div
                 id="share-menu"
-                className="hidden absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+                className="hidden absolute bottom-16 right-0 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+                style={{
+                  transform: 'translate(25%, -150px)',
+                }}
               >
                 <div className="text-sm text-gray-300 mb-3">
                   Share to Social Media
@@ -678,7 +683,7 @@ const Page: React.FC = () => {
                   </button>
                 </div>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Bottom Buttons */}
@@ -869,3 +874,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
