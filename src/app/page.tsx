@@ -22,6 +22,9 @@ const Page: React.FC = () => {
   const affirmationCardRef = useRef<HTMLDivElement>(null);
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
   const [shareImageUrl, setShareImageUrl] = useState('');
+  const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
 
   const numerologyData = {
     luckyNumbers: [3, 7, 9],
@@ -173,6 +176,23 @@ const Page: React.FC = () => {
   };
   
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+        // Handle notification dropdown
+        const notificationDropdown = document.getElementById('notification-dropdown');
+        const notificationBell = document.getElementById('notification-bell');
+        if (notificationDropdown && notificationBell &&
+            !notificationDropdown.contains(event.target as Node) &&
+            !notificationBell.contains(event.target as Node)) {
+            notificationDropdown.classList.add('hidden');
+        }
+
+        // Handle share menu
+        if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node) && shareButtonRef.current && !shareButtonRef.current.contains(event.target as Node)) {
+          setIsShareMenuOpen(false);
+        }
+    };
+
+    document.addEventListener('click', handleClickOutside);
     const lastUpdatedDate = localStorage.getItem('lastImageUpdate');
     const today = new Date().toLocaleDateString();
 
@@ -236,6 +256,7 @@ const Page: React.FC = () => {
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+      document.removeEventListener('click', handleClickOutside);
     };
   }, []);
 
@@ -496,19 +517,16 @@ const Page: React.FC = () => {
             </button>
             <div className="relative">
               <button
-                onClick={() => {
-                  const shareMenu = document.getElementById("share-menu");
-                  if (shareMenu) {
-                    shareMenu.classList.toggle("hidden");
-                  }
-                }}
+                ref={shareButtonRef}
+                onClick={() => setIsShareMenuOpen(prev => !prev)}
                 className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
               >
                 <i className="fas fa-share-alt text-white text-lg"></i>
               </button>
               <div
+                ref={shareMenuRef}
                 id="share-menu"
-                className="hidden absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+                className={`${isShareMenuOpen ? '' : 'hidden'} absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn`}
               >
                 <div className="text-sm text-gray-300 mb-3">
                   Share to Social Media
@@ -587,12 +605,17 @@ const Page: React.FC = () => {
                   </button>
                   <button
                     onClick={() => {
-                      if (navigator.share) {
-                        navigator.share({
-                          title: "Daily Affirmation",
-                          text: currentAffirmation,
-                          url: window.location.href,
-                        });
+                      try {
+                        if (navigator.share) {
+                          navigator.share({
+                            title: "Daily Affirmation",
+                            text: currentAffirmation,
+                            url: window.location.href,
+                          });
+                        }
+                      } catch (error) {
+                          navigator.clipboard.writeText(currentAffirmation);
+                          alert('Affirmation copied to clipboard!');
                       }
                     }}
                     className="flex flex-col items-center gap-1"
