@@ -32,53 +32,64 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
   const generateAndShareImage = async () => {
     try {
       const node = document.getElementById('share-preview-card');
-      if (!node) throw new Error('❌ Share preview card not found');
+      if (!node) throw new Error('❌ Could not find #share-preview-card');
 
-      // Wait for all images to load (ensures canvas doesn’t fail)
+      console.log('🖼 Waiting for images to load...');
       const images = node.getElementsByTagName('img');
-      await Promise.all(Array.from(images).map(img => {
-        if (!img.complete) {
-          return new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-          });
-        }
-      }));
+      await Promise.all(
+        Array.from(images).map((img) => {
+          if (!img.complete) {
+            return new Promise((resolve, reject) => {
+              img.onload = resolve;
+              img.onerror = () => {
+                console.error('🚫 Image failed to load:', img.src);
+                reject(new Error(`Image failed to load: ${img.src}`));
+              };
+            });
+          }
+          return Promise.resolve();
+        })
+      );
 
-      console.log('📸 Generating image with html-to-image...');
-      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true });
+      console.log('✅ All images loaded. Generating image...');
+      const dataUrl = await toJpeg(node, {
+        quality: 0.95,
+        cacheBust: true,
+      });
+
+      if (!dataUrl) throw new Error('❌ Failed to create dataUrl');
 
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
-      if (navigator.canShare?.({ files: [file] })) {
+      console.log('📦 File created, checking navigator.share capabilities...');
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
           files: [file],
         });
-        console.log('✅ Shared image successfully!');
+        console.log('✅ Image shared via navigator.share!');
       } else if (navigator.share) {
-        // fallback: share text only
+        console.warn('⚠️ navigator.canShare({ files }) not supported, falling back to text only');
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
-          url: window.location.href
         });
-        console.log('✅ Shared text fallback!');
+        console.log('✅ Text shared via navigator.share');
       } else {
-        throw new Error('❌ This browser does not support sharing.');
+        throw new Error('❌ Sharing is not supported on this device');
       }
-    } catch (error) {
-      console.error('❗️Image sharing failed!');
-      console.error(error);
-
-      const description = error instanceof Error ? error.message : JSON.stringify(error);
+    } catch (error: any) {
+      const message =
+        error?.message || JSON.stringify(error) || 'Unknown error occurred';
+      console.error('❗️Image sharing failed with error:', error);
 
       toast({
         variant: 'destructive',
         title: 'Sharing failed',
-        description: description || 'An unknown error occurred. Please try again.',
+        description: message,
       });
     }
   };
@@ -111,7 +122,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         <div className="p-4">
           <div id="share-preview-container" className="w-full max-w-[270px] mx-auto">
             <div id="share-preview-card" className="relative w-full aspect-[9/16] rounded-xl overflow-hidden bg-gray-800">
-              <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" />
+              <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" crossOrigin="anonymous" />
               <div className="absolute inset-0 flex items-center justify-center p-4 bg-black/40">
                 <p 
                   className="text-white text-center text-2xl font-bold leading-relaxed drop-shadow-md"
