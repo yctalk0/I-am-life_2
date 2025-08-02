@@ -683,7 +683,7 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[150px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "60vh", overflowY: "auto" }}
           >
             <div className="flex justify-between items-center mb-6">
@@ -797,7 +797,7 @@ const Page: React.FC = () => {
             transform: translateY(100%);
           }
           to {
-            transform: translateY(-90px);
+            transform: translateY(-150px);
           }
         }
         @keyframes fadeIn {
@@ -825,6 +825,7 @@ export default Page;
 
 
     
+
 
 
 
