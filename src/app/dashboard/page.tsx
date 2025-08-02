@@ -1,3 +1,4 @@
+
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -705,15 +706,16 @@ useEffect(() => {
     const initializeApp = async () => {
         const imageUrl = getImageUrl();
         setBackgroundImage(imageUrl);
-        localStorage.setItem('backgroundImageUrl', imageUrl);
-
+        
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
-        const initialAffirmation = storedAffirmation || 'I am capable of achieving anything I set my mind to. My potential is limitless.';
-        setDailyAffirmation(initialAffirmation);
-        if (!storedAffirmation) {
+        if (storedAffirmation) {
+            setDailyAffirmation(storedAffirmation);
+        } else {
+            const initialAffirmation = 'I am capable of achieving anything I set my mind to. My potential is limitless.';
+            setDailyAffirmation(initialAffirmation);
             localStorage.setItem('dailyAffirmation', initialAffirmation);
         }
-
+        
         const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
         setScheduleType(storedScheduleType);
 
@@ -728,11 +730,14 @@ useEffect(() => {
             setSelectedTopic('');
         }
 
-        applyNotificationSchedule(initialAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood);
+        if (storedAffirmation) {
+          applyNotificationSchedule(storedAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood);
+        }
     };
 
     initializeApp();
 }, []);
+
 
 useEffect(() => {
     if (dailyAffirmation) { // Ensure dailyAffirmation is set before scheduling
@@ -2083,3 +2088,4 @@ Set Timer
 );
 };
 export default App;
+
