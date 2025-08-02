@@ -502,6 +502,12 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
+            <button
+              onClick={() => setShowShareDialog(true)}
+              className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer text-white hover:text-blue-400"
+            >
+              <Share2 className="text-lg" />
+            </button>
           </div>
 
           {/* Bottom Buttons */}
