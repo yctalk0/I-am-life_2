@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { useToast } from "@/hooks/use-toast"
+import { toJpeg } from 'html-to-image';
+
 
 interface ShareSheetProps {
   isOpen: boolean;
@@ -23,6 +25,39 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500', shareUrl: '' }
   ];
 
+  const generateAndShareImage = async () => {
+    const node = document.getElementById('share-preview-card');
+    if (node) {
+      try {
+        const dataUrl = await toJpeg(node, { quality: 0.95 });
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'My Daily Affirmation',
+            text: affirmationText,
+            files: [file],
+          });
+        } else {
+            // Fallback for browsers that can't share files
+            await navigator.share({
+                title: 'My Daily Affirmation',
+                text: affirmationText,
+                url: window.location.href
+            });
+        }
+      } catch (error) {
+        console.error('oops, something went wrong!', error);
+        toast({
+          variant: 'destructive',
+          title: "Couldn't share image",
+          description: "There was an error generating the shareable image.",
+        });
+      }
+    }
+  };
+
   const handleShare = (platform: typeof sharePlatforms[0]) => {
     if (platform.name === 'Copy Link') {
         navigator.clipboard.writeText(affirmationText + "\n\n" + "Shared from I AM LIFE App");
@@ -30,10 +65,13 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
             title: "Copied to clipboard!",
             description: "You can now paste the affirmation anywhere.",
         });
+        onClose();
+    } else if (['WhatsApp', 'Instagram', 'Facebook', 'LinkedIn', 'X'].includes(platform.name)) {
+        generateAndShareImage();
     } else {
         window.open(platform.shareUrl, '_blank', 'noopener,noreferrer');
+        onClose();
     }
-    onClose();
   };
 
   return (
@@ -46,8 +84,8 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </button>
         </div>
         <div className="p-4">
-          <div className="w-full max-w-[270px] mx-auto">
-            <div className="relative w-full aspect-[9/16] rounded-xl overflow-hidden mb-4 bg-gray-800">
+          <div id="share-preview-container" className="w-full max-w-[270px] mx-auto">
+            <div id="share-preview-card" className="relative w-full aspect-[9/16] rounded-xl overflow-hidden bg-gray-800">
               <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" />
               <div className="absolute inset-0 flex items-center justify-center p-4 bg-black/40">
                 <p 
@@ -61,7 +99,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-4 text-center">
             {sharePlatforms.map((platform) => (
                  <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 rounded-lg hover:bg-[#2a3844] transition-colors">
                     <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
