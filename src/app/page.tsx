@@ -138,14 +138,14 @@ const Page: React.FC = () => {
     }, 800);
   };
 
-  const handleShareClick = async () => {
+  const generateShareableImage = async () => {
     if (!affirmationCardRef.current) {
-      return;
+      return null;
     }
-
     const shareableElement = document.createElement('div');
-    shareableElement.style.width = `${affirmationCardRef.current.offsetWidth}px`;
-    shareableElement.style.height = `${affirmationCardRef.current.offsetHeight}px`;
+    const { offsetWidth, offsetHeight } = affirmationCardRef.current;
+    shareableElement.style.width = `${offsetWidth}px`;
+    shareableElement.style.height = `${offsetHeight}px`;
     shareableElement.style.backgroundImage = `url(${backgroundImage})`;
     shareableElement.style.backgroundSize = 'cover';
     shareableElement.style.backgroundPosition = 'center';
@@ -155,22 +155,39 @@ const Page: React.FC = () => {
     shareableElement.style.padding = '2rem';
     shareableElement.style.position = 'absolute';
     shareableElement.style.left = '-9999px';
-
+    shareableElement.style.color = 'white';
+    shareableElement.style.fontFamily = 'Roboto, sans-serif';
+    
     const textElement = document.createElement('p');
     textElement.innerText = currentAffirmation;
-    textElement.style.color = 'white';
-    textElement.style.fontSize = '2xl';
-    textElement.style.fontWeight = 'bold';
+    textElement.style.fontSize = '1.875rem'; // Corresponds to text-3xl
+    textElement.style.fontWeight = '700'; // Corresponds to font-bold
     textElement.style.textAlign = 'center';
     textElement.style.lineHeight = '1.75';
-    textElement.style.textShadow = '0 2px 4px rgba(0, 0, 0, 0.5)';
-
+    textElement.style.textShadow = '1px 1px 0px black, -1px 1px 0px black, 1px -1px 0px black, -1px -1px 0px black';
+    
     shareableElement.appendChild(textElement);
     document.body.appendChild(shareableElement);
-
+    
     try {
-      const dataUrl = await toPng(shareableElement, { cacheBust: true });
-      if (navigator.share) {
+      const dataUrl = await toPng(shareableElement, { 
+          cacheBust: true,
+          width: offsetWidth,
+          height: offsetHeight
+      });
+      return dataUrl;
+    } catch (error) {
+      console.error('Oops, something went wrong!', error);
+      return null;
+    } finally {
+      document.body.removeChild(shareableElement);
+    }
+  };
+
+  const handleShareClick = async () => {
+    const dataUrl = await generateShareableImage();
+    if (dataUrl && navigator.share) {
+      try {
         const response = await fetch(dataUrl);
         const blob = await response.blob();
         const file = new File([blob], 'affirmation.png', { type: 'image/png' });
@@ -179,56 +196,22 @@ const Page: React.FC = () => {
           text: currentAffirmation,
           files: [file],
         });
-      } else {
-        const link = document.createElement('a');
-        link.download = 'affirmation.png';
-        link.href = dataUrl;
-        link.click();
+      } catch(error) {
+        console.error('Error sharing:', error);
       }
-    } catch (error) {
-      console.error('Oops, something went wrong!', error);
-    } finally {
-      document.body.removeChild(shareableElement);
+    } else if (dataUrl) {
+      // Fallback for browsers that don't support navigator.share with files
+      const link = document.createElement('a');
+      link.download = 'affirmation.png';
+      link.href = dataUrl;
+      link.click();
     }
   };
 
   const handleSocialShare = async (platform: string) => {
-    if (!affirmationCardRef.current) {
-      return;
-    }
-
-    const shareableElement = document.createElement('div');
-    shareableElement.style.width = `${affirmationCardRef.current.offsetWidth}px`;
-    shareableElement.style.height = `${affirmationCardRef.current.offsetHeight}px`;
-    shareableElement.style.backgroundImage = `url(${backgroundImage})`;
-    shareableElement.style.backgroundSize = 'cover';
-    shareableElement.style.backgroundPosition = 'center';
-    shareableElement.style.display = 'flex';
-    shareableElement.style.justifyContent = 'center';
-    shareableElement.style.alignItems = 'center';
-    shareableElement.style.padding = '2rem';
-    shareableElement.style.position = 'absolute';
-    shareableElement.style.left = '-9999px';
-
-    const textElement = document.createElement('p');
-    textElement.innerText = currentAffirmation;
-    textElement.style.color = 'white';
-    textElement.style.fontSize = '2xl';
-    textElement.style.fontWeight = 'bold';
-    textElement.style.textAlign = 'center';
-    textElement.style.lineHeight = '1.75';
-    textElement.style.textShadow = '0 2px 4px rgba(0, 0, 0, 0.5)';
-
-    shareableElement.appendChild(textElement);
-    document.body.appendChild(shareableElement);
-
-    try {
-      const dataUrl = await toPng(shareableElement, { cacheBust: true });
+    const dataUrl = await generateShareableImage();
+    if (dataUrl) {
       setPreviewImage(dataUrl);
-    } catch (error) {
-      console.error('Oops, something went wrong!', error);
-    } finally {
-      document.body.removeChild(shareableElement);
     }
   };
   
@@ -882,3 +865,4 @@ const Page: React.FC = () => {
 export default Page;
 
     
+
