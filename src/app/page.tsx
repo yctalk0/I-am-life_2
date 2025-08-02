@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
-import { toPng } from 'html-to-image';
+import { toPng, toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 
 const Page: React.FC = () => {
@@ -143,45 +143,34 @@ const Page: React.FC = () => {
     if (!affirmationCardRef.current) {
       return null;
     }
-    const shareableElement = document.createElement('div');
-    const { offsetWidth, offsetHeight } = affirmationCardRef.current;
-    shareableElement.style.width = `${offsetWidth}px`;
-    shareableElement.style.height = `${offsetHeight}px`;
-    shareableElement.style.backgroundImage = `url(${backgroundImage})`;
-    shareableElement.style.backgroundSize = 'cover';
-    shareableElement.style.backgroundPosition = 'center';
-    shareableElement.style.display = 'flex';
-    shareableElement.style.justifyContent = 'center';
-    shareableElement.style.alignItems = 'center';
-    shareableElement.style.padding = '2rem';
-    shareableElement.style.position = 'absolute';
-    shareableElement.style.left = '-9999px';
-    shareableElement.style.color = 'white';
-    shareableElement.style.fontFamily = 'Roboto, sans-serif';
+  
+    const elementToCapture = affirmationCardRef.current.cloneNode(true) as HTMLElement;
+    elementToCapture.style.position = 'absolute';
+    elementToCapture.style.left = '-9999px';
+    elementToCapture.style.top = '0px';
+    elementToCapture.style.width = `${affirmationCardRef.current.offsetWidth}px`;
+    elementToCapture.style.height = `${affirmationCardRef.current.offsetHeight}px`;
     
-    const textElement = document.createElement('p');
-    textElement.innerText = currentAffirmation;
-    textElement.style.fontSize = '1.875rem'; // Corresponds to text-3xl
-    textElement.style.fontWeight = '700'; // Corresponds to font-bold
-    textElement.style.textAlign = 'center';
-    textElement.style.lineHeight = '1.75';
-    textElement.style.textShadow = '1px 1px 0px black, -1px 1px 0px black, 1px -1px 0px black, -1px -1px 0px black';
-    
-    shareableElement.appendChild(textElement);
-    document.body.appendChild(shareableElement);
-    
+    // Remove buttons from the cloned element
+    const buttons = elementToCapture.querySelectorAll('button, a, .absolute.bottom-24, .absolute.bottom-6');
+    buttons.forEach(btn => btn.remove());
+  
+    document.body.appendChild(elementToCapture);
+  
     try {
-      const dataUrl = await toPng(shareableElement, { 
-          cacheBust: true,
-          width: offsetWidth,
-          height: offsetHeight
+      // Use toJpeg for JPEG format
+      const dataUrl = await toJpeg(elementToCapture, {
+        quality: 0.95, // Adjust quality as needed
+        width: elementToCapture.offsetWidth,
+        height: elementToCapture.offsetHeight,
+        cacheBust: true,
       });
       return dataUrl;
     } catch (error) {
       console.error('Oops, something went wrong!', error);
       return null;
     } finally {
-      document.body.removeChild(shareableElement);
+      document.body.removeChild(elementToCapture);
     }
   };
 
@@ -193,10 +182,9 @@ const Page: React.FC = () => {
       try {
         const response = await fetch(dataUrl);
         const blob = await response.blob();
-        // Adding a small delay to ensure the blob is ready
         setTimeout(async () => {
           try {
-            const file = new File([blob], 'affirmation.png', { type: 'image/png' });
+            const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
             await navigator.share({
               title: 'Daily Affirmation',
               text: currentAffirmation,
@@ -204,7 +192,6 @@ const Page: React.FC = () => {
             });
           } catch (error) {
             console.error('Error sharing file:', error);
-            // Fallback to sharing text if file sharing fails
             await navigator.share({
               title: 'Daily Affirmation',
               text: currentAffirmation,
@@ -218,9 +205,8 @@ const Page: React.FC = () => {
         setIsSharing(false);
       }
     } else if (dataUrl) {
-      // Fallback for browsers that don't support navigator.share with files
       const link = document.createElement('a');
-      link.download = 'affirmation.png';
+      link.download = 'affirmation.jpg';
       link.href = dataUrl;
       link.click();
       setIsSharing(false);
@@ -268,11 +254,16 @@ const Page: React.FC = () => {
       if (imageUrl) {
         setBackgroundImage(imageUrl);
         localStorage.setItem('lastImageUpdate', today);
+        localStorage.setItem('backgroundImageUrl', imageUrl);
       }
     } else {
-      const imageUrl = getImageUrl();
-      if (imageUrl) {
-        setBackgroundImage(imageUrl);
+      const storedImageUrl = localStorage.getItem('backgroundImageUrl');
+      if (storedImageUrl) {
+        setBackgroundImage(storedImageUrl);
+      } else {
+         const imageUrl = getImageUrl();
+         setBackgroundImage(imageUrl);
+         localStorage.setItem('backgroundImageUrl', imageUrl);
       }
     }
 
@@ -600,9 +591,8 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
-            <div className="relative">
+            <div id="share-button-toggle" className="relative">
                 <div
-                  id="share-button-toggle"
                   onClick={() => setShowShareMenu(prev => !prev)}
                   className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
                 >
@@ -616,7 +606,9 @@ const Page: React.FC = () => {
             ref={shareMenuRef}
             className="fixed bottom-1/2 left-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
             style={{
-              transform: 'translate(-50%, calc(50% + 90px))',
+              transform: 'translate(-50%, 50%)',
+              bottom: 'auto',
+              top: 'calc(50% + 120px)'
             }}
           >
             <div className="text-sm text-gray-300 mb-3">
@@ -833,7 +825,7 @@ const Page: React.FC = () => {
                 if (previewImage) {
                   const response = await fetch(previewImage);
                   const blob = await response.blob();
-                  const file = new File([blob], 'affirmation.png', { type: 'image/png' });
+                  const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
                   if (navigator.share) {
                     await navigator.share({
                       title: 'Daily Affirmation',
@@ -887,3 +879,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    

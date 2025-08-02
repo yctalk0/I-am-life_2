@@ -289,24 +289,6 @@ const topics = [
         'I have the power to create the life I desire.'
     ] },
 ];
-
-const soundHealingTracks = [
-    {
-        category: 'Singing Bowls',
-        tracks: [
-            { id: 1, name: 'Root Chakra Healing', duration: '15 min', benefits: 'Grounding and stability', image: 'https://placehold.co/128x128.png' },
-            { id: 2, name: 'Sacral Chakra Flow', duration: '20 min', benefits: 'Creativity and emotional balance', image: 'https://placehold.co/128x128.png' },
-        ]
-    },
-    {
-        category: 'Tibetan Bells',
-        tracks: [
-            { id: 3, name: 'Mindfulness Meditation', duration: '10 min', benefits: 'Clarity and focus', image: 'https://placehold.co/128x128.png' },
-            { id: 4, name: 'Deep Relaxation', duration: '25 min', benefits: 'Stress relief and peace', image: 'https://placehold.co/128x128.png' },
-        ]
-    },
-];
-
 const messageTemplates = [
     {
         category: 'Business',
@@ -529,80 +511,6 @@ const getNewAffirmation = async () => {
 
     updateAffirmation(newAffirmation);
 };
-
-const planetaryTracks = [
-    {
-      id: 'sun',
-      name: 'Sun Frequency',
-      frequency: '126.22 Hz',
-      duration: '30 min',
-      benefits: 'Promotes energy, vitality, and self-confidence.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Sunday',
-      color: 'Gold',
-    },
-    {
-      id: 'moon',
-      name: 'Moon Frequency',
-      frequency: '210.42 Hz',
-      duration: '30 min',
-      benefits: 'Enhances intuition, emotional balance, and relaxation.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Monday',
-      color: 'Silver',
-    },
-    {
-      id: 'mars',
-      name: 'Mars Frequency',
-      frequency: '144.72 Hz',
-      duration: '30 min',
-      benefits: 'Boosts courage, motivation, and physical strength.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Tuesday',
-      color: 'Red',
-    },
-    {
-      id: 'mercury',
-      name: 'Mercury Frequency',
-      frequency: '141.27 Hz',
-      duration: '30 min',
-      benefits: 'Improves communication, mental clarity, and learning.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Wednesday',
-      color: 'Orange',
-    },
-    {
-      id: 'jupiter',
-      name: 'Jupiter Frequency',
-      frequency: '183.58 Hz',
-      duration: '30 min',
-      benefits: 'Attracts abundance, wisdom, and spiritual growth.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Thursday',
-      color: 'Blue',
-    },
-    {
-      id: 'venus',
-      name: 'Venus Frequency',
-      frequency: '221.23 Hz',
-      duration: '30 min',
-      benefits: 'Cultivates love, harmony, and creativity.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Friday',
-      color: 'Green',
-    },
-    {
-      id: 'saturn',
-      name: 'Saturn Frequency',
-      frequency: '147.85 Hz',
-      duration: '30 min',
-      benefits: 'Promotes discipline, focus, and grounding.',
-      image: 'https://placehold.co/128x128.png',
-      day: 'Saturday',
-      color: 'Indigo',
-    },
-  ];
-
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
 {/* Nav Bar */}
@@ -1514,74 +1422,6 @@ className="w-16 h-16 rounded-lg object-cover"
 </div>
 </div>
 ))}
-</div>
-</div>
-</div>
-)}
-{/* Planetary Tracks Modal */}
-{showPlanetaryModal && (
-<div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-md max-h-[90vh] overflow-hidden">
-<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Planetary Frequencies</h3>
-<button
-onClick={() => setShowPlanetaryModal(false)}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-<div className="p-4 overflow-y-auto max-h-[70vh]">
-<div className="space-y-4">
-{planetaryTracks.map((track) => (
-<div
-key={track.id}
-className="bg-[#2a3844] rounded-xl p-4 cursor-pointer hover:bg-[#2a3844]/80"
-onClick={() => {
-setCurrentTrack(track);
-setShowPlayer(true);
-setShowPlanetaryModal(false);
-}}
->
-<div className="flex items-start gap-4">
-<img
-src={track.image}
-alt={track.name}
-className="w-16 h-16 rounded-lg object-cover"
-/>
-<div className="flex-1">
-<div className="flex items-center justify-between mb-2">
-<h5 className="text-white font-medium">{track.name}</h5>
-<span className="text-white/40 text-sm">{track.day}</span>
-</div>
-<div className="grid grid-cols-2 gap-2 mb-3">
-<div>
-<p className="text-white/40 text-xs">Frequency</p>
-<p className="text-white/70 text-sm">{track.frequency}</p>
-</div>
-<div>
-<p className="text-white/40 text-xs">Duration</p>
-<p className="text-white/70 text-sm">{track.duration}</p>
-</div>
-</div>
-<p className="text-white/60 text-sm mb-3">{track.benefits}</p>
-<div className="flex items-center justify-between">
-<div className="flex items-center gap-2">
-<div
-className="w-4 h-4 rounded-full"
-style={{ backgroundColor: track.color.toLowerCase().replace(' ', '') }}
-></div>
-<span className="text-white/40 text-xs">{track.color}</span>
-</div>
-<div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<i className="fas fa-play text-[#00ffcc] text-sm"></i>
-</div>
-</div>
-</div>
-</div>
-</div>
-))}
-</div>
 </div>
 </div>
 </div>
