@@ -22,6 +22,10 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Facebook', icon: 'fab fa-facebook-f', color: 'text-blue-600', shareUrl: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://i-am-life-app.com")}&quote=${encodeURIComponent(affirmationText)}`},
     { name: 'LinkedIn', icon: 'fab fa-linkedin-in', color: 'text-blue-700', shareUrl: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent("https://i-am-life-app.com")}&title=My%20Daily%20Affirmation&summary=${encodeURIComponent(affirmationText)}`},
     { name: 'X', icon: 'fab fa-twitter', color: 'text-blue-400', shareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(affirmationText)}&url=${encodeURIComponent("https://i-am-life-app.com")}`},
+    { name: 'Telegram', icon: 'fab fa-telegram-plane', color: 'text-sky-500', shareUrl: `https://t.me/share/url?url=${encodeURIComponent("https://i-am-life-app.com")}&text=${encodeURIComponent(affirmationText)}` },
+    { name: 'Reddit', icon: 'fab fa-reddit-alien', color: 'text-orange-500', shareUrl: `https://www.reddit.com/submit?url=${encodeURIComponent("https://i-am-life-app.com")}&title=${encodeURIComponent(affirmationText)}` },
+    { name: 'Pinterest', icon: 'fab fa-pinterest', color: 'text-red-600', shareUrl: `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent("https://i-am-life-app.com")}&description=${encodeURIComponent(affirmationText)}` },
+    { name: 'Email', icon: 'fas fa-envelope', color: 'text-gray-400', shareUrl: `mailto:?subject=My%20Daily%20Affirmation&body=${encodeURIComponent(affirmationText + "\n\n" + "Shared from I AM LIFE App")}` },
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500', shareUrl: '' }
   ];
 
@@ -31,9 +35,6 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
       try {
         const dataUrl = await toJpeg(node, { 
           quality: 0.95,
-          // The proxy we set up in next.config.ts will fetch this for us
-          // But we need to make sure the image is loaded first.
-          // This is a simplified example. For robustness, pre-loading the image would be best.
          });
         const blob = await (await fetch(dataUrl)).blob();
         const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
@@ -104,7 +105,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
               </div>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-4 text-center">
+          <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
                  <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 rounded-lg hover:bg-[#2a3844] transition-colors">
                     <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
