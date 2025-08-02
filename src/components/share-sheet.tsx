@@ -23,8 +23,15 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           <div className="w-full max-w-[270px] mx-auto">
             <div className="relative w-full aspect-[9/16] rounded-xl overflow-hidden mb-4 bg-gray-800">
               <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" />
-              <div className="absolute inset-x-0 bottom-0 bg-black/50 p-4">
-                <p className="text-white text-center text-lg font-medium">"{affirmationText}"</p>
+              <div className="absolute inset-0 flex items-center justify-center p-4 bg-black/30">
+                <p 
+                  className="text-white text-center text-2xl font-bold leading-relaxed drop-shadow-md"
+                  style={{
+                    textShadow: 'rgb(0, 0, 0) 1px 1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px -1px 0px'
+                  }}
+                >
+                  "{affirmationText}"
+                </p>
               </div>
             </div>
           </div>
