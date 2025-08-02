@@ -14,7 +14,6 @@ const Page: React.FC = () => {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [currentAffirmation, setCurrentAffirmation] = useState('');
   const [backgroundImage, setBackgroundImage] = useState('');
-  const [showNumerology, setShowNumerology] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState('');
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -25,12 +24,6 @@ const Page: React.FC = () => {
   const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
-
-  const numerologyData = {
-    luckyNumbers: [3, 7, 9],
-    luckyColors: ['Deep Purple', 'Royal Blue', 'Gold'],
-    auspiciousTiming: ['6:00 AM - 8:00 AM', '3:00 PM - 5:00 PM', '9:00 PM - 11:00 PM']
-  };
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -643,7 +636,7 @@ const Page: React.FC = () => {
               </Link>
               <div className="flex-1">
                 <button
-                  onClick={() => setShowNumerology(true)}
+                  onClick={() => {}}
                   className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
                 >
                   Mood Prediction
@@ -651,59 +644,6 @@ const Page: React.FC = () => {
               </div>
             </div>
           </div>
-
-          {/* Numerology Modal */}
-          {showNumerology && (
-            <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
-              <div className="w-full max-w-md bg-slate-800 rounded-t-3xl p-6 transform translate-y-0 transition-transform duration-300 ease-out animate-slideUp">
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-xl font-semibold">Today's Mood Prediction</h3>
-                  <button
-                    onClick={() => setShowNumerology(false)}
-                    className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-700"
-                  >
-                    <X />
-                  </button>
-                </div>
-                <div className="space-y-6">
-                  <div className="bg-slate-700/50 p-4 rounded-xl">
-                    <h4 className="text-blue-400 mb-2 font-medium">Lucky Numbers</h4>
-                    <div className="flex gap-3">
-                      {numerologyData.luckyNumbers.map((num, index) => (
-                        <div key={index} className="w-10 h-10 rounded-full bg-blue-500/20 border-2 border-blue-400 flex items-center justify-center">
-                          {num}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="bg-slate-700/50 p-4 rounded-xl">
-                    <h4 className="text-purple-400 mb-2 font-medium">Lucky Colors</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {numerologyData.luckyColors.map((color, index) => (
-                        <span key={index} className="px-3 py-1 bg-purple-500/20 border border-purple-400 rounded-full text-sm">
-                          {color}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="bg-slate-700/50 p-4 rounded-xl">
-                    <h4 className="text-green-400 mb-2 font-medium">Auspicious Timing</h4>
-                    <div className="space-y-2">
-                      {numerologyData.auspiciousTiming.map((time, index) => (
-                        <div key={index} className="flex items-center gap-2">
-                          <Clock className="text-green-400" />
-                          <span>{time}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-4 rounded-xl text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button">
-                    Get Detailed Analysis
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -751,3 +691,6 @@ export default Page;
 
     
 
+
+
+    
