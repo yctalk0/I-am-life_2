@@ -30,37 +30,56 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
   ];
 
   const generateAndShareImage = async () => {
-    const node = document.getElementById('share-preview-card');
-    if (node) {
-      try {
-        const dataUrl = await toJpeg(node, { 
-          quality: 0.95,
-         });
-        const blob = await (await fetch(dataUrl)).blob();
-        const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+    try {
+      const node = document.getElementById('share-preview-card');
+      if (!node) throw new Error('❌ Share preview card not found');
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'My Daily Affirmation',
-            text: affirmationText,
-            files: [file],
+      // Wait for all images to load (ensures canvas doesn’t fail)
+      const images = node.getElementsByTagName('img');
+      await Promise.all(Array.from(images).map(img => {
+        if (!img.complete) {
+          return new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
           });
-        } else {
-            // Fallback for browsers that can't share files
-            await navigator.share({
-                title: 'My Daily Affirmation',
-                text: affirmationText,
-                url: window.location.href
-            });
         }
-      } catch (error) {
-        console.error('oops, something went wrong!', error);
-        toast({
-          variant: 'destructive',
-          title: "Couldn't share image",
-          description: "There was an error generating the shareable image.",
+      }));
+
+      console.log('📸 Generating image with html-to-image...');
+      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true });
+
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: 'Daily Affirmation',
+          text: affirmationText,
+          files: [file],
         });
+        console.log('✅ Shared image successfully!');
+      } else if (navigator.share) {
+        // fallback: share text only
+        await navigator.share({
+          title: 'Daily Affirmation',
+          text: affirmationText,
+          url: window.location.href
+        });
+        console.log('✅ Shared text fallback!');
+      } else {
+        throw new Error('❌ This browser does not support sharing.');
       }
+    } catch (error) {
+      console.error('❗️Image sharing failed!');
+      console.error(error);
+
+      const description = error instanceof Error ? error.message : JSON.stringify(error);
+
+      toast({
+        variant: 'destructive',
+        title: 'Sharing failed',
+        description: description || 'An unknown error occurred. Please try again.',
+      });
     }
   };
 
