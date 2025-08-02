@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
+import ShareSheet from '@/components/share-sheet';
+import { getSetting, setSetting } from '@/lib/db';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -12,7 +14,7 @@ const [sessionTime, setSessionTime] = useState(0);
 const [currentMood, setCurrentMood] = useState('Neutral');
 const [activeTab, setActiveTab] = useState('auto');
 const [isSessionActive, setIsSessionActive] = useState(false);
-const [sessionTimer, setSessionTimer] = useState<NodeJS.Timeout | null>(null);
+const [sessionTimer, setSessionTimer] = useState<number | null>(null);
 const [formattedDate, setFormattedDate] = useState('');
 const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
 
@@ -82,7 +84,7 @@ const startMirrorSession = () => {
 setCurrentStep(0);
 setSessionTime(0);
 setIsSessionActive(true);
-const timer = setInterval(() => {
+const timer = window.setInterval(() => {
 setSessionTime(prev => prev + 1);
 }, 1000);
 setSessionTimer(timer);
@@ -115,10 +117,10 @@ const messageElement = document.createElement('div');
 messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
 messageElement.textContent = 'Mirror work session completed! Great job!';
 document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
+window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+window.setTimeout(() => {
 messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
+window.setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 3000);
 };
 const [scheduleType, setScheduleType] = useState('random');
@@ -154,21 +156,32 @@ const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
 const [showPlanetaryModal, setShowPlanetaryModal] = useState(false);
 const [showMirrorWorkSession, setShowMirrorWorkSession] = useState(false);
 const [deliveryMethod, setDeliveryMethod] = useState('push');
-const [notificationIntervalId, setNotificationIntervalId] = useState<NodeJS.Timeout[]>([]);
+const [notificationIntervalId, setNotificationIntervalId] = useState<number[]>([]);
 const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
 const allTopics = allTopicsFromNotifications;
 
-  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimeoutRef = useRef<number | null>(null);
 
 useEffect(() => {
-    const storedScheduleType = localStorage.getItem('scheduleType');
-    if (storedScheduleType) {
-        setScheduleType(storedScheduleType);
-    }
+    const loadSettings = async () => {
+        const storedScheduleType = await getSetting('scheduleType');
+        if (storedScheduleType) {
+            setScheduleType(storedScheduleType);
+        }
+        const storedTopic = await getSetting('selectedTopic');
+        if (storedTopic) {
+            setSelectedTopic(storedTopic);
+        }
+        const storedMood = await getSetting('currentMood');
+        if (storedMood) {
+            setCurrentMood(storedMood);
+        }
+    };
+    loadSettings();
 }, []);
 
 useEffect(() => {
-    localStorage.setItem('scheduleType', scheduleType);
+    setSetting('scheduleType', scheduleType);
 }, [scheduleType]);
 
 useEffect(() => {
@@ -586,25 +599,35 @@ const sharePlatforms = [
 
 const updateAffirmation = (affirmation: string) => {
     setDailyAffirmation(affirmation);
-    localStorage.setItem('dailyAffirmation', affirmation);
+    setSetting('dailyAffirmation', affirmation);
 };
 
 const handleMoodSelect = (mood: string) => {
     setCurrentMood(mood);
     setSelectedTopic('');
-    localStorage.setItem('currentMood', mood);
-    localStorage.removeItem('selectedTopic');
+    setSetting('currentMood', mood);
+    setSetting('selectedTopic', '');
 
     const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
     updateAffirmation(newAffirmation);
     setTopicAffirmations([]);
 
+    const messageElement = document.createElement('div');
+    messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+    messageElement.textContent = `New ${mood} affirmation generated!`;
+    document.body.appendChild(messageElement);
+    window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+    window.setTimeout(() => {
+        messageElement.classList.remove('opacity-100');
+        window.setTimeout(() => document.body.removeChild(messageElement), 300);
+    }, 2000);
+
     // Debounce the notification
     if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
     }
-    debounceTimeoutRef.current = setTimeout(() => {
+    debounceTimeoutRef.current = window.setTimeout(() => {
         applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, mood);
     }, 15000);
 };
@@ -612,8 +635,8 @@ const handleMoodSelect = (mood: string) => {
 const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
     setCurrentMood('');
-    localStorage.setItem('selectedTopic', topicName);
-    localStorage.removeItem('currentMood');
+    setSetting('selectedTopic', topicName);
+    setSetting('currentMood', '');
     const topicData = allTopics.find(t => t.name === topicName);
     const affirmations = topicData?.affirmations;
 
@@ -626,17 +649,17 @@ const handleTopicSelect = (topicName: string) => {
         messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
         messageElement.textContent = `New ${topicName} affirmation generated!`;
         document.body.appendChild(messageElement);
-        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-        setTimeout(() => {
+        window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+        window.setTimeout(() => {
             messageElement.classList.remove('opacity-100');
-            setTimeout(() => document.body.removeChild(messageElement), 300);
+            window.setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 2000);
 
         // Debounce the notification
         if (debounceTimeoutRef.current) {
             clearTimeout(debounceTimeoutRef.current);
         }
-        debounceTimeoutRef.current = setTimeout(() => {
+        debounceTimeoutRef.current = window.setTimeout(() => {
             applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
         }, 15000);
     }
@@ -679,17 +702,17 @@ const handleSaveSettings = () => {
 };
 
 useEffect(() => {
-    const syncState = () => {
+    const syncState = async () => {
         setBackgroundImage(getImageUrl());
-        const storedAffirmation = localStorage.getItem('dailyAffirmation');
+        const storedAffirmation = await getSetting('dailyAffirmation');
         if (storedAffirmation) {
             setDailyAffirmation(storedAffirmation);
         } else {
             updateAffirmation('I am capable of achieving anything I set my mind to. My potential is limitless.');
         }
 
-        const storedMood = localStorage.getItem('currentMood');
-        const storedTopic = localStorage.getItem('selectedTopic');
+        const storedMood = await getSetting('currentMood');
+        const storedTopic = await getSetting('selectedTopic');
         
         if (storedTopic) {
             setSelectedTopic(storedTopic);
@@ -701,22 +724,16 @@ useEffect(() => {
     };
     
     syncState();
-
-    const handleStorageChange = (event: StorageEvent) => {
-        syncState();
-    };
-
-    window.addEventListener('storage', handleStorageChange);
     
     // Initial schedule setup on load
-    const currentAffirmation = localStorage.getItem('dailyAffirmation');
-    if (currentAffirmation) {
-        applyNotificationSchedule(currentAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
-    }
-
-    return () => {
-        window.removeEventListener('storage', handleStorageChange);
+    const setupSchedule = async () => {
+        const currentAffirmation = await getSetting('dailyAffirmation');
+        if (currentAffirmation) {
+            applyNotificationSchedule(currentAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
+        }
     };
+    setupSchedule();
+
 }, []);
 
 useEffect(() => {
@@ -889,10 +906,10 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-xl font-medium hover:
                         messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
                         messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
                         document.body.appendChild(messageElement);
-                        setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-                        setTimeout(() => {
+                        window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+                        window.setTimeout(() => {
                             messageElement.classList.remove('opacity-100');
-                            setTimeout(() => document.body.removeChild(messageElement), 300);
+                            window.setTimeout(() => document.body.removeChild(messageElement), 300);
                         }, 2000);
                     }}
                     className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
@@ -1580,51 +1597,12 @@ Create New
 {/* Current Mood Display */}
 </div>
 )}
-{/* Share Dialog */}
-{showShareDialog && (
-<div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
-<div className="p-4 border-b border-[#2a3844]">
-<div className="flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Share Affirmation</h3>
-<button
-onClick={() => setShowShareDialog(false)}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-</div>
-<div className="p-4">
-<div className="bg-[#2a3844] rounded-xl p-4 mb-4">
-<p className="text-white/70 text-sm italic">"{dailyAffirmation}"</p>
-</div>
-<div className="mb-4">
-<label className="block text-sm font-medium text-white mb-2">Add a note (optional)</label>
-<textarea
-value={shareNote}
-onChange={(e) => setShareNote(e.target.value)}
-placeholder="Share your thoughts about this affirmation..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-xl py-3 px-4 border-none focus:ring-2 focus:ring-[#00ffcc] resize-none"
-rows={3}
+<ShareSheet
+isOpen={showShareDialog}
+onClose={() => setShowShareDialog(false)}
+imageUrl={backgroundImage || ''}
+affirmationText={dailyAffirmation}
 />
-</div>
-<div className="grid grid-cols-2 gap-3">
-{sharePlatforms.map((platform) => (
-<button
-key={platform.name}
-onClick={() => handleShare(platform.name)}
-className={`${platform.color} text-white p-3 rounded-xl flex items-center justify-center space-x-2 hover:opacity-80 cursor-pointer !rounded-button`}
->
-<i className={`fab ${platform.icon}`}></i>
-<span className="font-medium">{platform.name}</span>
-</button>
-))}
-</div>
-</div>
-</div>
-</div>
-)}
 {/* Sound Healing Modal */}
 {showSoundModal && (
 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
@@ -1932,10 +1910,10 @@ const messageElement = document.createElement('div');
 messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
 messageElement.textContent = `Message sent to ${selectedContacts.length} contact${selectedContacts.length > 1 ? 's' : ''}!`;
 document.body.appendChild(messageElement);
-setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-setTimeout(() => {
+window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+window.setTimeout(() => {
 messageElement.classList.remove('opacity-100');
-setTimeout(() => document.body.removeChild(messageElement), 300);
+window.setTimeout(() => document.body.removeChild(messageElement), 300);
 }, 3000);
 }
 }}
@@ -2047,12 +2025,12 @@ ${[5, 10, 15, 20, 30, 45, 60, 90].map(minutes => `
 <button onclick="
 this.closest('.fixed').remove();
 // Set timer logic here
-setTimeout(() => {
+window.setTimeout(() => {
 const notification = document.createElement('div');
 notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50';
 notification.textContent = 'Timer finished!';
 document.body.appendChild(notification);
-setTimeout(() => document.body.removeChild(notification), 3000);
+window.setTimeout(() => document.body.removeChild(notification), 3000);
 }, ${minutes * 1000});
 "
 class="bg-[#2a3844] text-white py-3 rounded-xl hover:bg-[#2a3844]/80 cursor-pointer">

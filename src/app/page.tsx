@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toPng } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
+import ShareSheet from '@/components/share-sheet';
 
 const Page: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState(0);
@@ -19,6 +20,8 @@ const Page: React.FC = () => {
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [scheduleType, setScheduleType] = useState('random');
   const affirmationCardRef = useRef<HTMLDivElement>(null);
+  const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
+  const [shareImageUrl, setShareImageUrl] = useState('');
 
   const numerologyData = {
     luckyNumbers: [3, 7, 9],
@@ -133,43 +136,58 @@ const Page: React.FC = () => {
       return;
     }
 
-    try {
-      const imageElement = affirmationCardRef.current.querySelector('img');
-      if (imageElement) {
-        imageElement.crossOrigin = 'anonymous';
-      }
-      
-      const dataUrl = await toPng(affirmationCardRef.current, { cacheBust: true });
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], 'affirmation.png', { type: blob.type });
+    const shareableElement = document.createElement('div');
+    shareableElement.style.width = `${affirmationCardRef.current.offsetWidth}px`;
+    shareableElement.style.height = `${affirmationCardRef.current.offsetHeight}px`;
+    shareableElement.style.backgroundImage = `url(${backgroundImage})`;
+    shareableElement.style.backgroundSize = 'cover';
+    shareableElement.style.backgroundPosition = 'center';
+    shareableElement.style.display = 'flex';
+    shareableElement.style.justifyContent = 'center';
+    shareableElement.style.alignItems = 'center';
+    shareableElement.style.padding = '2rem';
+    shareableElement.style.position = 'absolute';
+    shareableElement.style.left = '-9999px';
 
-      if (navigator.share && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: 'My Daily Affirmation',
-          text: currentAffirmation,
-          files: [file],
-        });
-      } else {
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = 'affirmation.png';
-        link.click();
-      }
+    const textElement = document.createElement('p');
+    textElement.innerText = currentAffirmation;
+    textElement.style.color = 'white';
+    textElement.style.fontSize = '2xl';
+    textElement.style.fontWeight = 'bold';
+    textElement.style.textAlign = 'center';
+    textElement.style.lineHeight = '1.75';
+    textElement.style.textShadow = '0 2px 4px rgba(0, 0, 0, 0.5)';
+
+    shareableElement.appendChild(textElement);
+    document.body.appendChild(shareableElement);
+
+    try {
+      const dataUrl = await toPng(shareableElement, { cacheBust: true });
+      setShareImageUrl(dataUrl);
+      setIsShareSheetOpen(true);
     } catch (error) {
       console.error('Oops, something went wrong!', error);
-      const link = document.createElement('a');
-      link.href = backgroundImage; 
-      link.download = 'affirmation_background.png';
-      link.click();
+    } finally {
+      document.body.removeChild(shareableElement);
     }
   };
   
   useEffect(() => {
-    const imageUrl = getImageUrl();
-    if(imageUrl) {
-      setBackgroundImage(imageUrl);
-    }
+    const lastUpdatedDate = localStorage.getItem('lastImageUpdate');
+    const today = new Date().toLocaleDateString();
 
+    if (lastUpdatedDate !== today) {
+      const imageUrl = getImageUrl();
+      if (imageUrl) {
+        setBackgroundImage(imageUrl);
+        localStorage.setItem('lastImageUpdate', today);
+      }
+    } else {
+      const imageUrl = getImageUrl();
+      if (imageUrl) {
+        setBackgroundImage(imageUrl);
+      }
+    }
 
     const storedScheduleType = localStorage.getItem('scheduleType');
     if (storedScheduleType) {
@@ -260,10 +278,12 @@ const Page: React.FC = () => {
       {/* Header */}
       <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
-          <img src="/Notification_logo.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
+          <img src="/notification-logo.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
         </div>
-        <h1 className="text-[25px] font-semibold tracking-wide" style={{ transform: 'translateY(-5px)' }}>I AM LIFE</h1>
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center" style={{ marginTop: '5px' }}>
+            <h1 className="text-[25px] font-semibold tracking-wide">I AM LIFE</h1>
+        </div>
+        <div className="flex items-center space-x-3" style={{ marginTop: '5px' }}>
           <div className="relative">
             <button
               id="notification-bell"
@@ -438,9 +458,14 @@ const Page: React.FC = () => {
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
-            <p className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md">
-              {currentAffirmation || "Select a mood to receive your daily affirmation"}
-            </p>
+            <p 
+                className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md"
+                style={{
+                  textShadow: '-2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000'
+                }}
+              >
+                {currentAffirmation || "Select a mood to receive your daily affirmation"}
+              </p>
             <button
               onClick={handleNewAffirmationClick}
               disabled={isRefreshing}
@@ -547,6 +572,13 @@ const Page: React.FC = () => {
           )}
         </div>
       </div>
+
+      <ShareSheet
+        isOpen={isShareSheetOpen}
+        onClose={() => setIsShareSheetOpen(false)}
+        imageUrl={shareImageUrl}
+        affirmationText={currentAffirmation}
+      />
 
       {/* Bottom Navigation Indicator */}
       <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full"></div>

@@ -229,11 +229,9 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
-let notificationIntervalId: NodeJS.Timeout[] = [];
-
 export const setupNotifications = async () => {
-    if (!('Notification' in window)) {
-      alert('This browser does not support desktop notification');
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      console.log('This browser does not support desktop notification.');
       return false;
     }
 
@@ -280,113 +278,23 @@ export const setupNotifications = async () => {
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 
-export const sendNotification = (affirmation: string) => {
-if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification('Daily Affirmation', {
-        body: affirmation,
-        icon: '/notification-logo.png.png'
-    });
-}
-};
-
-export const scheduleNotifications = (frequency: string, firstAffirmation: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null) => {
-    notificationIntervalId.forEach(id => clearTimeout(id));
-    notificationIntervalId.forEach(id => clearInterval(id));
-    notificationIntervalId = [];
-  
-    const newTimeoutIds: NodeJS.Timeout[] = [];
-  
-    const recurringTask = () => {
-        const newAffirmation = getAffirmation(selectedTopic, currentMood);
-        updateAffirmation(newAffirmation);
-        sendNotification(newAffirmation);
-    };
-
-    const schedule = (task: () => void, delay: number) => {
-        const timeoutId = setTimeout(task, delay);
-        newTimeoutIds.push(timeoutId);
-    };
-
-    const scheduleRecurring = (task: () => void, interval: number) => {
-        const timeoutId = setInterval(task, interval);
-        newTimeoutIds.push(timeoutId);
-    }
-  
-    schedule(() => sendNotification(firstAffirmation), 15 * 1000);
-  
-    if (frequency === 'random') {
-        const startTime = 4 * 60 * 60 * 1000; 
-        const endTime = 23 * 60 * 60 * 1000 + 59 * 60 * 1000;
-        const timeRange = endTime - startTime;
-        const count = Math.floor(Math.random() * 6) + 15;
-
-        for (let i = 0; i < count; i++) {
-            const randomDelay = Math.random() * timeRange;
-            if (randomDelay > 15 * 1000) {
-                schedule(recurringTask, randomDelay);
-            }
-        }
-    } else if (frequency === 'morning') {
-        const scheduleMorning = () => {
-            const now = new Date();
-            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
-            let delay = morning.getTime() - now.getTime();
-            if (delay < 0) { 
-                morning.setDate(morning.getDate() + 1);
-                delay = morning.getTime() - now.getTime();
-            }
-            if(delay > 15 * 1000) {
-                const timeoutId = setTimeout(() => {
-                    recurringTask();
-                    scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
-                }, delay);
-                newTimeoutIds.push(timeoutId);
-            }
-        };
-        scheduleMorning();
-    } else {
-        let interval = 0;
-        if (frequency === 'three') {
-            const scheduleThreeHours = () => {
-                const now = new Date();
-                const scheduleTimes = [5, 8, 11, 14, 17, 20, 23]; 
-                scheduleTimes.forEach(hour => {
-                    const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
-                    if (scheduleTime.getTime() > now.getTime()) {
-                        const delay = scheduleTime.getTime() - now.getTime();
-                        if (delay > 15 * 1000) {
-                            const timeoutId = setTimeout(() => {
-                               recurringTask();
-                               const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
-                               newTimeoutIds.push(intervalId);
-                            }, delay)
-                            newTimeoutIds.push(timeoutId);
-                        }
-                    }
-                });
-            }
-            scheduleThreeHours();
-
-        } else if (frequency === 'hourly') {
-            interval = 60 * 60 * 1000;
-        } else if (frequency === 'half') {
-            interval = 30 * 60 * 1000;
-        }
-
-        if (interval > 0) {
-            setTimeout(() => {
-                 recurringTask();
-                 scheduleRecurring(recurringTask, interval);
-            }, interval);
-        }
-    }
-  
-    notificationIntervalId = newTimeoutIds;
-  };
-  
 export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null) => {
     const permissionGranted = await setupNotifications();
     if (permissionGranted) {
-        scheduleNotifications(scheduleType, affirmation, updateAffirmation, selectedTopic, currentMood);
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then(registration => {
+                if (registration.active) {
+                    registration.active.postMessage({
+                        type: 'SCHEDULE_NOTIFICATIONS',
+                        payload: {
+                            scheduleType,
+                            affirmation,
+                            selectedTopic,
+                            currentMood,
+                        },
+                    });
+                }
+            });
+        }
     }
 };

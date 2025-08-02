@@ -1,6 +1,4 @@
-import { getDayOfYear } from './getDayOfYear';
-
-const TOTAL_IMAGES = 89;
+const TOTAL_IMAGES = 120;
 const BUCKET_URL = 'https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.firebasestorage.app/o';
 
 export const getImageUrl = () => {
@@ -12,7 +10,7 @@ export const getImageUrl = () => {
   const oneDay = 1000 * 60 * 60 * 24;
   const daysPassed = Math.floor((today.getTime() - startDate.getTime()) / oneDay);
   
-  // The image number will be the number of days passed, looping back every 89 days.
+  // The image number will be the number of days passed, looping back every 120 days.
   const imageNumber = (daysPassed % TOTAL_IMAGES) + 1;
   
   const imageName = `background_images/${imageNumber}.jpg`;
