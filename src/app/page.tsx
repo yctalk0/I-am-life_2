@@ -65,7 +65,7 @@ const Page: React.FC = () => {
     { category: 'Intuition', percentage: 70, color: 'bg-purple-500' },
     { category: 'Mind', percentage: 2, color: 'bg-gray-500' },
     { category: 'Job', percentage: 60, color: 'bg-orange-500' },
-    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-orange-400 to-blue-400' }
+    { category: 'Creativity', percentage: 18, color: 'bg-amber-500' }
   ];
 
   const updateAffirmation = (affirmation: string) => {
@@ -681,10 +681,10 @@ const Page: React.FC = () => {
               {moodData.map((item, index) => (
                 <div key={index} className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-300 font-medium">
+                    <span className="text-gray-300 font-normal">
                       {item.category}:
                     </span>
-                    <span className="text-white font-semibold">
+                    <span className="text-white font-medium">
                       {item.percentage}%
                     </span>
                   </div>
@@ -787,4 +787,5 @@ export default Page;
 
 
     
+
 
