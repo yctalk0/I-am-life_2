@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
-import { toPng, toJpeg } from 'html-to-image';
+import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 
 const Page: React.FC = () => {
@@ -144,33 +144,46 @@ const Page: React.FC = () => {
       return null;
     }
   
-    const elementToCapture = affirmationCardRef.current.cloneNode(true) as HTMLElement;
-    elementToCapture.style.position = 'absolute';
-    elementToCapture.style.left = '-9999px';
-    elementToCapture.style.top = '0px';
-    elementToCapture.style.width = `${affirmationCardRef.current.offsetWidth}px`;
-    elementToCapture.style.height = `${affirmationCardRef.current.offsetHeight}px`;
-    
-    // Remove buttons from the cloned element
-    const buttons = elementToCapture.querySelectorAll('button, a, .absolute.bottom-24, .absolute.bottom-6');
-    buttons.forEach(btn => btn.remove());
-  
-    document.body.appendChild(elementToCapture);
-  
     try {
-      // Use toJpeg for JPEG format
-      const dataUrl = await toJpeg(elementToCapture, {
-        quality: 0.95, // Adjust quality as needed
+      // Fetch the image and convert it to a data URL
+      const response = await fetch(backgroundImage);
+      const blob = await response.blob();
+      const dataUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+
+      // Clone the node
+      const elementToCapture = affirmationCardRef.current.cloneNode(true) as HTMLElement;
+      elementToCapture.style.position = 'absolute';
+      elementToCapture.style.left = '-9999px';
+      elementToCapture.style.top = '0px';
+      elementToCapture.style.width = `${affirmationCardRef.current.offsetWidth}px`;
+      elementToCapture.style.height = `${affirmationCardRef.current.offsetHeight}px`;
+      
+      // Set the background image using the data URL
+      elementToCapture.style.backgroundImage = `url(${dataUrl})`;
+
+      // Remove buttons from the cloned element
+      const buttons = elementToCapture.querySelectorAll('button, a, .absolute.bottom-24, .absolute.bottom-6, #share-button-toggle');
+      buttons.forEach(btn => btn.remove());
+    
+      document.body.appendChild(elementToCapture);
+
+      // Generate the image from the modified element
+      const jpegUrl = await toJpeg(elementToCapture, {
+        quality: 0.95,
         width: elementToCapture.offsetWidth,
         height: elementToCapture.offsetHeight,
         cacheBust: true,
       });
-      return dataUrl;
+
+      document.body.removeChild(elementToCapture);
+      return jpegUrl;
     } catch (error) {
       console.error('Oops, something went wrong!', error);
       return null;
-    } finally {
-      document.body.removeChild(elementToCapture);
     }
   };
 
@@ -192,6 +205,7 @@ const Page: React.FC = () => {
             });
           } catch (error) {
             console.error('Error sharing file:', error);
+            // Fallback to sharing text if file sharing fails
             await navigator.share({
               title: 'Daily Affirmation',
               text: currentAffirmation,
@@ -205,6 +219,7 @@ const Page: React.FC = () => {
         setIsSharing(false);
       }
     } else if (dataUrl) {
+      // Fallback for browsers that don't support navigator.share with files
       const link = document.createElement('a');
       link.download = 'affirmation.jpg';
       link.href = dataUrl;
@@ -218,6 +233,7 @@ const Page: React.FC = () => {
   const handleSocialShare = async (platform: string) => {
     if (isSharing) return;
     setIsSharing(true);
+    setShowShareMenu(false); // Close the menu
     const dataUrl = await generateShareableImage();
     if (dataUrl) {
       setPreviewImage(dataUrl);
@@ -227,7 +243,6 @@ const Page: React.FC = () => {
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-        // Handle notification dropdown
         const notificationDropdown = document.getElementById('notification-dropdown');
         const notificationBell = document.getElementById('notification-bell');
         if (notificationDropdown && notificationBell &&
@@ -236,7 +251,6 @@ const Page: React.FC = () => {
             notificationDropdown.classList.add('hidden');
         }
 
-        // Handle share menu
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
           if (shareButton && !shareButton.contains(event.target as Node)) {
@@ -249,22 +263,24 @@ const Page: React.FC = () => {
     const lastUpdatedDate = localStorage.getItem('lastImageUpdate');
     const today = new Date().toLocaleDateString();
 
+    const fetchAndSetImage = () => {
+        const imageUrl = getImageUrl();
+        if (imageUrl) {
+            setBackgroundImage(imageUrl);
+            localStorage.setItem('lastImageUpdate', today);
+            localStorage.setItem('backgroundImageUrl', imageUrl);
+        }
+    };
+
     if (lastUpdatedDate !== today) {
-      const imageUrl = getImageUrl();
-      if (imageUrl) {
-        setBackgroundImage(imageUrl);
-        localStorage.setItem('lastImageUpdate', today);
-        localStorage.setItem('backgroundImageUrl', imageUrl);
-      }
+        fetchAndSetImage();
     } else {
-      const storedImageUrl = localStorage.getItem('backgroundImageUrl');
-      if (storedImageUrl) {
-        setBackgroundImage(storedImageUrl);
-      } else {
-         const imageUrl = getImageUrl();
-         setBackgroundImage(imageUrl);
-         localStorage.setItem('backgroundImageUrl', imageUrl);
-      }
+        const storedImageUrl = localStorage.getItem('backgroundImageUrl');
+        if (storedImageUrl) {
+            setBackgroundImage(storedImageUrl);
+        } else {
+            fetchAndSetImage();
+        }
     }
 
     const storedScheduleType = localStorage.getItem('scheduleType');
@@ -291,6 +307,10 @@ const Page: React.FC = () => {
         if (moodIndex !== -1) {
             setSelectedMood(moodIndex);
         }
+    } else {
+        // Default to happy if nothing is set
+        setSelectedMood(0);
+        localStorage.setItem('currentMood', 'Happy');
     }
 
     const handleStorageChange = (event: StorageEvent) => {
@@ -694,7 +714,7 @@ const Page: React.FC = () => {
           {/* Bottom Buttons */}
           <div className="absolute bottom-6 left-0 right-0 px-4">
             <div className="flex justify-between space-x-4">
-              <Link href="/dashboard" className="flex-1 w-full">
+              <Link href="/dashboard" className="flex-1 w-full no-underline">
                 <button className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md">
                   Explore
                 </button>
@@ -716,7 +736,7 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[210px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            className="w-full bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[60px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "60vh", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-6">
@@ -823,15 +843,19 @@ const Page: React.FC = () => {
             <button
               onClick={async () => {
                 if (previewImage) {
-                  const response = await fetch(previewImage);
-                  const blob = await response.blob();
-                  const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-                  if (navigator.share) {
-                    await navigator.share({
-                      title: 'Daily Affirmation',
-                      text: currentAffirmation,
-                      files: [file],
-                    });
+                  try {
+                    const response = await fetch(previewImage);
+                    const blob = await response.blob();
+                    const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+                    if (navigator.share) {
+                      await navigator.share({
+                        title: 'Daily Affirmation',
+                        text: currentAffirmation,
+                        files: [file],
+                      });
+                    }
+                  } catch(e) {
+                     console.error("Couldn't share file", e);
                   }
                 }
               }}
@@ -857,7 +881,7 @@ const Page: React.FC = () => {
             transform: translateY(100%);
           }
           to {
-            transform: translateY(-210px);
+            transform: translateY(-60px);
           }
         }
         @keyframes fadeIn {
@@ -879,5 +903,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    
