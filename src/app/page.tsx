@@ -461,7 +461,7 @@ const Page: React.FC = () => {
             <p 
                 className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md"
                 style={{
-                  textShadow: '-2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000'
+                  textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
                 }}
               >
                 {currentAffirmation || "Select a mood to receive your daily affirmation"}
@@ -722,3 +722,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
