@@ -502,14 +502,12 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
-            <div id="share-button-toggle" className="relative">
-                <button
-                  onClick={() => setShowShareDialog(true)}
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
-                >
-                  <i className="fas fa-share-alt text-white text-lg"></i>
-                </button>
-              </div>
+            <button
+              onClick={() => setShowShareDialog(true)}
+              className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer text-white hover:bg-black/50"
+            >
+              <Share2 className="text-lg" />
+            </button>
           </div>
 
           {/* Bottom Buttons */}
@@ -710,3 +708,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
