@@ -663,7 +663,7 @@ const Page: React.FC = () => {
       {showMoodGraph && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
-            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp"
+            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "calc(70vh + 50px)", overflowY: "auto" }}
           >
             <div className="flex justify-between items-center mb-6">
@@ -750,6 +750,9 @@ const Page: React.FC = () => {
       {/* Bottom Navigation Indicator */}
       <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full"></div>
       <style jsx>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
         .scrollbar-hide {
           -ms-overflow-style: none;
           scrollbar-width: none;
@@ -787,6 +790,7 @@ export default Page;
 
 
     
+
 
 
 
