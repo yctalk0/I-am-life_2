@@ -222,189 +222,6 @@ prev.includes(day)
 : [...prev, day]
 );
 };
-const soundHealingTracks = [
-{
-category: 'Singing Bowls',
-tracks: [
-{
-id: 'bowl-1',
-name: 'Crystal Bowl Meditation',
-duration: '15 min',
-benefits: 'Chakra balancing and deep relaxation',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'bowl-2',
-name: 'Tibetan Bowl Harmony',
-duration: '20 min',
-benefits: 'Stress relief and mental clarity',
-image: 'https://placehold.co/120x120.png'
-}
-]
-},
-{
-category: 'Tibetan Bells',
-tracks: [
-{
-id: 'bell-1',
-name: 'Sacred Bell Ceremony',
-duration: '10 min',
-benefits: 'Enhanced focus and spiritual awareness',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'bell-2',
-name: 'Temple Bells',
-duration: '25 min',
-benefits: 'Deep meditation and inner peace',
-image: 'https://placehold.co/120x120.png'
-}
-]
-},
-{
-category: 'Gongs',
-tracks: [
-{
-id: 'gong-1',
-name: 'Cosmic Gong Bath',
-duration: '30 min',
-benefits: 'Energy cleansing and transformation',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'gong-2',
-name: 'Earth Gong Journey',
-duration: '40 min',
-benefits: 'Grounding and emotional healing',
-image: 'https://placehold.co/120x120.png'
-}
-]
-}
-];
-
-
-const messageTemplates = [
-{
-category: 'Business',
-templates: [
-{
-id: 'business-1',
-name: 'Payment Reminder',
-description: 'Gentle reminder for pending payments',
-preview: 'Hi [Name], this is a friendly reminder that your payment of [Amount] is due on [Date]. Please let me know if you have any questions.',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'business-2',
-name: 'Meeting Invitation',
-description: 'Professional meeting request',
-preview: 'Dear [Name], I would like to schedule a meeting to discuss [Topic] on [Date] at [Time]. Please confirm if this works for you.',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'business-3',
-name: 'Project Update',
-description: 'Status update for team members',
-preview: 'Team, here is an update on [Project]: We have completed [Milestone] and are on track for [Next Milestone] by [Date].',
-image: 'https://placehold.co/120x120.png'
-}
-]
-},
-{
-category: 'Personal',
-templates: [
-{
-id: 'personal-1',
-name: 'Birthday Wishes',
-description: 'Warm birthday message',
-preview: 'Happy Birthday, [Name]! Wishing you a day filled with joy and a year ahead full of blessings. Have a wonderful celebration!',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'personal-2',
-name: 'Thank You Note',
-description: 'Express gratitude',
-preview: 'Dear [Name], thank you so much for [Action/Gift]. Your kindness means a lot to me and I truly appreciate it.',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'personal-3',
-name: 'Congratulations',
-description: 'Celebrate achievements',
-preview: 'Congratulations, [Name]! Your achievement of [Accomplishment] is truly impressive. So proud of you!',
-image: 'https://placehold.co/120x120.png'
-}
-]
-},
-{
-category: 'Health & Wellness',
-templates: [
-{
-id: 'health-1',
-name: 'Meditation Reminder',
-description: 'Daily mindfulness prompt',
-preview: 'Time for your daily meditation practice. Take a few minutes to breathe deeply and center yourself.',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'health-2',
-name: 'Workout Motivation',
-description: 'Exercise encouragement',
-preview: 'Your scheduled workout time is approaching. Remember: every step counts toward your health goals!',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'health-3',
-name: 'Hydration Alert',
-description: 'Water intake reminder',
-preview: 'Hydration check! Have you had enough water today? Take a moment to drink a glass of water now.',
-image: 'https://placehold.co/120x120.png'
-}
-]
-},
-{
-category: 'Special Occasions',
-templates: [
-{
-id: 'special-1',
-name: 'Anniversary Wishes',
-description: 'Celebrate relationship milestones',
-preview: 'Happy Anniversary to [Name] and [Name]! Celebrating [Number] years of your beautiful journey together.',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'special-2',
-name: 'Holiday Greetings',
-description: 'Seasonal well-wishes',
-preview: 'Wishing you and your family a joyous [Holiday] filled with love, peace, and happiness!',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'special-3',
-name: 'New Home Congratulations',
-description: 'Home blessing message',
-preview: 'Congratulations on your new home! May it be filled with wonderful memories, laughter, and love.',
-image: 'https://placehold.co/120x120.png'
-}
-]
-}
-];
-// Contacts list
-const contacts = [
-{ id: 'contact-1', name: 'Ananya Patel', phone: '+91 9876543210', avatar: 'AP' },
-{ id: 'contact-2', name: 'Rahul Sharma', phone: '+91 9876543211', avatar: 'RS' },
-{ id: 'contact-3', name: 'Priya Mehta', phone: '+91 9876543212', avatar: 'PM' },
-{ id: 'contact-4', name: 'Vikram Singh', phone: '+91 9876543213', avatar: 'VS' },
-{ id: 'contact-5', name: 'Neha Gupta', phone: '+91 9876543214', avatar: 'NG' },
-{ id: 'contact-6', name: 'Arjun Kumar', phone: '+91 9876543215', avatar: 'AK' },
-{ id: 'contact-7', name: 'Divya Reddy', phone: '+91 9876543216', avatar: 'DR' },
-{ id: 'contact-8', name: 'Sanjay Patel', phone: '+91 9876543217', avatar: 'SP' },
-{ id: 'contact-9', name: 'Meera Joshi', phone: '+91 9876543218', avatar: 'MJ' },
-{ id: 'contact-10', name: 'Kiran Verma', phone: '+91 9876543219', avatar: 'KV' },
-{ id: 'contact-11', name: 'Aisha Khan', phone: '+91 9876543220', avatar: 'AK' },
-{ id: 'contact-12', name: 'Rohan Kapoor', phone: '+91 9876543221', avatar: 'RK' }
-];
-
 // Daily affirmation
 const [dailyAffirmation, setDailyAffirmation] = useState('');
 // Mood options with emojis
@@ -473,6 +290,45 @@ const topics = [
     ] },
 ];
 
+const soundHealingTracks = [
+    {
+        category: 'Singing Bowls',
+        tracks: [
+            { id: 1, name: 'Root Chakra Healing', duration: '15 min', benefits: 'Grounding and stability', image: 'https://placehold.co/128x128.png' },
+            { id: 2, name: 'Sacral Chakra Flow', duration: '20 min', benefits: 'Creativity and emotional balance', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+    {
+        category: 'Tibetan Bells',
+        tracks: [
+            { id: 3, name: 'Mindfulness Meditation', duration: '10 min', benefits: 'Clarity and focus', image: 'https://placehold.co/128x128.png' },
+            { id: 4, name: 'Deep Relaxation', duration: '25 min', benefits: 'Stress relief and peace', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+];
+
+const messageTemplates = [
+    {
+        category: 'Business',
+        templates: [
+            { id: 'b1', name: 'Follow-Up', description: 'Gentle follow-up after a meeting.', preview: 'Hi [Name], just following up on our chat...', image: 'https://placehold.co/128x128.png' },
+            { id: 'b2', name: 'Thank You', description: 'Express gratitude to a client.', preview: 'Thank you for your business, [Name]!', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+    {
+        category: 'Personal',
+        templates: [
+            { id: 'p1', name: 'Happy Birthday', description: 'Warm birthday wishes.', preview: 'Happy Birthday, [Name]! Wishing you the best.', image: 'https://placehold.co/128x128.png' },
+            { id: 'p2', name: 'Check-In', description: 'A friendly "how are you?".', preview: 'Hey [Name], how have you been?', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+];
+
+const contacts = [
+    { id: '1', name: 'John Doe', phone: '123-456-7890', avatar: 'JD' },
+    { id: '2', name: 'Jane Smith', phone: '098-765-4321', avatar: 'JS' },
+    { id: '3', name: 'Alice Johnson', phone: '555-555-5555', avatar: 'AJ' },
+];
 
 // Deep affirm tools
 const deepAffirmTools = [
@@ -2001,7 +1857,7 @@ onClick={() => {
 const timerModal = document.createElement('div');
 timerModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 timerModal.innerHTML = `
-<div className="bg-[#1a2634] rounded-2xl w-full max-w-sm overflow-hidden">
+<div class="bg-[#1a2634] rounded-2xl w-full max-w-sm overflow-hidden">
 <div className="p-6 text-center">
 <h4 className="text-white text-lg font-medium mb-4">Set Timer</h4>
 <div className="grid grid-cols-3 gap-3 mb-6">
@@ -2069,5 +1925,6 @@ Set Timer
 );
 };
 export default App;
+
 
 
