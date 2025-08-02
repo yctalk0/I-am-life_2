@@ -57,14 +57,15 @@ const Page: React.FC = () => {
   ];
 
   const moodData = [
-    { category: 'Happy', percentage: 75, color: 'bg-green-500' },
-    { category: 'Anxious', percentage: 15, color: 'bg-red-500' },
-    { category: 'Energetic', percentage: 85, color: 'bg-yellow-500' },
-    { category: 'Calm', percentage: 60, color: 'bg-blue-500' },
-    { category: 'Inspired', percentage: 90, color: 'bg-pink-500' },
-    { category: 'Confident', percentage: 80, color: 'bg-purple-500' },
-    { category: 'Neutral', percentage: 25, color: 'bg-gray-500' },
-    { category: 'Grateful', percentage: 95, color: 'bg-amber-800' }
+    { category: 'Health', percentage: 80, color: 'bg-green-500' },
+    { category: 'Energy', percentage: 25, color: 'bg-red-500' },
+    { category: 'Money', percentage: 75, color: 'bg-yellow-500' },
+    { category: 'Love', percentage: 81, color: 'bg-pink-500' },
+    { category: 'Emotions', percentage: 13, color: 'bg-blue-500' },
+    { category: 'Intuition', percentage: 70, color: 'bg-purple-500' },
+    { category: 'Mind', percentage: 2, color: 'bg-gray-500' },
+    { category: 'Job', percentage: 60, color: 'bg-orange-500' },
+    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-orange-400 to-blue-400' }
   ];
 
   const updateAffirmation = (affirmation: string) => {
@@ -689,26 +690,9 @@ const Page: React.FC = () => {
                   </div>
                   <div className="w-full bg-slate-900/80 rounded-full h-4 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
                     <div
-                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_20px_rgba(255,255,255,0.5)] backdrop-blur-sm`}
+                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
                       style={{
                         width: `${item.percentage}%`,
-                        boxShadow: item.color.includes("green")
-                          ? "0 0 20px #22c55e, 0 0 40px #22c55e"
-                          : item.color.includes("red")
-                            ? "0 0 20px #ef4444, 0 0 40px #ef4444"
-                            : item.color.includes("yellow")
-                              ? "0 0 20px #eab308, 0 0 40px #eab308"
-                              : item.color.includes("pink")
-                                ? "0 0 20px #ec4899, 0 0 40px #ec4899"
-                                : item.color.includes("blue")
-                                  ? "0 0 20px #3b82f6, 0 0 40px #3b82f6"
-                                  : item.color.includes("purple")
-                                    ? "0 0 20px #9333ea, 0 0 40px #9333ea"
-                                    : item.color.includes("gray")
-                                      ? "0 0 20px #6b7280, 0 0 40px #6b7280"
-                                      : item.color.includes("amber")
-                                        ? "0 0 20px #92400e, 0 0 40px #92400e"
-                                        : "0 0 20px #3b82f6, 0 0 40px #3b82f6",
                       }}
                     ></div>
                   </div>
@@ -803,3 +787,4 @@ export default Page;
 
 
     
+
