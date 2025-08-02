@@ -528,7 +528,7 @@ const Page: React.FC = () => {
                 ref={shareMenuRef}
                 id="share-menu"
                 className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn z-50"
-                style={{ transform: 'translate(-50%, -50%) translateY(-50px)' }}
+                style={{ transform: 'translate(-50%, -50%) translateY(-100px)' }}
               >
                 <div className="text-sm text-gray-300 mb-3">
                   Share to Social Media
