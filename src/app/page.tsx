@@ -684,7 +684,7 @@ const Page: React.FC = () => {
           <div
             ref={moodGraphRef}
             className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(70vh + 50px)" }}
+            style={{ height: "60vh", overflowY: "auto" }}
           >
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-medium text-white">
@@ -710,11 +710,26 @@ const Page: React.FC = () => {
                   </div>
                   <div className="w-full bg-slate-900/80 rounded-full h-3 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
                     <div
-                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out ${item.glow}`}
+                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
                       style={{
                         width: `${item.percentage}%`,
+                        boxShadow: `0 0 10px ${
+                          item.color === 'bg-green-500' ? '#22c55e' :
+                          item.color === 'bg-red-500' ? '#ef4444' :
+                          item.color === 'bg-yellow-500' ? '#eab308' :
+                          item.color === 'bg-pink-500' ? '#ec4899' :
+                          item.color === 'bg-blue-500' ? '#3b82f6' :
+                          item.color === 'bg-purple-500' ? '#a855f7' :
+                          item.color === 'bg-gray-500' ? '#6b7280' :
+                          item.color === 'bg-orange-500' ? '#f97316' :
+                          'transparent'
+                        }`,
                       }}
-                    ></div>
+                    >
+                     {item.category === 'Creativity' && (
+                        <div className="h-full w-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-full"></div>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -810,6 +825,7 @@ export default Page;
 
 
     
+
 
 
 
