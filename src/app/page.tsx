@@ -646,7 +646,7 @@ const Page: React.FC = () => {
                   onClick={() => setShowNumerology(true)}
                   className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
                 >
-                  Daily Numerology
+                  Mood Prediction
                 </button>
               </div>
             </div>
@@ -657,7 +657,7 @@ const Page: React.FC = () => {
             <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
               <div className="w-full max-w-md bg-slate-800 rounded-t-3xl p-6 transform translate-y-0 transition-transform duration-300 ease-out animate-slideUp">
                 <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-xl font-semibold">Today's Numerology</h3>
+                  <h3 className="text-xl font-semibold">Today's Mood Prediction</h3>
                   <button
                     onClick={() => setShowNumerology(false)}
                     className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-700"
@@ -750,3 +750,4 @@ const Page: React.FC = () => {
 export default Page;
 
     
+
