@@ -25,6 +25,7 @@ const Page: React.FC = () => {
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const [showMoodGraph, setShowMoodGraph] = useState(false);
+  const moodGraphRef = useRef<HTMLDivElement>(null);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -265,6 +266,24 @@ const Page: React.FC = () => {
       document.removeEventListener('click', handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moodGraphRef.current && !moodGraphRef.current.contains(event.target as Node)) {
+        setShowMoodGraph(false);
+      }
+    };
+
+    if (showMoodGraph) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMoodGraph]);
 
   const scrollMoods = (direction: 'left' | 'right') => {
     const container = document.getElementById('mood-container');
@@ -663,8 +682,9 @@ const Page: React.FC = () => {
       {showMoodGraph && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
+            ref={moodGraphRef}
             className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(70vh + 50px)", overflowY: "auto" }}
+            style={{ height: "calc(70vh + 50px)" }}
           >
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-medium text-white">
@@ -790,6 +810,7 @@ export default Page;
 
 
     
+
 
 
 
