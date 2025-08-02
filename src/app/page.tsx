@@ -482,7 +482,7 @@ const Page: React.FC = () => {
             <p 
                 className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md"
                 style={{
-                  textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+                  textShadow: 'rgb(0, 0, 0) 1px 1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px -1px 0px'
                 }}
               >
                 {currentAffirmation || "Select a mood to receive your daily affirmation"}
@@ -523,10 +523,11 @@ const Page: React.FC = () => {
               >
                 <i className="fas fa-share-alt text-white text-lg"></i>
               </button>
+              {isShareMenuOpen && (
               <div
                 ref={shareMenuRef}
                 id="share-menu"
-                className={`${isShareMenuOpen ? '' : 'hidden'} absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn`}
+                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn z-50"
               >
                 <div className="text-sm text-gray-300 mb-3">
                   Share to Social Media
@@ -627,6 +628,7 @@ const Page: React.FC = () => {
                   </button>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
