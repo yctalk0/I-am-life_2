@@ -494,8 +494,114 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
-            <button onClick={handleShareClick} className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer">
-              <Share2 className="text-white text-lg" />
+            <button
+              onClick={() => {
+                const shareMenu = document.getElementById("share-menu");
+                if (shareMenu) {
+                  shareMenu.classList.toggle("hidden");
+                }
+              }}
+              className="relative w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
+            >
+              <i className="fas fa-share-alt text-white text-lg"></i>
+              <div
+                id="share-menu"
+                className="hidden absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+              >
+                <div className="text-sm text-gray-300 mb-3">
+                  Share to Social Media
+                </div>
+                <div className="grid grid-cols-4 gap-4">
+                  <button
+                    onClick={() =>
+                      window.open("https://www.instagram.com/share")
+                    }
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center">
+                      <i className="fab fa-instagram text-xl"></i>
+                    </div>
+                    <span className="text-xs">Instagram</span>
+                  </button>
+                  <button
+                    onClick={() => window.open("https://api.whatsapp.com/send")}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
+                      <i className="fab fa-whatsapp text-xl"></i>
+                    </div>
+                    <span className="text-xs">WhatsApp</span>
+                  </button>
+                  <button
+                    onClick={() =>
+                      window.open("https://www.facebook.com/share")
+                    }
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
+                      <i className="fab fa-facebook-f text-xl"></i>
+                    </div>
+                    <span className="text-xs">Facebook</span>
+                  </button>
+                  <button
+                    onClick={() =>
+                      window.open("https://www.linkedin.com/share")
+                    }
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center">
+                      <i className="fab fa-linkedin-in text-xl"></i>
+                    </div>
+                    <span className="text-xs">LinkedIn</span>
+                  </button>
+                  <button
+                    onClick={() =>
+                      window.open("https://twitter.com/intent/tweet")
+                    }
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
+                      <i className="fab fa-twitter text-xl"></i>
+                    </div>
+                    <span className="text-xs">Twitter</span>
+                  </button>
+                  <button
+                    onClick={() => window.open("https://www.tiktok.com/share")}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center">
+                      <i className="fab fa-tiktok text-xl"></i>
+                    </div>
+                    <span className="text-xs">TikTok</span>
+                  </button>
+                  <button
+                    onClick={() => window.open("https://www.youtube.com/share")}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
+                      <i className="fab fa-youtube text-xl"></i>
+                    </div>
+                    <span className="text-xs">YouTube</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (navigator.share) {
+                        navigator.share({
+                          title: "Daily Affirmation",
+                          text: currentAffirmation,
+                          url: window.location.href,
+                        });
+                      }
+                    }}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
+                      <i className="fas fa-ellipsis-h text-xl"></i>
+                    </div>
+                    <span className="text-xs">More</span>
+                  </button>
+                </div>
+              </div>
             </button>
           </div>
 
