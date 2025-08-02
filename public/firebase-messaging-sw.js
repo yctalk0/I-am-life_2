@@ -335,9 +335,9 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
     }
   
     if (immediate) {
-        sendNotification(firstAffirmation);
-    } else {
         schedule(() => sendNotification(firstAffirmation), 15 * 1000);
+    } else {
+        sendNotification(firstAffirmation);
     }
   
     if (frequency === 'random') {

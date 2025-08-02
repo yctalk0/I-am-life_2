@@ -74,6 +74,11 @@ const Page: React.FC = () => {
   }
 
   const handleTopicSelect = (topicName: string) => {
+    const notificationSentKey = `notification_sent_${topicName}`;
+    if (sessionStorage.getItem(notificationSentKey)) {
+      return;
+    }
+
     setSelectedTopic(topicName);
     setSelectedMood(-1);
     localStorage.setItem('selectedTopic', topicName);
@@ -89,7 +94,8 @@ const Page: React.FC = () => {
             clearTimeout(debounceTimeoutRef.current);
         }
         debounceTimeoutRef.current = setTimeout(() => {
-            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
+            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null, true);
+            sessionStorage.setItem(notificationSentKey, 'true');
         }, 100);
     }
   };
@@ -141,6 +147,11 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
+    const notificationSentKey = `notification_sent_initial`;
+    if (sessionStorage.getItem(notificationSentKey)) {
+      return;
+    }
+
     const handleClickOutside = (event: MouseEvent) => {
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
@@ -206,6 +217,7 @@ const Page: React.FC = () => {
 
     if (storedAffirmation) {
       applyNotificationSchedule(storedAffirmation, storedScheduleType || 'random', updateAffirmation, storedTopic, storedMood, true);
+      sessionStorage.setItem(notificationSentKey, 'true');
     }
 
     const handleStorageChange = (event: StorageEvent) => {
@@ -265,6 +277,11 @@ const Page: React.FC = () => {
   const handleMoodClick = (index: number) => {
     if (selectedMood !== index) {
       const moodLabel = moods[index].label;
+      const notificationSentKey = `notification_sent_${moodLabel}`;
+      if (sessionStorage.getItem(notificationSentKey)) {
+        return;
+      }
+
       setSelectedMood(index);
       setSelectedTopic(''); 
       localStorage.setItem('currentMood', moodLabel);
@@ -276,6 +293,7 @@ const Page: React.FC = () => {
         updateAffirmation(newAffirmation);
 
         applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
+        sessionStorage.setItem(notificationSentKey, 'true');
       }
     }
   };
@@ -387,9 +405,9 @@ const Page: React.FC = () => {
                 </div>
               </div>
               <div className="p-3 border-t border-[#3a4854]">
-                <a href="#" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
+                <Link href="/allnotifications" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
                   View All Notifications
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -540,7 +558,7 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 rounded-t-3xl transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "calc(60vh + 250px)", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-4">

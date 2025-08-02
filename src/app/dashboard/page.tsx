@@ -20,6 +20,7 @@ const [sessionTimer, setSessionTimer] = useState<number | null>(null);
 const [formattedDate, setFormattedDate] = useState('');
 const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
 const [dataUrl, setDataUrl] = useState<string | null>(null);
+const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
 
 const mirrorWorkSteps = [
 {
@@ -367,52 +368,45 @@ const updateAffirmation = (affirmation: string) => {
     localStorage.setItem('dailyAffirmation', affirmation);
 };
 
-const handleMoodSelect = (mood: string) => {
-    setCurrentMood(mood);
-    setSelectedTopic('');
-    localStorage.setItem('currentMood', mood);
-    localStorage.removeItem('selectedTopic');
-
-    const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
-    const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-    updateAffirmation(newAffirmation);
-    setTopicAffirmations([]);
-
-    const messageElement = document.createElement('div');
-    messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-    messageElement.textContent = `New ${mood} affirmation generated!`;
-    document.body.appendChild(messageElement);
-    window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-    window.setTimeout(() => {
-        messageElement.classList.remove('opacity-100');
-        window.setTimeout(() => document.body.removeChild(messageElement), 300);
-    }, 2000);
-
-    // Debounce the notification
-    if (debounceTimeoutRef.current) {
-        clearTimeout(debounceTimeoutRef.current);
+const handleSelection = (type: 'mood' | 'topic', value: string) => {
+    const notificationSentKey = `notification_sent_${value}`;
+    if (sessionStorage.getItem(notificationSentKey)) {
+      return;
     }
-    debounceTimeoutRef.current = window.setTimeout(() => {
-        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, mood);
-    }, 15000);
-};
 
-const handleTopicSelect = (topicName: string) => {
-    setSelectedTopic(topicName);
-    setCurrentMood('');
-    localStorage.setItem('selectedTopic', topicName);
-    localStorage.removeItem('currentMood');
-    const topicData = allTopics.find(t => t.name === topicName);
-    const affirmations = topicData?.affirmations;
+    let newAffirmation = '';
+    let topicName: string | null = null;
+    let mood: string | null = null;
 
-    if (affirmations && affirmations.length > 0) {
-        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+    if (type === 'mood') {
+        setCurrentMood(value);
+        setSelectedTopic('');
+        localStorage.setItem('currentMood', value);
+        localStorage.removeItem('selectedTopic');
+        mood = value;
+        const affirmations = moodAffirmations[value as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
+        newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+        setTopicAffirmations([]);
+    } else {
+        setSelectedTopic(value);
+        setCurrentMood('');
+        localStorage.setItem('selectedTopic', value);
+        localStorage.removeItem('currentMood');
+        topicName = value;
+        const topicData = allTopics.find(t => t.name === value);
+        const affirmations = topicData?.affirmations;
+        if (affirmations && affirmations.length > 0) {
+            newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+            setTopicAffirmations(affirmations);
+        }
+    }
+
+    if (newAffirmation) {
         updateAffirmation(newAffirmation);
-        setTopicAffirmations(affirmations);
 
         const messageElement = document.createElement('div');
         messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-        messageElement.textContent = `New ${topicName} affirmation generated!`;
+        messageElement.textContent = `New ${value} affirmation generated!`;
         document.body.appendChild(messageElement);
         window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
         window.setTimeout(() => {
@@ -420,14 +414,26 @@ const handleTopicSelect = (topicName: string) => {
             window.setTimeout(() => document.body.removeChild(messageElement), 300);
         }, 2000);
 
-        // Debounce the notification
         if (debounceTimeoutRef.current) {
             clearTimeout(debounceTimeoutRef.current);
         }
+        
         debounceTimeoutRef.current = window.setTimeout(() => {
-            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
-        }, 15000);
+            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, mood, isFirstAffirmation);
+            sessionStorage.setItem(notificationSentKey, 'true');
+            if (isFirstAffirmation) {
+                setIsFirstAffirmation(false);
+            }
+        }, 100);
     }
+};
+
+const handleMoodSelect = (mood: string) => {
+    handleSelection('mood', mood);
+};
+
+const handleTopicSelect = (topicName: string) => {
+    handleSelection('topic', topicName);
 };
 
 // Handle share
@@ -463,7 +469,7 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Handle schedule settings save
 const handleSaveSettings = () => {
-    applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
+    applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood, false);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Your setting has been successfully saved';
@@ -477,6 +483,11 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const initializeApp = async () => {
+        const notificationSentKey = `notification_sent_initial_dashboard`;
+        if (sessionStorage.getItem(notificationSentKey)) {
+          return;
+        }
+
         const imageUrl = getImageUrl();
         setBackgroundImage(imageUrl);
         const dataUrl = await toDataURL(imageUrl);
@@ -506,7 +517,8 @@ useEffect(() => {
         }
 
         if (storedAffirmation) {
-          applyNotificationSchedule(storedAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood);
+          applyNotificationSchedule(storedAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood, false);
+          sessionStorage.setItem(notificationSentKey, 'true');
         }
     };
 
