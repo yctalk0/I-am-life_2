@@ -321,9 +321,9 @@ const App: React.FC = () => {
             {showSettings && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 pt-[15%]">
                 <div className="bg-[#2a3844] rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-                  <div className="p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-semibold">
+                  <div className="p-3">
+                    <div className="flex justify-between items-center mb-3">
+                      <h2 className="text-base font-semibold">
                         Notification Settings
                       </h2>
                       <button
@@ -331,14 +331,14 @@ const App: React.FC = () => {
                         onClick={() => setShowSettings(false)}
                         className="text-white/60 hover:text-white"
                       >
-                        <i className="fas fa-times text-lg"></i>
+                        <i className="fas fa-times text-base"></i>
                       </button>
                     </div>
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {/* Basic Settings */}
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm">Sound</span>
+                          <span className="text-xs">Sound</span>
                           <button
                             id="soundToggle"
                             onClick={() =>
@@ -347,15 +347,15 @@ const App: React.FC = () => {
                                 sound: !settings.sound,
                               })
                             }
-                            className={`w-10 h-5 rounded-full transition-colors ${settings.sound ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-9 h-4 rounded-full transition-colors ${settings.sound ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.sound ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
+                              className={`block w-3 h-3 rounded-full bg-white transition-transform ${settings.sound ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm">Vibration</span>
+                          <span className="text-xs">Vibration</span>
                           <button
                             id="vibrationToggle"
                             onClick={() =>
@@ -364,18 +364,18 @@ const App: React.FC = () => {
                                 vibration: !settings.vibration,
                               })
                             }
-                            className={`w-10 h-5 rounded-full transition-colors ${settings.vibration ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-9 h-4 rounded-full transition-colors ${settings.vibration ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.vibration ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
+                              className={`block w-3 h-3 rounded-full bg-white transition-transform ${settings.vibration ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                       </div>
                       {/* Do Not Disturb */}
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm">Do Not Disturb</span>
+                          <span className="text-xs">Do Not Disturb</span>
                           <button
                             id="dndToggle"
                             onClick={() =>
@@ -384,15 +384,15 @@ const App: React.FC = () => {
                                 doNotDisturb: !settings.doNotDisturb,
                               })
                             }
-                            className={`w-10 h-5 rounded-full transition-colors ${settings.doNotDisturb ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-9 h-4 rounded-full transition-colors ${settings.doNotDisturb ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.doNotDisturb ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
+                              className={`block w-3 h-3 rounded-full bg-white transition-transform ${settings.doNotDisturb ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                         {settings.doNotDisturb && (
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-2 gap-2">
                             <div>
                               <label className="text-xs text-white/60 block mb-1">
                                 Start Time
@@ -407,7 +407,7 @@ const App: React.FC = () => {
                                     doNotDisturbStart: e.target.value,
                                   })
                                 }
-                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-sm"
+                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-xs"
                               />
                             </div>
                             <div>
@@ -424,7 +424,7 @@ const App: React.FC = () => {
                                     doNotDisturbEnd: e.target.value,
                                   })
                                 }
-                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-sm"
+                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-xs"
                               />
                             </div>
                           </div>
@@ -432,7 +432,7 @@ const App: React.FC = () => {
                       </div>
                       {/* Delivery Methods */}
                       <div>
-                        <h3 className="text-base font-medium mb-2">
+                        <h3 className="text-sm font-medium mb-2">
                           Delivery Methods
                         </h3>
                         <div className="space-y-2">
@@ -442,7 +442,7 @@ const App: React.FC = () => {
                                 key={method}
                                 className="flex items-center justify-between"
                               >
-                                <span className="capitalize text-sm">{method}</span>
+                                <span className="capitalize text-xs">{method}</span>
                                 <button
                                   id={`${method}Toggle`}
                                   onClick={() =>
@@ -454,10 +454,10 @@ const App: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className={`w-10 h-5 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                                  className={`w-9 h-4 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                                 >
                                   <span
-                                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
+                                    className={`block w-3 h-3 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                                   ></span>
                                 </button>
                               </div>
@@ -467,7 +467,7 @@ const App: React.FC = () => {
                       </div>
                       {/* Frequency */}
                       <div>
-                        <h3 className="text-base font-medium mb-2">
+                        <h3 className="text-sm font-medium mb-2">
                           Update Frequency
                         </h3>
                         <div className="relative">
@@ -480,7 +480,7 @@ const App: React.FC = () => {
                                 dropdown.classList.toggle("hidden");
                               }
                             }}
-                            className="w-full bg-[#1a2634] text-white px-3 py-2 rounded-md cursor-pointer flex justify-between items-center text-sm"
+                            className="w-full bg-[#1a2634] text-white px-3 py-1.5 rounded-md cursor-pointer flex justify-between items-center text-xs"
                           >
                             <span>
                               {settings.frequency === "realtime"
@@ -541,7 +541,7 @@ const App: React.FC = () => {
                                 }`}
                               >
                                 <div className="flex items-center justify-between mb-1">
-                                  <span className="font-medium text-white text-sm">
+                                  <span className="font-medium text-white text-xs">
                                     {option.label}
                                   </span>
                                   {settings.frequency === option.value && (
@@ -558,7 +558,7 @@ const App: React.FC = () => {
                       </div>
                       {/* Categories */}
                       <div>
-                        <h3 className="text-base font-medium mb-2">Categories</h3>
+                        <h3 className="text-sm font-medium mb-2">Categories</h3>
                         <div className="space-y-2">
                           {Object.entries(settings.categories).map(
                             ([category, enabled]) => (
@@ -566,7 +566,7 @@ const App: React.FC = () => {
                                 key={category}
                                 className="flex items-center justify-between"
                               >
-                                <span className="capitalize text-sm">{category}</span>
+                                <span className="capitalize text-xs">{category}</span>
                                 <button
                                   id={`${category}Toggle`}
                                   onClick={() =>
@@ -578,10 +578,10 @@ const App: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className={`w-10 h-5 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                                  className={`w-9 h-4 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                                 >
                                   <span
-                                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
+                                    className={`block w-3 h-3 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                                   ></span>
                                 </button>
                               </div>
@@ -590,18 +590,18 @@ const App: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex gap-3 mt-6">
+                    <div className="flex gap-2 mt-4">
                       <button
                         id="cancelButton"
                         onClick={() => setShowSettings(false)}
-                        className="flex-1 py-2 px-3 rounded-md bg-[#1a2634] text-white font-medium hover:bg-[#1a2634]/80 text-sm !rounded-button"
+                        className="flex-1 py-1.5 px-2 rounded-md bg-[#1a2634] text-white font-medium hover:bg-[#1a2634]/80 text-xs !rounded-button"
                       >
                         Cancel
                       </button>
                       <button
                         id="saveButton"
                         onClick={handleSettingsSave}
-                        className="flex-1 py-2 px-3 rounded-md bg-[#00ffcc] text-[#1a2634] font-medium hover:bg-[#00ffcc]/80 text-sm !rounded-button"
+                        className="flex-1 py-1.5 px-2 rounded-md bg-[#00ffcc] text-[#1a2634] font-medium hover:bg-[#00ffcc]/80 text-xs !rounded-button"
                       >
                         Save Changes
                       </button>
