@@ -18,10 +18,11 @@ const Page: React.FC = () => {
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [scheduleType, setScheduleType] = useState('random');
   const affirmationCardRef = useRef<HTMLDivElement>(null);
-  const shareButtonRef = useRef<HTMLButtonElement>(null);
   const [showMoodGraph, setShowMoodGraph] = useState(false);
   const moodGraphRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -243,9 +244,15 @@ const Page: React.FC = () => {
         }
 
         // Handle share menu
+        if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
+          const shareButton = document.getElementById('share-button-toggle');
+          if (shareButton && !shareButton.contains(event.target as Node)) {
+            setShowShareMenu(false);
+          }
+        }
     };
 
-    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     const lastUpdatedDate = localStorage.getItem('lastImageUpdate');
     const today = new Date().toLocaleDateString();
 
@@ -309,7 +316,7 @@ const Page: React.FC = () => {
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
@@ -588,23 +595,21 @@ const Page: React.FC = () => {
             </button>
             <div className="relative">
                 <div
-                  onClick={() => {
-                    const shareMenu = document.getElementById("share-menu");
-                    if (shareMenu) {
-                      shareMenu.classList.toggle("hidden");
-                    }
-                  }}
+                  id="share-button-toggle"
+                  onClick={() => setShowShareMenu(prev => !prev)}
                   className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
                 >
                   <i className="fas fa-share-alt text-white text-lg"></i>
                 </div>
               </div>
           </div>
+          {showShareMenu && (
           <div
             id="share-menu"
-            className="hidden fixed bottom-1/2 left-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+            ref={shareMenuRef}
+            className="fixed bottom-1/2 left-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
             style={{
-              transform: 'translate(-50%, calc(50% - 30px))',
+              transform: 'translate(-50%, calc(50% + 90px))',
             }}
           >
             <div className="text-sm text-gray-300 mb-3">
@@ -685,6 +690,7 @@ const Page: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           {/* Bottom Buttons */}
           <div className="absolute bottom-6 left-0 right-0 px-4">
@@ -711,7 +717,7 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[210px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            className="w-full bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[210px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "60vh", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-6">
