@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
+import ShareSheet from '@/components/share-sheet';
 
 const Page: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState(0);
@@ -21,7 +22,7 @@ const Page: React.FC = () => {
   const [showMoodGraph, setShowMoodGraph] = useState(false);
   const moodGraphRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [showShareMenu, setShowShareMenu] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const [isSharing, setIsSharing] = useState(false);
 
@@ -139,116 +140,12 @@ const Page: React.FC = () => {
     }, 800);
   };
 
-  const generateShareableImage = async () => {
-    if (!affirmationCardRef.current) {
-      return null;
-    }
-  
-    try {
-      // Use the proxy to fetch the image and convert it to a data URL
-      const proxiedImageUrl = `/api/image-proxy?url=${encodeURIComponent(backgroundImage)}`;
-      const response = await fetch(proxiedImageUrl);
-      
-      const blob = await response.blob();
-      const dataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(blob);
-      });
-
-      // Clone the node
-      const elementToCapture = affirmationCardRef.current.cloneNode(true) as HTMLElement;
-      elementToCapture.style.position = 'absolute';
-      elementToCapture.style.left = '-9999px';
-      elementToCapture.style.top = '0px';
-      elementToCapture.style.width = `${affirmationCardRef.current.offsetWidth}px`;
-      elementToCapture.style.height = `${affirmationCardRef.current.offsetHeight}px`;
-      
-      // Set the background image using the data URL
-      elementToCapture.style.backgroundImage = `url(${dataUrl})`;
-
-      // Remove buttons from the cloned element
-      const buttons = elementToCapture.querySelectorAll('button, a, .absolute.bottom-24, .absolute.bottom-6, #share-button-toggle');
-      buttons.forEach(btn => btn.remove());
-    
-      document.body.appendChild(elementToCapture);
-
-      // Generate the image from the modified element
-      const jpegUrl = await toJpeg(elementToCapture, {
-        quality: 0.95,
-        width: elementToCapture.offsetWidth,
-        height: elementToCapture.offsetHeight,
-        cacheBust: true,
-      });
-
-      document.body.removeChild(elementToCapture);
-      return jpegUrl;
-    } catch (error) {
-      console.error('Oops, something went wrong!', error);
-      return null;
-    }
-  };
-
-  const handleShareClick = async () => {
-    if (isSharing) return;
-    setIsSharing(true);
-    const dataUrl = await generateShareableImage();
-    if (dataUrl && navigator.share) {
-      try {
-        const response = await fetch(dataUrl);
-        const blob = await response.blob();
-        setTimeout(async () => {
-          try {
-            const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-            await navigator.share({
-              title: 'Daily Affirmation',
-              text: currentAffirmation,
-              files: [file],
-            });
-          } catch (error) {
-            console.error('Error sharing file:', error);
-            // Fallback to sharing text if file sharing fails
-            await navigator.share({
-              title: 'Daily Affirmation',
-              text: currentAffirmation,
-            });
-          } finally {
-            setIsSharing(false);
-          }
-        }, 100);
-      } catch (error) {
-        console.error('Error fetching blob:', error);
-        setIsSharing(false);
-      }
-    } else if (dataUrl) {
-      // Fallback for browsers that don't support navigator.share with files
-      const link = document.createElement('a');
-      link.download = 'affirmation.jpg';
-      link.href = dataUrl;
-      link.click();
-      setIsSharing(false);
-    } else {
-      setIsSharing(false);
-    }
-  };
-
-  const handleSocialShare = async (platform: string) => {
-    if (isSharing) return;
-    setIsSharing(true);
-    setShowShareMenu(false); // Close the menu
-    const dataUrl = await generateShareableImage();
-    if (dataUrl) {
-      setPreviewImage(dataUrl);
-    }
-    setIsSharing(false);
-  };
-  
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
           if (shareButton && !shareButton.contains(event.target as Node)) {
-            setShowShareMenu(false);
+            setShowShareDialog(false);
           }
         }
     };
@@ -606,104 +503,14 @@ const Page: React.FC = () => {
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
             <div id="share-button-toggle" className="relative">
-                <div
-                  onClick={() => setShowShareMenu(prev => !prev)}
+                <button
+                  onClick={() => setShowShareDialog(true)}
                   className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
                 >
                   <i className="fas fa-share-alt text-white text-lg"></i>
-                </div>
+                </button>
               </div>
           </div>
-          {showShareMenu && (
-          <div
-            id="share-menu"
-            ref={shareMenuRef}
-            className="fixed bottom-1/2 left-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
-            style={{
-              transform: 'translate(-50%, 50%)',
-              bottom: 'auto',
-              top: 'calc(50% + 120px)'
-            }}
-          >
-            <div className="text-sm text-gray-300 mb-3">
-              Share to Social Media
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-              <button
-                onClick={() => handleSocialShare("instagram")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center">
-                  <i className="fab fa-instagram text-xl"></i>
-                </div>
-                <span className="text-xs">Instagram</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("whatsapp")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
-                  <i className="fab fa-whatsapp text-xl"></i>
-                </div>
-                <span className="text-xs">WhatsApp</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("facebook")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-                  <i className="fab fa-facebook-f text-xl"></i>
-                </div>
-                <span className="text-xs">Facebook</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("linkedin")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center">
-                  <i className="fab fa-linkedin-in text-xl"></i>
-                </div>
-                <span className="text-xs">LinkedIn</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("twitter")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
-                  <i className="fab fa-twitter text-xl"></i>
-                </div>
-                <span className="text-xs">Twitter</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("tiktok")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center">
-                  <i className="fab fa-tiktok text-xl"></i>
-                </div>
-                <span className="text-xs">TikTok</span>
-              </button>
-              <button
-                onClick={() => handleSocialShare("youtube")}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
-                  <i className="fab fa-youtube text-xl"></i>
-                </div>
-                <span className="text-xs">YouTube</span>
-              </button>
-              <button
-                onClick={handleShareClick}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
-                  <i className="fas fa-ellipsis-h text-xl"></i>
-                </div>
-                <span className="text-xs">More</span>
-              </button>
-            </div>
-          </div>
-          )}
 
           {/* Bottom Buttons */}
           <div className="absolute bottom-6 left-0 right-0 px-4">
@@ -725,6 +532,12 @@ const Page: React.FC = () => {
           </div>
         </div>
       </div>
+      <ShareSheet
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        imageUrl={backgroundImage}
+        affirmationText={currentAffirmation}
+      />
       {/* Mood Graph Modal */}
       {showMoodGraph && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">

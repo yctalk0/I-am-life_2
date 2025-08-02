@@ -20,10 +20,12 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </button>
         </div>
         <div className="p-4">
-          <div className="relative h-64 rounded-xl overflow-hidden mb-4 bg-gray-800">
-            <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 bg-black/50 p-4">
-              <p className="text-white text-center text-lg font-medium">"{affirmationText}"</p>
+          <div className="w-full max-w-[270px] mx-auto">
+            <div className="relative w-full aspect-[9/16] rounded-xl overflow-hidden mb-4 bg-gray-800">
+              <img src={imageUrl} alt="Share preview" className="w-full h-full object-cover" />
+              <div className="absolute inset-x-0 bottom-0 bg-black/50 p-4">
+                <p className="text-white text-center text-lg font-medium">"{affirmationText}"</p>
+              </div>
             </div>
           </div>
           <button
