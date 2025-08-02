@@ -312,7 +312,7 @@ const sendNotification = (affirmation) => {
     });
 };
 
-const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood) => {
+const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate) => {
     notificationIntervalId.forEach(id => clearTimeout(id));
     notificationIntervalId.forEach(id => clearInterval(id));
     notificationIntervalId = [];
@@ -334,7 +334,11 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
         newTimeoutIds.push(intervalId);
     }
   
-    schedule(() => sendNotification(firstAffirmation), 15 * 1000);
+    if (immediate) {
+        sendNotification(firstAffirmation);
+    } else {
+        schedule(() => sendNotification(firstAffirmation), 15 * 1000);
+    }
   
     if (frequency === 'random') {
         const startTime = 4 * 60 * 60 * 1000; 
@@ -408,8 +412,8 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
 
 self.addEventListener('message', (event) => {
     if (event.data.type === 'SCHEDULE_NOTIFICATIONS') {
-        const { scheduleType, affirmation, selectedTopic, currentMood } = event.data.payload;
-        scheduleNotifications(scheduleType, affirmation, selectedTopic, currentMood);
+        const { scheduleType, affirmation, selectedTopic, currentMood, immediate } = event.data.payload;
+        scheduleNotifications(scheduleType, affirmation, selectedTopic, currentMood, immediate);
     }
 });
 

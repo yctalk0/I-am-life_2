@@ -464,6 +464,15 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 // Handle schedule settings save
 const handleSaveSettings = () => {
     applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
+    const messageElement = document.createElement('div');
+    messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+    messageElement.textContent = 'Your setting has been successfully saved';
+    document.body.appendChild(messageElement);
+    window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+    window.setTimeout(() => {
+        messageElement.classList.remove('opacity-100');
+        window.setTimeout(() => document.body.removeChild(messageElement), 300);
+    }, 3000);
 };
 
 useEffect(() => {
@@ -848,7 +857,7 @@ deliveryMethod === 'push' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-w
 <button
 id="save-settings-btn"
 onClick={handleSaveSettings}
-className="w-full bg-purple-700 text-white py-2 rounded-lg font-medium cursor-pointer hover:bg-purple-800 !rounded-button"
+className="w-full bg-purple-700 text-white py-2 rounded-lg font-medium cursor-pointer hover:bg-purple-800 active:bg-purple-900 transition-colors !rounded-button"
 >
 Save Settings
 </button>

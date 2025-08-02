@@ -278,7 +278,7 @@ export const setupNotifications = async () => {
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 
-export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null) => {
+export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false) => {
     const permissionGranted = await setupNotifications();
     if (permissionGranted) {
         if ('serviceWorker' in navigator) {
@@ -291,6 +291,7 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                             affirmation,
                             selectedTopic,
                             currentMood,
+                            immediate
                         },
                     });
                 }

@@ -90,7 +90,7 @@ const Page: React.FC = () => {
         }
         debounceTimeoutRef.current = setTimeout(() => {
             applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null);
-        }, 15000);
+        }, 100);
     }
   };
 
@@ -204,6 +204,10 @@ const Page: React.FC = () => {
         localStorage.setItem('currentMood', 'Happy');
     }
 
+    if (storedAffirmation) {
+      applyNotificationSchedule(storedAffirmation, storedScheduleType || 'random', updateAffirmation, storedTopic, storedMood, true);
+    }
+
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'dailyAffirmation' && event.newValue) {
         setCurrentAffirmation(event.newValue);
@@ -271,12 +275,7 @@ const Page: React.FC = () => {
         const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
         updateAffirmation(newAffirmation);
 
-        if (debounceTimeoutRef.current) {
-            clearTimeout(debounceTimeoutRef.current);
-        }
-        debounceTimeoutRef.current = setTimeout(() => {
-          applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel);
-        }, 15000);
+        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
       }
     }
   };
@@ -708,5 +707,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    
