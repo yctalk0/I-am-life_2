@@ -542,7 +542,7 @@ const Page: React.FC = () => {
           <div
             ref={moodGraphRef}
             className="w-full bg-slate-950/50 backdrop-blur-sm p-4 transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(60vh + 200px)", overflowY: "auto", maxWidth: '440px' }}
+            style={{ height: "calc(60vh + 250px)", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-base font-medium text-white">
@@ -592,7 +592,7 @@ const Page: React.FC = () => {
                 </div>
               ))}
             </div>
-            <div className="mt-6 space-y-4">
+            <div className="mt-6 space-y-2">
               <div className="bg-slate-900/50 p-3 rounded-lg">
                 <h4 className="text-blue-400 mb-2 font-medium text-sm">
                   Lucky Numbers
