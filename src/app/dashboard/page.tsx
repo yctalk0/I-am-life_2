@@ -168,11 +168,11 @@ useEffect(() => {
         if (storedScheduleType) {
             setScheduleType(storedScheduleType);
         }
-        const storedTopic = await getSetting('selectedTopic');
+        const storedTopic = localStorage.getItem('selectedTopic');
         if (storedTopic) {
             setSelectedTopic(storedTopic);
         }
-        const storedMood = await getSetting('currentMood');
+        const storedMood = localStorage.getItem('currentMood');
         if (storedMood) {
             setCurrentMood(storedMood);
         }
@@ -181,7 +181,7 @@ useEffect(() => {
 }, []);
 
 useEffect(() => {
-    setSetting('scheduleType', scheduleType);
+    localStorage.setItem('scheduleType', scheduleType);
 }, [scheduleType]);
 
 useEffect(() => {
@@ -599,14 +599,14 @@ const sharePlatforms = [
 
 const updateAffirmation = (affirmation: string) => {
     setDailyAffirmation(affirmation);
-    setSetting('dailyAffirmation', affirmation);
+    localStorage.setItem('dailyAffirmation', affirmation);
 };
 
 const handleMoodSelect = (mood: string) => {
     setCurrentMood(mood);
     setSelectedTopic('');
-    setSetting('currentMood', mood);
-    setSetting('selectedTopic', '');
+    localStorage.setItem('currentMood', mood);
+    localStorage.removeItem('selectedTopic');
 
     const affirmations = moodAffirmations[mood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
     const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
@@ -635,8 +635,8 @@ const handleMoodSelect = (mood: string) => {
 const handleTopicSelect = (topicName: string) => {
     setSelectedTopic(topicName);
     setCurrentMood('');
-    setSetting('selectedTopic', topicName);
-    setSetting('currentMood', '');
+    localStorage.setItem('selectedTopic', topicName);
+    localStorage.removeItem('currentMood');
     const topicData = allTopics.find(t => t.name === topicName);
     const affirmations = topicData?.affirmations;
 
@@ -703,20 +703,22 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const initializeApp = async () => {
-        setBackgroundImage(getImageUrl());
+        const imageUrl = getImageUrl();
+        setBackgroundImage(imageUrl);
+        localStorage.setItem('backgroundImageUrl', imageUrl);
 
-        const storedAffirmation = await getSetting('dailyAffirmation');
+        const storedAffirmation = localStorage.getItem('dailyAffirmation');
         const initialAffirmation = storedAffirmation || 'I am capable of achieving anything I set my mind to. My potential is limitless.';
         setDailyAffirmation(initialAffirmation);
         if (!storedAffirmation) {
-            await setSetting('dailyAffirmation', initialAffirmation);
+            localStorage.setItem('dailyAffirmation', initialAffirmation);
         }
 
-        const storedScheduleType = await getSetting('scheduleType') || 'random';
+        const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
         setScheduleType(storedScheduleType);
 
-        const storedTopic = await getSetting('selectedTopic');
-        const storedMood = await getSetting('currentMood');
+        const storedTopic = localStorage.getItem('selectedTopic');
+        const storedMood = localStorage.getItem('currentMood');
 
         if (storedTopic) {
             setSelectedTopic(storedTopic);
