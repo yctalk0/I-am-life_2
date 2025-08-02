@@ -541,24 +541,24 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full bg-slate-950/50 backdrop-blur-sm p-6 transform -translate-y-[60px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(60vh + 150px)", overflowY: "auto", maxWidth: '440px' }}
+            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            style={{ height: "calc(60vh + 200px)", overflowY: "auto", maxWidth: '440px' }}
           >
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-medium text-white">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-medium text-white">
                 Today's mood prediction as per Numerology
               </h3>
               <button
                 onClick={() => setShowMoodGraph(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 text-white hover:bg-slate-700 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 text-white hover:bg-slate-700 transition-colors"
               >
-                <i className="fas fa-times"></i>
+                <i className="fas fa-times text-sm"></i>
               </button>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {moodData.map((item, index) => (
-                <div key={index} className="space-y-2">
-                  <div className="flex justify-between items-center">
+                <div key={index} className="space-y-1.5">
+                  <div className="flex justify-between items-center text-xs">
                     <span className="text-gray-300 font-normal">
                       {item.category}:
                     </span>
@@ -566,12 +566,12 @@ const Page: React.FC = () => {
                       {item.percentage}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-900/80 rounded-full h-3 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+                  <div className="w-full bg-slate-900/80 rounded-full h-2 relative overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
                     <div
                       className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
                       style={{
                         width: `${item.percentage}%`,
-                        boxShadow: `0 0 10px ${
+                        boxShadow: `0 0 7px ${
                           item.color === 'bg-green-500' ? '#22c55e' :
                           item.color === 'bg-red-500' ? '#ef4444' :
                           item.color === 'bg-yellow-500' ? '#eab308' :
@@ -592,24 +592,24 @@ const Page: React.FC = () => {
                 </div>
               ))}
             </div>
-            <div className="mt-8 space-y-6">
-              <div className="bg-slate-900/50 p-4 rounded-xl">
-                <h4 className="text-blue-400 mb-3 font-medium">
+            <div className="mt-6 space-y-4">
+              <div className="bg-slate-900/50 p-3 rounded-lg">
+                <h4 className="text-blue-400 mb-2 font-medium text-sm">
                   Lucky Numbers
                 </h4>
-                <div className="flex gap-3">
+                <div className="flex gap-2">
                   {[3, 7, 9].map((num, index) => (
                     <div
                       key={index}
-                      className="w-10 h-10 rounded-full bg-blue-500/20 border-2 border-blue-400 flex items-center justify-center text-white"
+                      className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-400 flex items-center justify-center text-white text-sm"
                     >
                       {num}
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="bg-slate-900/50 p-4 rounded-xl">
-                <h4 className="text-purple-400 mb-3 font-medium">
+              <div className="bg-slate-900/50 p-3 rounded-lg">
+                <h4 className="text-purple-400 mb-2 font-medium text-sm">
                   Lucky Colors
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -617,7 +617,7 @@ const Page: React.FC = () => {
                     (color, index) => (
                       <span
                         key={index}
-                        className="px-3 py-1 bg-purple-500/20 border border-purple-400 rounded-full text-sm text-white"
+                        className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 rounded-full text-xs text-white"
                       >
                         {color}
                       </span>
@@ -625,7 +625,7 @@ const Page: React.FC = () => {
                   )}
                 </div>
               </div>
-              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-4 rounded-xl text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-4">
+              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-lg text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
                 Get Detailed Analysis
               </button>
             </div>
