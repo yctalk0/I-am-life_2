@@ -24,6 +24,7 @@ const Page: React.FC = () => {
   const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
+  const [showMoodGraph, setShowMoodGraph] = useState(false);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -53,6 +54,17 @@ const Page: React.FC = () => {
     { emoji: '😰', label: 'Stressed' },
     { emoji: '☺️', label: 'Content' },
     { emoji: '💪', label: 'Motivated' }
+  ];
+
+  const moodData = [
+    { category: 'Happy', percentage: 75, color: 'bg-green-500' },
+    { category: 'Anxious', percentage: 15, color: 'bg-red-500' },
+    { category: 'Energetic', percentage: 85, color: 'bg-yellow-500' },
+    { category: 'Calm', percentage: 60, color: 'bg-blue-500' },
+    { category: 'Inspired', percentage: 90, color: 'bg-pink-500' },
+    { category: 'Confident', percentage: 80, color: 'bg-purple-500' },
+    { category: 'Neutral', percentage: 25, color: 'bg-gray-500' },
+    { category: 'Grateful', percentage: 95, color: 'bg-amber-800' }
   ];
 
   const updateAffirmation = (affirmation: string) => {
@@ -636,7 +648,7 @@ const Page: React.FC = () => {
               </Link>
               <div className="flex-1">
                 <button
-                  onClick={() => {}}
+                  onClick={() => setShowMoodGraph(true)}
                   className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
                 >
                   Mood Prediction
@@ -646,6 +658,103 @@ const Page: React.FC = () => {
           </div>
         </div>
       </div>
+      {/* Mood Graph Modal */}
+      {showMoodGraph && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
+          <div
+            className="w-full max-w-md bg-slate-950 rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp"
+            style={{ height: "calc(70vh + 50px)", overflowY: "auto" }}
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-semibold text-white">
+                Today's mood prediction as per Numerology
+              </h3>
+              <button
+                onClick={() => setShowMoodGraph(false)}
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 text-white hover:bg-slate-700 transition-colors"
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <div className="space-y-4">
+              {moodData.map((item, index) => (
+                <div key={index} className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-300 font-medium">
+                      {item.category}:
+                    </span>
+                    <span className="text-white font-semibold">
+                      {item.percentage}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-900/80 rounded-full h-4 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+                    <div
+                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_20px_rgba(255,255,255,0.5)] backdrop-blur-sm`}
+                      style={{
+                        width: `${item.percentage}%`,
+                        boxShadow: item.color.includes("green")
+                          ? "0 0 20px #22c55e, 0 0 40px #22c55e"
+                          : item.color.includes("red")
+                            ? "0 0 20px #ef4444, 0 0 40px #ef4444"
+                            : item.color.includes("yellow")
+                              ? "0 0 20px #eab308, 0 0 40px #eab308"
+                              : item.color.includes("pink")
+                                ? "0 0 20px #ec4899, 0 0 40px #ec4899"
+                                : item.color.includes("blue")
+                                  ? "0 0 20px #3b82f6, 0 0 40px #3b82f6"
+                                  : item.color.includes("purple")
+                                    ? "0 0 20px #9333ea, 0 0 40px #9333ea"
+                                    : item.color.includes("gray")
+                                      ? "0 0 20px #6b7280, 0 0 40px #6b7280"
+                                      : item.color.includes("amber")
+                                        ? "0 0 20px #92400e, 0 0 40px #92400e"
+                                        : "0 0 20px #3b82f6, 0 0 40px #3b82f6",
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8 space-y-6">
+              <div className="bg-slate-900/50 p-4 rounded-xl">
+                <h4 className="text-blue-400 mb-3 font-medium">
+                  Lucky Numbers
+                </h4>
+                <div className="flex gap-3">
+                  {[3, 7, 9].map((num, index) => (
+                    <div
+                      key={index}
+                      className="w-10 h-10 rounded-full bg-blue-500/20 border-2 border-blue-400 flex items-center justify-center text-white"
+                    >
+                      {num}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-slate-900/50 p-4 rounded-xl">
+                <h4 className="text-purple-400 mb-3 font-medium">
+                  Lucky Colors
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {["Deep Purple", "Royal Blue", "Gold"].map(
+                    (color, index) => (
+                      <span
+                        key={index}
+                        className="px-3 py-1 bg-purple-500/20 border border-purple-400 rounded-full text-sm text-white"
+                      >
+                        {color}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-4 rounded-xl text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-4">
+                Get Detailed Analysis
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ShareSheet
         isOpen={isShareSheetOpen}
@@ -666,7 +775,7 @@ const Page: React.FC = () => {
             transform: translateY(100%);
           }
           to {
-            transform: translateY(0);
+            transform: translateY(-90px);
           }
         }
         @keyframes fadeIn {
@@ -678,7 +787,7 @@ const Page: React.FC = () => {
           }
         }
         .animate-slideUp {
-          animation: slideUp 0.3s ease-out;
+          animation: slideUp 0.3s ease-out forwards;
         }
         .animate-fadeIn {
           animation: fadeIn 0.2s ease-out;
