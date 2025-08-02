@@ -663,11 +663,11 @@ const Page: React.FC = () => {
       {showMoodGraph && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
-            className="w-full max-w-md bg-slate-950 rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp"
+            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[90px] transition-transform duration-300 ease-out animate-slideUp"
             style={{ height: "calc(70vh + 50px)", overflowY: "auto" }}
           >
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-semibold text-white">
+              <h3 className="text-xl font-medium text-white">
                 Today's mood prediction as per Numerology
               </h3>
               <button
@@ -787,6 +787,7 @@ export default Page;
 
 
     
+
 
 
 
