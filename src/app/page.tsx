@@ -54,15 +54,15 @@ const Page: React.FC = () => {
   ];
 
   const moodData = [
-    { category: 'Health', percentage: 80, color: 'bg-green-500', glow: 'shadow-[0_0_15px_rgba(34,197,94,0.8)]' },
-    { category: 'Energy', percentage: 25, color: 'bg-red-500', glow: 'shadow-[0_0_15px_rgba(239,68,68,0.8)]' },
-    { category: 'Money', percentage: 75, color: 'bg-yellow-500', glow: 'shadow-[0_0_15px_rgba(234,179,8,0.8)]' },
-    { category: 'Love', percentage: 81, color: 'bg-pink-500', glow: 'shadow-[0_0_15px_rgba(236,72,153,0.8)]' },
-    { category: 'Emotions', percentage: 13, color: 'bg-blue-500', glow: 'shadow-[0_0_15px_rgba(59,130,246,0.8)]' },
-    { category: 'Intuition', percentage: 70, color: 'bg-purple-500', glow: 'shadow-[0_0_15px_rgba(168,85,247,0.8)]' },
-    { category: 'Mind', percentage: 2, color: 'bg-gray-500', glow: 'shadow-[0_0_15px_rgba(107,114,128,0.8)]' },
-    { category: 'Job', percentage: 60, color: 'bg-orange-500', glow: 'shadow-[0_0_15px_rgba(249,115,22,0.8)]' },
-    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500', glow: 'shadow-[0_0_15px_rgba(236,72,153,0.8)]' }
+    { category: 'Health', percentage: 80, color: 'bg-green-500' },
+    { category: 'Energy', percentage: 25, color: 'bg-red-500' },
+    { category: 'Money', percentage: 75, color: 'bg-yellow-500' },
+    { category: 'Love', percentage: 81, color: 'bg-pink-500' },
+    { category: 'Emotions', percentage: 13, color: 'bg-blue-500' },
+    { category: 'Intuition', percentage: 70, color: 'bg-purple-500' },
+    { category: 'Mind', percentage: 2, color: 'bg-gray-500' },
+    { category: 'Job', percentage: 60, color: 'bg-orange-500' },
+    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500' }
   ];
 
   const updateAffirmation = (affirmation: string) => {
@@ -587,7 +587,7 @@ const Page: React.FC = () => {
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
             <div className="relative">
-              <button
+              <div
                 onClick={() => {
                   const shareMenu = document.getElementById("share-menu");
                   if (shareMenu) {
@@ -597,7 +597,7 @@ const Page: React.FC = () => {
                 className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
               >
                 <i className="fas fa-share-alt text-white text-lg"></i>
-              </button>
+              </div>
               <div
                 id="share-menu"
                 className="hidden absolute bottom-16 right-0 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
@@ -711,8 +711,8 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[150px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "60vh", overflowY: "auto" }}
+            className="w-full max-w-md bg-slate-950/50 backdrop-blur-sm rounded-t-3xl p-6 transform -translate-y-[210px] transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            style={{ height: "60vh", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-medium text-white">
@@ -852,7 +852,7 @@ const Page: React.FC = () => {
             transform: translateY(100%);
           }
           to {
-            transform: translateY(-150px);
+            transform: translateY(-210px);
           }
         }
         @keyframes fadeIn {
