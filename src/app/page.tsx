@@ -23,6 +23,7 @@ const Page: React.FC = () => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
+  const [isSharing, setIsSharing] = useState(false);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -185,19 +186,36 @@ const Page: React.FC = () => {
   };
 
   const handleShareClick = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
     const dataUrl = await generateShareableImage();
     if (dataUrl && navigator.share) {
       try {
         const response = await fetch(dataUrl);
         const blob = await response.blob();
-        const file = new File([blob], 'affirmation.png', { type: 'image/png' });
-        await navigator.share({
-          title: 'Daily Affirmation',
-          text: currentAffirmation,
-          files: [file],
-        });
-      } catch(error) {
-        console.error('Error sharing:', error);
+        // Adding a small delay to ensure the blob is ready
+        setTimeout(async () => {
+          try {
+            const file = new File([blob], 'affirmation.png', { type: 'image/png' });
+            await navigator.share({
+              title: 'Daily Affirmation',
+              text: currentAffirmation,
+              files: [file],
+            });
+          } catch (error) {
+            console.error('Error sharing file:', error);
+            // Fallback to sharing text if file sharing fails
+            await navigator.share({
+              title: 'Daily Affirmation',
+              text: currentAffirmation,
+            });
+          } finally {
+            setIsSharing(false);
+          }
+        }, 100);
+      } catch (error) {
+        console.error('Error fetching blob:', error);
+        setIsSharing(false);
       }
     } else if (dataUrl) {
       // Fallback for browsers that don't support navigator.share with files
@@ -205,14 +223,20 @@ const Page: React.FC = () => {
       link.download = 'affirmation.png';
       link.href = dataUrl;
       link.click();
+      setIsSharing(false);
+    } else {
+      setIsSharing(false);
     }
   };
 
   const handleSocialShare = async (platform: string) => {
+    if (isSharing) return;
+    setIsSharing(true);
     const dataUrl = await generateShareableImage();
     if (dataUrl) {
       setPreviewImage(dataUrl);
     }
+    setIsSharing(false);
   };
   
   useEffect(() => {
@@ -863,5 +887,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    

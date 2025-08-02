@@ -281,100 +281,8 @@ image: 'https://placehold.co/120x120.png'
 ]
 }
 ];
-// Planetary tracks
-const planetaryTracks = [
-{
-id: 'planet-1',
-name: 'Surya (Sun)',
-frequency: '126.22 Hz',
-duration: '15 min',
-benefits: 'Confidence, vitality, leadership',
-color: 'Golden yellow',
-day: 'Sunday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-2',
-name: 'Chandra (Moon)',
-frequency: '210.42 Hz',
-duration: '20 min',
-benefits: 'Emotional balance, intuition, peace',
-color: 'Pearl white',
-day: 'Monday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-3',
-name: 'Mangala (Mars)',
-frequency: '144.72 Hz',
-duration: '18 min',
-benefits: 'Courage, strength, determination',
-color: 'Red',
-day: 'Tuesday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-4',
-name: 'Budha (Mercury)',
-frequency: '141.27 Hz',
-duration: '12 min',
-benefits: 'Intelligence, communication, adaptability',
-color: 'Green',
-day: 'Wednesday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-5',
-name: 'Guru (Jupiter)',
-frequency: '183.58 Hz',
-duration: '25 min',
-benefits: 'Wisdom, expansion, abundance',
-color: 'Yellow',
-day: 'Thursday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-6',
-name: 'Shukra (Venus)',
-frequency: '221.23 Hz',
-duration: '22 min',
-benefits: 'Love, harmony, creativity',
-color: 'White',
-day: 'Friday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-7',
-name: 'Shani (Saturn)',
-frequency: '147.85 Hz',
-duration: '30 min',
-benefits: 'Discipline, responsibility, transformation',
-color: 'Blue',
-day: 'Saturday',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-8',
-name: 'Rahu (North Node)',
-frequency: '192.43 Hz',
-duration: '28 min',
-benefits: 'Spiritual growth, karmic evolution',
-color: 'Smoky blue',
-day: 'Variable',
-image: 'https://placehold.co/120x120.png'
-},
-{
-id: 'planet-9',
-name: 'Ketu (South Node)',
-frequency: '172.06 Hz',
-duration: '28 min',
-benefits: 'Liberation, spiritual insight',
-color: 'Smoky gray',
-day: 'Variable',
-image: 'https://placehold.co/120x120.png'
-}
-];
-// Message templates
+
+
 const messageTemplates = [
 {
 category: 'Business',
@@ -765,6 +673,79 @@ const getNewAffirmation = async () => {
 
     updateAffirmation(newAffirmation);
 };
+
+const planetaryTracks = [
+    {
+      id: 'sun',
+      name: 'Sun Frequency',
+      frequency: '126.22 Hz',
+      duration: '30 min',
+      benefits: 'Promotes energy, vitality, and self-confidence.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Sunday',
+      color: 'Gold',
+    },
+    {
+      id: 'moon',
+      name: 'Moon Frequency',
+      frequency: '210.42 Hz',
+      duration: '30 min',
+      benefits: 'Enhances intuition, emotional balance, and relaxation.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Monday',
+      color: 'Silver',
+    },
+    {
+      id: 'mars',
+      name: 'Mars Frequency',
+      frequency: '144.72 Hz',
+      duration: '30 min',
+      benefits: 'Boosts courage, motivation, and physical strength.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Tuesday',
+      color: 'Red',
+    },
+    {
+      id: 'mercury',
+      name: 'Mercury Frequency',
+      frequency: '141.27 Hz',
+      duration: '30 min',
+      benefits: 'Improves communication, mental clarity, and learning.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Wednesday',
+      color: 'Orange',
+    },
+    {
+      id: 'jupiter',
+      name: 'Jupiter Frequency',
+      frequency: '183.58 Hz',
+      duration: '30 min',
+      benefits: 'Attracts abundance, wisdom, and spiritual growth.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Thursday',
+      color: 'Blue',
+    },
+    {
+      id: 'venus',
+      name: 'Venus Frequency',
+      frequency: '221.23 Hz',
+      duration: '30 min',
+      benefits: 'Cultivates love, harmony, and creativity.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Friday',
+      color: 'Green',
+    },
+    {
+      id: 'saturn',
+      name: 'Saturn Frequency',
+      frequency: '147.85 Hz',
+      duration: '30 min',
+      benefits: 'Promotes discipline, focus, and grounding.',
+      image: 'https://placehold.co/128x128.png',
+      day: 'Saturday',
+      color: 'Indigo',
+    },
+  ];
 
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
@@ -2088,4 +2069,5 @@ Set Timer
 );
 };
 export default App;
+
 
