@@ -30,11 +30,10 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
 
   const generateAndShareImage = async () => {
     try {
-      console.log('🖼 Step 1: Finding share preview card element...');
       const node = document.getElementById('share-preview-card');
       if (!node) throw new Error('❌ Could not find #share-preview-card');
 
-      console.log('⏳ Step 2: Waiting for images to load...');
+      console.log('🖼 Waiting for images to load...');
       const images = node.getElementsByTagName('img');
       await Promise.all(
         Array.from(images).map((img) => {
@@ -51,62 +50,48 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         })
       );
 
-      console.log('✅ Step 3: All images loaded. Generating image...');
+      console.log('✅ All images loaded. Generating image...');
       const dataUrl = await toJpeg(node, {
         quality: 0.95,
         cacheBust: true,
       });
 
-      if (!dataUrl) throw new Error('❌ Failed to create dataUrl from canvas');
+      if (!dataUrl) throw new Error('❌ Failed to create dataUrl');
 
-      console.log('📦 Step 4: Converting data URL to blob...');
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
-      console.log('📲 Step 5: Checking navigator.share capabilities...');
+      console.log('📦 File created, checking navigator.share capabilities...');
+
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
           files: [file],
         });
-        console.log('✅ Image shared successfully!');
+        console.log('✅ Image shared via navigator.share!');
       } else if (navigator.share) {
-        console.warn('⚠️ File sharing not supported, falling back to text only');
+        console.warn('⚠️ navigator.canShare({ files }) not supported, falling back to text only');
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
-          url: window.location.href,
         });
-        console.log('✅ Text fallback shared successfully!');
+        console.log('✅ Text shared via navigator.share');
       } else {
-        throw new Error('❌ This browser does not support the Web Share API.');
+        throw new Error('❌ Sharing is not supported on this device');
       }
-    } catch (error) {
-      console.error('❗️Image sharing failed with error:');
-      
-      let description = 'An unknown error occurred. Please try again.';
-      if (error instanceof Error) {
-        description = error.message;
-        console.error('Error message:', error.message);
-        if (error.stack) console.error('Stack trace:', error.stack);
-      } else {
-        try {
-          description = JSON.stringify(error);
-          console.error('Non-standard error object:', description);
-        } catch {
-          console.error('Un-stringifiable error object:', error);
-        }
-      }
+    } catch (error: any) {
+      const message =
+        error?.message || JSON.stringify(error) || 'Unknown error occurred';
+      console.error('❗️Image sharing failed with error:', error);
 
       toast({
         variant: 'destructive',
-        title: 'Sharing Failed',
-        description,
+        title: 'Sharing failed',
+        description: message,
       });
     }
   };
-
 
   const handleShare = (platform: typeof sharePlatforms[0]) => {
     if (platform.name === 'Copy Link') {
@@ -126,7 +111,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-      <div className="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
+      <div className="bg-[#1a2634] w-full max-w-md overflow-hidden">
         <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
           <h3 className="text-xl font-medium text-white">Share Preview</h3>
           <button onClick={onClose} className="text-white/60 hover:text-white">
@@ -135,7 +120,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         </div>
         <div className="p-4">
           <div id="share-preview-container" className="w-full max-w-[270px] mx-auto">
-            <div id="share-preview-card" className="relative w-full aspect-[9/16] rounded-xl overflow-hidden bg-gray-800">
+            <div id="share-preview-card" className="relative w-full aspect-[9/16] overflow-hidden bg-gray-800">
               <img
                 src={imageUrl}
                 crossOrigin="anonymous"
@@ -156,7 +141,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
-              <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 rounded-lg hover:bg-[#2a3844] transition-colors">
+              <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 hover:bg-[#2a3844] transition-colors">
                 <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
                 <span className="text-white text-xs mt-2">{platform.name}</span>
               </button>

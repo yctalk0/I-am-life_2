@@ -8,6 +8,7 @@ import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
+import { toDataURL } from '@/lib/toDataUrl';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);
@@ -18,6 +19,7 @@ const [isSessionActive, setIsSessionActive] = useState(false);
 const [sessionTimer, setSessionTimer] = useState<number | null>(null);
 const [formattedDate, setFormattedDate] = useState('');
 const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
+const [dataUrl, setDataUrl] = useState<string | null>(null);
 
 const mirrorWorkSteps = [
 {
@@ -157,6 +159,22 @@ const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
 const [showPlanetaryModal, setShowPlanetaryModal] = useState(false);
 const [showMirrorWorkSession, setShowMirrorWorkSession] = useState(false);
 const [deliveryMethod, setDeliveryMethod] = useState('push');
+
+const soundHealingTracks = [
+    {
+        category: 'Singing Bowls',
+        tracks: [
+            { id: 'sb1', name: 'Chakra Balance', benefits: 'Align all seven chakras', duration: '15 min', image: 'https://placehold.co/128x128.png' },
+            { id: 'sb2', name: 'Deep Relaxation', benefits: 'Calm your mind and body', duration: '20 min', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+    {
+        category: 'Tibetan Bells',
+        tracks: [
+            { id: 'tb1', name: 'Mindfulness Meditation', benefits: 'Enhance your focus', duration: '10 min', image: 'https://placehold.co/128x128.png' },
+        ]
+    },
+];
 const [notificationIntervalId, setNotificationIntervalId] = useState<number[]>([]);
 const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
 const allTopics = allTopicsFromNotifications;
@@ -452,6 +470,8 @@ useEffect(() => {
     const initializeApp = async () => {
         const imageUrl = getImageUrl();
         setBackgroundImage(imageUrl);
+        const dataUrl = await toDataURL(imageUrl);
+        setDataUrl(dataUrl);
         
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
         if (storedAffirmation) {
@@ -1348,7 +1368,7 @@ Create New
 <ShareSheet
 isOpen={showShareDialog}
 onClose={() => setShowShareDialog(false)}
-imageUrl={backgroundImage || ''}
+imageUrl={dataUrl || ''}
 affirmationText={dailyAffirmation}
 />
 {/* Sound Healing Modal */}
@@ -1385,12 +1405,12 @@ selectedCategory === category
 {/* Track List */}
 <div className="p-4 overflow-y-auto max-h-[60vh]">
 {soundHealingTracks
-.filter(category => selectedCategory === 'all' || category.category === selectedCategory)
-.map((category) => (
+.filter((category: any) => selectedCategory === 'all' || category.category === selectedCategory)
+.map((category: any) => (
 <div key={category.category} className="mb-6">
 <h4 className="text-white font-medium mb-3">{category.category}</h4>
 <div className="space-y-3">
-{category.tracks.map((track) => (
+{category.tracks.map((track: any) => (
 <div
 key={track.id}
 className="bg-[#2a3844] rounded-xl p-4 cursor-pointer hover:bg-[#2a3844]/80"
@@ -1765,6 +1785,3 @@ Set Timer
 );
 };
 export default App;
-
-
-
