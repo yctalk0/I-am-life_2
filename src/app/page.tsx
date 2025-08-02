@@ -326,7 +326,7 @@ const Page: React.FC = () => {
               }}
             >
               <i className="fas fa-bell text-2xl"></i>
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span id="notification-dot" className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
             <div
               id="notification-dropdown"
@@ -341,7 +341,12 @@ const Page: React.FC = () => {
                     const notifications = document.querySelectorAll('.notification-unread');
                     notifications.forEach(notification => {
                       notification.classList.remove('notification-unread');
+                      notification.classList.remove('border-l-2', 'border-[#00ffcc]', 'bg-[#1a2634]/50');
                     });
+                    const notificationDot = document.getElementById('notification-dot');
+                    if (notificationDot) {
+                        notificationDot.classList.add('hidden');
+                    }
                   }}
                 >
                   Mark all as read
