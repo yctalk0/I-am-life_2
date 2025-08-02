@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/api/image-proxy',
+        destination: 'https://firebasestorage.googleapis.com/:path*',
+      },
+    ]
+  },
 };
 
 export default nextConfig;

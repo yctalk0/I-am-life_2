@@ -145,8 +145,10 @@ const Page: React.FC = () => {
     }
   
     try {
-      // Fetch the image and convert it to a data URL
-      const response = await fetch(backgroundImage);
+      // Use the proxy to fetch the image and convert it to a data URL
+      const proxiedImageUrl = `/api/image-proxy?url=${encodeURIComponent(backgroundImage)}`;
+      const response = await fetch(proxiedImageUrl);
+      
       const blob = await response.blob();
       const dataUrl = await new Promise<string>((resolve) => {
         const reader = new FileReader();
@@ -243,14 +245,6 @@ const Page: React.FC = () => {
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-        const notificationDropdown = document.getElementById('notification-dropdown');
-        const notificationBell = document.getElementById('notification-bell');
-        if (notificationDropdown && notificationBell &&
-            !notificationDropdown.contains(event.target as Node) &&
-            !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.add('hidden');
-        }
-
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
           if (shareButton && !shareButton.contains(event.target as Node)) {
