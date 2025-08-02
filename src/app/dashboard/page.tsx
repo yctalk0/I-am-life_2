@@ -702,18 +702,22 @@ const handleSaveSettings = () => {
 };
 
 useEffect(() => {
-    const syncState = async () => {
+    const initializeApp = async () => {
         setBackgroundImage(getImageUrl());
+
         const storedAffirmation = await getSetting('dailyAffirmation');
-        if (storedAffirmation) {
-            setDailyAffirmation(storedAffirmation);
-        } else {
-            updateAffirmation('I am capable of achieving anything I set my mind to. My potential is limitless.');
+        const initialAffirmation = storedAffirmation || 'I am capable of achieving anything I set my mind to. My potential is limitless.';
+        setDailyAffirmation(initialAffirmation);
+        if (!storedAffirmation) {
+            await setSetting('dailyAffirmation', initialAffirmation);
         }
 
-        const storedMood = await getSetting('currentMood');
+        const storedScheduleType = await getSetting('scheduleType') || 'random';
+        setScheduleType(storedScheduleType);
+
         const storedTopic = await getSetting('selectedTopic');
-        
+        const storedMood = await getSetting('currentMood');
+
         if (storedTopic) {
             setSelectedTopic(storedTopic);
             setCurrentMood('');
@@ -721,19 +725,11 @@ useEffect(() => {
             setCurrentMood(storedMood);
             setSelectedTopic('');
         }
-    };
-    
-    syncState();
-    
-    // Initial schedule setup on load
-    const setupSchedule = async () => {
-        const currentAffirmation = await getSetting('dailyAffirmation');
-        if (currentAffirmation) {
-            applyNotificationSchedule(currentAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood);
-        }
-    };
-    setupSchedule();
 
+        applyNotificationSchedule(initialAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood);
+    };
+
+    initializeApp();
 }, []);
 
 useEffect(() => {

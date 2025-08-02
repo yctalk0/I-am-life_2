@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toPng } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
-import ShareSheet from '@/components/share-sheet';
 
 const Page: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState(0);
@@ -19,13 +18,10 @@ const Page: React.FC = () => {
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [scheduleType, setScheduleType] = useState('random');
   const affirmationCardRef = useRef<HTMLDivElement>(null);
-  const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
-  const [shareImageUrl, setShareImageUrl] = useState('');
-  const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
-  const shareMenuRef = useRef<HTMLDivElement>(null);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const [showMoodGraph, setShowMoodGraph] = useState(false);
   const moodGraphRef = useRef<HTMLDivElement>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -173,8 +169,61 @@ const Page: React.FC = () => {
 
     try {
       const dataUrl = await toPng(shareableElement, { cacheBust: true });
-      setShareImageUrl(dataUrl);
-      setIsShareSheetOpen(true);
+      if (navigator.share) {
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'affirmation.png', { type: 'image/png' });
+        await navigator.share({
+          title: 'Daily Affirmation',
+          text: currentAffirmation,
+          files: [file],
+        });
+      } else {
+        const link = document.createElement('a');
+        link.download = 'affirmation.png';
+        link.href = dataUrl;
+        link.click();
+      }
+    } catch (error) {
+      console.error('Oops, something went wrong!', error);
+    } finally {
+      document.body.removeChild(shareableElement);
+    }
+  };
+
+  const handleSocialShare = async (platform: string) => {
+    if (!affirmationCardRef.current) {
+      return;
+    }
+
+    const shareableElement = document.createElement('div');
+    shareableElement.style.width = `${affirmationCardRef.current.offsetWidth}px`;
+    shareableElement.style.height = `${affirmationCardRef.current.offsetHeight}px`;
+    shareableElement.style.backgroundImage = `url(${backgroundImage})`;
+    shareableElement.style.backgroundSize = 'cover';
+    shareableElement.style.backgroundPosition = 'center';
+    shareableElement.style.display = 'flex';
+    shareableElement.style.justifyContent = 'center';
+    shareableElement.style.alignItems = 'center';
+    shareableElement.style.padding = '2rem';
+    shareableElement.style.position = 'absolute';
+    shareableElement.style.left = '-9999px';
+
+    const textElement = document.createElement('p');
+    textElement.innerText = currentAffirmation;
+    textElement.style.color = 'white';
+    textElement.style.fontSize = '2xl';
+    textElement.style.fontWeight = 'bold';
+    textElement.style.textAlign = 'center';
+    textElement.style.lineHeight = '1.75';
+    textElement.style.textShadow = '0 2px 4px rgba(0, 0, 0, 0.5)';
+
+    shareableElement.appendChild(textElement);
+    document.body.appendChild(shareableElement);
+
+    try {
+      const dataUrl = await toPng(shareableElement, { cacheBust: true });
+      setPreviewImage(dataUrl);
     } catch (error) {
       console.error('Oops, something went wrong!', error);
     } finally {
@@ -194,9 +243,6 @@ const Page: React.FC = () => {
         }
 
         // Handle share menu
-        if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node) && shareButtonRef.current && !shareButtonRef.current.contains(event.target as Node)) {
-          setIsShareMenuOpen(false);
-        }
     };
 
     document.addEventListener('click', handleClickOutside);
@@ -540,29 +586,26 @@ const Page: React.FC = () => {
             >
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
-            <div className="relative">
-              <button
-                ref={shareButtonRef}
-                onClick={() => setIsShareMenuOpen(prev => !prev)}
-                className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
-              >
-                <i className="fas fa-share-alt text-white text-lg"></i>
-              </button>
-              {isShareMenuOpen && (
+            <button
+              onClick={() => {
+                const shareMenu = document.getElementById("share-menu");
+                if (shareMenu) {
+                  shareMenu.classList.toggle("hidden");
+                }
+              }}
+              className="relative w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
+            >
+              <i className="fas fa-share-alt text-white text-lg"></i>
               <div
-                ref={shareMenuRef}
                 id="share-menu"
-                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn z-50"
-                style={{ transform: 'translate(-50%, -50%) translateY(-150px)' }}
+                className="hidden absolute bottom-16 right-0 bg-black/90 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
               >
                 <div className="text-sm text-gray-300 mb-3">
                   Share to Social Media
                 </div>
                 <div className="grid grid-cols-4 gap-4">
                   <button
-                    onClick={() =>
-                      window.open("https://www.instagram.com/share")
-                    }
+                    onClick={() => handleSocialShare("instagram")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center">
@@ -571,7 +614,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">Instagram</span>
                   </button>
                   <button
-                    onClick={() => window.open("https://api.whatsapp.com/send")}
+                    onClick={() => handleSocialShare("whatsapp")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
@@ -580,9 +623,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">WhatsApp</span>
                   </button>
                   <button
-                    onClick={() =>
-                      window.open("https://www.facebook.com/share")
-                    }
+                    onClick={() => handleSocialShare("facebook")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
@@ -591,9 +632,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">Facebook</span>
                   </button>
                   <button
-                    onClick={() =>
-                      window.open("https://www.linkedin.com/share")
-                    }
+                    onClick={() => handleSocialShare("linkedin")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center">
@@ -602,9 +641,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">LinkedIn</span>
                   </button>
                   <button
-                    onClick={() =>
-                      window.open("https://twitter.com/intent/tweet")
-                    }
+                    onClick={() => handleSocialShare("twitter")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
@@ -613,7 +650,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">Twitter</span>
                   </button>
                   <button
-                    onClick={() => window.open("https://www.tiktok.com/share")}
+                    onClick={() => handleSocialShare("tiktok")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center">
@@ -622,7 +659,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">TikTok</span>
                   </button>
                   <button
-                    onClick={() => window.open("https://www.youtube.com/share")}
+                    onClick={() => handleSocialShare("youtube")}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
@@ -631,20 +668,7 @@ const Page: React.FC = () => {
                     <span className="text-xs">YouTube</span>
                   </button>
                   <button
-                    onClick={() => {
-                      try {
-                        if (navigator.share) {
-                          navigator.share({
-                            title: "Daily Affirmation",
-                            text: currentAffirmation,
-                            url: window.location.href,
-                          });
-                        }
-                      } catch (error) {
-                          navigator.clipboard.writeText(currentAffirmation);
-                          alert('Affirmation copied to clipboard!');
-                      }
-                    }}
+                    onClick={handleShareClick}
                     className="flex flex-col items-center gap-1"
                   >
                     <div className="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
@@ -654,8 +678,7 @@ const Page: React.FC = () => {
                   </button>
                 </div>
               </div>
-              )}
-            </div>
+            </button>
           </div>
 
           {/* Bottom Buttons */}
@@ -775,13 +798,40 @@ const Page: React.FC = () => {
         </div>
       )}
 
-      <ShareSheet
-        isOpen={isShareSheetOpen}
-        onClose={() => setIsShareSheetOpen(false)}
-        imageUrl={shareImageUrl}
-        affirmationText={currentAffirmation}
-      />
-
+      {previewImage && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center animate-fadeIn">
+          <div className="bg-slate-800 rounded-2xl p-6 w-full max-w-sm mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-semibold">Share Preview</h3>
+              <button onClick={() => setPreviewImage(null)} className="p-2 rounded-full bg-slate-700 hover:bg-slate-600">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="mb-4">
+              <img src={previewImage} alt="Affirmation Preview" className="rounded-lg w-full" />
+            </div>
+            <button
+              onClick={async () => {
+                if (previewImage) {
+                  const response = await fetch(previewImage);
+                  const blob = await response.blob();
+                  const file = new File([blob], 'affirmation.png', { type: 'image/png' });
+                  if (navigator.share) {
+                    await navigator.share({
+                      title: 'Daily Affirmation',
+                      text: currentAffirmation,
+                      files: [file],
+                    });
+                  }
+                }
+              }}
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-xl text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200"
+            >
+              Share Now
+            </button>
+          </div>
+        </div>
+      )}
       {/* Bottom Navigation Indicator */}
       <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full"></div>
       <style jsx>{`
@@ -819,17 +869,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    
-
-
-
-    
-
-
-
-
-
-
-
-
