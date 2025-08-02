@@ -96,7 +96,7 @@ const Page: React.FC = () => {
         debounceTimeoutRef.current = setTimeout(() => {
             applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null, true);
             sessionStorage.setItem(notificationSentKey, 'true');
-        }, 100);
+        }, 15000);
     }
   };
 
@@ -292,8 +292,13 @@ const Page: React.FC = () => {
         const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
         updateAffirmation(newAffirmation);
 
-        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
-        sessionStorage.setItem(notificationSentKey, 'true');
+        if (debounceTimeoutRef.current) {
+            clearTimeout(debounceTimeoutRef.current);
+        }
+        debounceTimeoutRef.current = setTimeout(() => {
+            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
+            sessionStorage.setItem(notificationSentKey, 'true');
+        }, 15000);
       }
     }
   };

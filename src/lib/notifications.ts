@@ -229,6 +229,8 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
+let notificationTimer: NodeJS.Timeout | null = null;
+
 export const setupNotifications = async () => {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       console.log('This browser does not support desktop notification.');
@@ -279,23 +281,29 @@ export const setupNotifications = async () => {
 };
 
 export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false) => {
-    const permissionGranted = await setupNotifications();
-    if (permissionGranted) {
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.ready.then(registration => {
-                if (registration.active) {
-                    registration.active.postMessage({
-                        type: 'SCHEDULE_NOTIFICATIONS',
-                        payload: {
-                            scheduleType,
-                            affirmation,
-                            selectedTopic,
-                            currentMood,
-                            immediate
-                        },
-                    });
-                }
-            });
-        }
+    if (notificationTimer) {
+        clearTimeout(notificationTimer);
     }
+
+    notificationTimer = setTimeout(async () => {
+        const permissionGranted = await setupNotifications();
+        if (permissionGranted) {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(registration => {
+                    if (registration.active) {
+                        registration.active.postMessage({
+                            type: 'SCHEDULE_NOTIFICATIONS',
+                            payload: {
+                                scheduleType,
+                                affirmation,
+                                selectedTopic,
+                                currentMood,
+                                immediate
+                            },
+                        });
+                    }
+                });
+            }
+        }
+    }, 15000);
 };

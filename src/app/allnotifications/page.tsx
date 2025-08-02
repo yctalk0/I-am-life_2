@@ -293,37 +293,37 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#1a2634] min-h-screen text-white">
+    <div className="bg-[#1a2634] min-h-screen text-white text-sm">
       {/* Navigation Bar */}
       <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
-        <div className="flex justify-between items-center px-4 py-3 mt-[calc(env(safe-area-inset-top)+10%)] pt-[calc(env(safe-area-inset-top)+1rem)]">
+        <div className="flex justify-between items-center px-3 py-2 mt-[calc(env(safe-area-inset-top)+10%)] pt-[calc(env(safe-area-inset-top)+1rem)]">
           <div className="flex items-center">
             <a
               href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
               data-readdy="true"
               className="text-white hover:text-[#00ffcc] cursor-pointer no-underline"
             >
-              <i className="fas fa-arrow-left text-lg mr-3"></i>
+              <i className="fas fa-arrow-left text-base mr-2"></i>
             </a>
-            <div className="text-lg font-semibold text-white">
+            <div className="text-base font-semibold text-white">
               Notifications
             </div>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <button
               id="settingsButton"
               onClick={() => setShowSettings(true)}
               className="text-white hover:text-[#00ffcc] cursor-pointer !rounded-button"
             >
-              <i className="fas fa-cog text-xl"></i>
+              <i className="fas fa-cog text-lg"></i>
             </button>
             {/* Settings Modal */}
             {showSettings && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 pt-[15%]">
-                <div className="bg-[#2a3844] rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-                  <div className="p-6">
-                    <div className="flex justify-between items-center mb-6">
-                      <h2 className="text-xl font-semibold">
+                <div className="bg-[#2a3844] rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                  <div className="p-4">
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="text-lg font-semibold">
                         Notification Settings
                       </h2>
                       <button
@@ -331,14 +331,14 @@ const App: React.FC = () => {
                         onClick={() => setShowSettings(false)}
                         className="text-white/60 hover:text-white"
                       >
-                        <i className="fas fa-times text-xl"></i>
+                        <i className="fas fa-times text-lg"></i>
                       </button>
                     </div>
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                       {/* Basic Settings */}
-                      <div className="space-y-4">
+                      <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span>Sound</span>
+                          <span className="text-sm">Sound</span>
                           <button
                             id="soundToggle"
                             onClick={() =>
@@ -347,15 +347,15 @@ const App: React.FC = () => {
                                 sound: !settings.sound,
                               })
                             }
-                            className={`w-12 h-6 rounded-full transition-colors ${settings.sound ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-10 h-5 rounded-full transition-colors ${settings.sound ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-5 h-5 rounded-full bg-white transition-transform ${settings.sound ? "translate-x-6" : "translate-x-1"} absolute top-0.5`}
+                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.sound ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span>Vibration</span>
+                          <span className="text-sm">Vibration</span>
                           <button
                             id="vibrationToggle"
                             onClick={() =>
@@ -364,18 +364,18 @@ const App: React.FC = () => {
                                 vibration: !settings.vibration,
                               })
                             }
-                            className={`w-12 h-6 rounded-full transition-colors ${settings.vibration ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-10 h-5 rounded-full transition-colors ${settings.vibration ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-5 h-5 rounded-full bg-white transition-transform ${settings.vibration ? "translate-x-6" : "translate-x-1"} absolute top-0.5`}
+                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.vibration ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                       </div>
                       {/* Do Not Disturb */}
-                      <div className="space-y-4">
+                      <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span>Do Not Disturb</span>
+                          <span className="text-sm">Do Not Disturb</span>
                           <button
                             id="dndToggle"
                             onClick={() =>
@@ -384,17 +384,17 @@ const App: React.FC = () => {
                                 doNotDisturb: !settings.doNotDisturb,
                               })
                             }
-                            className={`w-12 h-6 rounded-full transition-colors ${settings.doNotDisturb ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                            className={`w-10 h-5 rounded-full transition-colors ${settings.doNotDisturb ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                           >
                             <span
-                              className={`block w-5 h-5 rounded-full bg-white transition-transform ${settings.doNotDisturb ? "translate-x-6" : "translate-x-1"} absolute top-0.5`}
+                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.doNotDisturb ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                             ></span>
                           </button>
                         </div>
                         {settings.doNotDisturb && (
-                          <div className="grid grid-cols-2 gap-4">
+                          <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="text-sm text-white/60 block mb-2">
+                              <label className="text-xs text-white/60 block mb-1">
                                 Start Time
                               </label>
                               <input
@@ -407,11 +407,11 @@ const App: React.FC = () => {
                                     doNotDisturbStart: e.target.value,
                                   })
                                 }
-                                className="w-full bg-[#1a2634] rounded-lg px-3 py-2 text-white border-none"
+                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-sm"
                               />
                             </div>
                             <div>
-                              <label className="text-sm text-white/60 block mb-2">
+                              <label className="text-xs text-white/60 block mb-1">
                                 End Time
                               </label>
                               <input
@@ -424,7 +424,7 @@ const App: React.FC = () => {
                                     doNotDisturbEnd: e.target.value,
                                   })
                                 }
-                                className="w-full bg-[#1a2634] rounded-lg px-3 py-2 text-white border-none"
+                                className="w-full bg-[#1a2634] rounded-md px-2 py-1 text-white border-none text-sm"
                               />
                             </div>
                           </div>
@@ -432,17 +432,17 @@ const App: React.FC = () => {
                       </div>
                       {/* Delivery Methods */}
                       <div>
-                        <h3 className="text-lg font-medium mb-3">
+                        <h3 className="text-base font-medium mb-2">
                           Delivery Methods
                         </h3>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                           {Object.entries(settings.deliveryMethods).map(
                             ([method, enabled]) => (
                               <div
                                 key={method}
                                 className="flex items-center justify-between"
                               >
-                                <span className="capitalize">{method}</span>
+                                <span className="capitalize text-sm">{method}</span>
                                 <button
                                   id={`${method}Toggle`}
                                   onClick={() =>
@@ -454,10 +454,10 @@ const App: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className={`w-12 h-6 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                                  className={`w-10 h-5 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                                 >
                                   <span
-                                    className={`block w-5 h-5 rounded-full bg-white transition-transform ${enabled ? "translate-x-6" : "translate-x-1"} absolute top-0.5`}
+                                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                                   ></span>
                                 </button>
                               </div>
@@ -467,7 +467,7 @@ const App: React.FC = () => {
                       </div>
                       {/* Frequency */}
                       <div>
-                        <h3 className="text-lg font-medium mb-3">
+                        <h3 className="text-base font-medium mb-2">
                           Update Frequency
                         </h3>
                         <div className="relative">
@@ -480,7 +480,7 @@ const App: React.FC = () => {
                                 dropdown.classList.toggle("hidden");
                               }
                             }}
-                            className="w-full bg-[#1a2634] text-white px-4 py-2.5 rounded-lg cursor-pointer flex justify-between items-center"
+                            className="w-full bg-[#1a2634] text-white px-3 py-2 rounded-md cursor-pointer flex justify-between items-center text-sm"
                           >
                             <span>
                               {settings.frequency === "realtime"
@@ -491,11 +491,11 @@ const App: React.FC = () => {
                                     ? "Daily Digest"
                                     : "Weekly Summary"}
                             </span>
-                            <i className="fas fa-chevron-down text-white/50"></i>
+                            <i className="fas fa-chevron-down text-white/50 text-xs"></i>
                           </button>
                           <div
                             id="frequencyDropdown"
-                            className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-lg overflow-hidden shadow-lg z-10"
+                            className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-md overflow-hidden shadow-lg z-10"
                           >
                             {[
                               {
@@ -534,53 +534,39 @@ const App: React.FC = () => {
                                     dropdown.classList.add("hidden");
                                   }
                                 }}
-                                className={`px-4 py-3 cursor-pointer hover:bg-[#1a2634] transition-colors ${
+                                className={`px-3 py-2 cursor-pointer hover:bg-[#1a2634] transition-colors ${
                                   settings.frequency === option.value
                                     ? "bg-[#1a2634]"
                                     : ""
                                 }`}
                               >
                                 <div className="flex items-center justify-between mb-1">
-                                  <span className="font-medium text-white">
+                                  <span className="font-medium text-white text-sm">
                                     {option.label}
                                   </span>
                                   {settings.frequency === option.value && (
-                                    <i className="fas fa-check text-[#00ffcc]"></i>
+                                    <i className="fas fa-check text-[#00ffcc] text-xs"></i>
                                   )}
                                 </div>
-                                <p className="text-sm text-white/60">
+                                <p className="text-xs text-white/60">
                                   {option.desc}
                                 </p>
                               </div>
                             ))}
                           </div>
                         </div>
-                        {/* Close dropdown when clicking outside */}
-                        <script
-                          dangerouslySetInnerHTML={{
-                            __html: `
-                            document.addEventListener('click', (e) => {
-                              const dropdown = document.getElementById('frequencyDropdown');
-                              const select = document.getElementById('frequencySelect');
-                              if (dropdown && select && !select.contains(e.target) && !dropdown.contains(e.target)) {
-                                dropdown.classList.add('hidden');
-                              }
-                            });
-                          `,
-                          }}
-                        />
                       </div>
                       {/* Categories */}
                       <div>
-                        <h3 className="text-lg font-medium mb-3">Categories</h3>
-                        <div className="space-y-3">
+                        <h3 className="text-base font-medium mb-2">Categories</h3>
+                        <div className="space-y-2">
                           {Object.entries(settings.categories).map(
                             ([category, enabled]) => (
                               <div
                                 key={category}
                                 className="flex items-center justify-between"
                               >
-                                <span className="capitalize">{category}</span>
+                                <span className="capitalize text-sm">{category}</span>
                                 <button
                                   id={`${category}Toggle`}
                                   onClick={() =>
@@ -592,10 +578,10 @@ const App: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className={`w-12 h-6 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
+                                  className={`w-10 h-5 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                                 >
                                   <span
-                                    className={`block w-5 h-5 rounded-full bg-white transition-transform ${enabled ? "translate-x-6" : "translate-x-1"} absolute top-0.5`}
+                                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
                                   ></span>
                                 </button>
                               </div>
@@ -604,18 +590,18 @@ const App: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex gap-3 mt-8">
+                    <div className="flex gap-3 mt-6">
                       <button
                         id="cancelButton"
                         onClick={() => setShowSettings(false)}
-                        className="flex-1 py-2.5 px-4 rounded-lg bg-[#1a2634] text-white font-medium hover:bg-[#1a2634]/80 !rounded-button"
+                        className="flex-1 py-2 px-3 rounded-md bg-[#1a2634] text-white font-medium hover:bg-[#1a2634]/80 text-sm !rounded-button"
                       >
                         Cancel
                       </button>
                       <button
                         id="saveButton"
                         onClick={handleSettingsSave}
-                        className="flex-1 py-2.5 px-4 rounded-lg bg-[#00ffcc] text-[#1a2634] font-medium hover:bg-[#00ffcc]/80 !rounded-button"
+                        className="flex-1 py-2 px-3 rounded-md bg-[#00ffcc] text-[#1a2634] font-medium hover:bg-[#00ffcc]/80 text-sm !rounded-button"
                       >
                         Save Changes
                       </button>
@@ -628,14 +614,14 @@ const App: React.FC = () => {
         </div>
       </div>
       {/* Main Content */}
-      <div className="pt-[calc(4rem+10%)] pb-20 px-4 safe-area-inset-top">
+      <div className="pt-[calc(3rem+10%)] pb-16 px-3 safe-area-inset-top">
         {/* Filter Options */}
-        <div className="mb-6">
+        <div className="mb-4">
           {/* Read/Unread Tabs */}
-          <div className="bg-[#2a3844] p-1 rounded-lg flex mb-4">
+          <div className="bg-[#2a3844] p-1 rounded-md flex mb-3">
             <button
               onClick={() => setActiveFilter("all")}
-              className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
+              className={`flex-1 py-1.5 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "all"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -645,7 +631,7 @@ const App: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveFilter("unread")}
-              className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
+              className={`flex-1 py-1.5 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "unread"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -655,7 +641,7 @@ const App: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveFilter("read")}
-              className={`flex-1 py-2 text-center rounded-lg cursor-pointer !rounded-button ${
+              className={`flex-1 py-1.5 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "read"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -665,7 +651,7 @@ const App: React.FC = () => {
             </button>
           </div>
           {/* Category and Sort Filters */}
-          <div className="flex space-x-3">
+          <div className="flex space-x-2">
             <div className="relative flex-1">
               <button
                 id="categoryDropdownButton"
@@ -675,7 +661,7 @@ const App: React.FC = () => {
                     dropdown.classList.toggle("hidden");
                   }
                 }}
-                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-lg cursor-pointer flex justify-between items-center"
+                className="w-full bg-[#2a3844] text-white px-3 py-2 rounded-md cursor-pointer flex justify-between items-center text-sm"
               >
                 <span className="capitalize">
                   {categoryFilter === "all"
@@ -686,11 +672,11 @@ const App: React.FC = () => {
                         ? "Social"
                         : "System"}
                 </span>
-                <i className="fas fa-chevron-down text-white/50"></i>
+                <i className="fas fa-chevron-down text-white/50 text-xs"></i>
               </button>
               <div
                 id="categoryDropdown"
-                className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-lg overflow-hidden shadow-lg z-10"
+                className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-md overflow-hidden shadow-lg z-10"
               >
                 {[
                   { value: "all", label: "All Categories" },
@@ -708,14 +694,14 @@ const App: React.FC = () => {
                         dropdown.classList.add("hidden");
                       }
                     }}
-                    className={`px-4 py-3 cursor-pointer hover:bg-[#1a2634] transition-colors ${
+                    className={`px-3 py-2 cursor-pointer hover:bg-[#1a2634] transition-colors text-sm ${
                       categoryFilter === option.value ? "bg-[#1a2634]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-white">{option.label}</span>
                       {categoryFilter === option.value && (
-                        <i className="fas fa-check text-[#00ffcc]"></i>
+                        <i className="fas fa-check text-[#00ffcc] text-xs"></i>
                       )}
                     </div>
                   </div>
@@ -735,19 +721,19 @@ const App: React.FC = () => {
                     }
                   }
                 }}
-                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-lg cursor-pointer flex justify-between items-center hover:bg-[#2a3844]/80 transition-colors"
+                className="w-full bg-[#2a3844] text-white px-3 py-2 rounded-md cursor-pointer flex justify-between items-center hover:bg-[#2a3844]/80 transition-colors text-sm"
               >
                 <span>
                   {sortOrder === "latest" ? "Latest First" : "Oldest First"}
                 </span>
                 <i
                   id="sortDropdownIcon"
-                  className="fas fa-chevron-down text-white/50 transition-transform duration-200"
+                  className="fas fa-chevron-down text-white/50 transition-transform duration-200 text-xs"
                 ></i>
               </button>
               <div
                 id="sortDropdown"
-                className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-lg overflow-hidden shadow-lg z-10 transform transition-transform duration-200"
+                className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-md overflow-hidden shadow-lg z-10 transform transition-transform duration-200"
               >
                 {[
                   { value: "latest", label: "Latest First" },
@@ -766,14 +752,14 @@ const App: React.FC = () => {
                         icon.classList.remove("rotate-180");
                       }
                     }}
-                    className={`px-4 py-3 cursor-pointer hover:bg-[#1a2634] transition-colors ${
+                    className={`px-3 py-2 cursor-pointer hover:bg-[#1a2634] transition-colors text-sm ${
                       sortOrder === option.value ? "bg-[#1a2634]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-white">{option.label}</span>
                       {sortOrder === option.value && (
-                        <i className="fas fa-check text-[#00ffcc]"></i>
+                        <i className="fas fa-check text-[#00ffcc] text-xs"></i>
                       )}
                     </div>
                   </div>
@@ -783,49 +769,49 @@ const App: React.FC = () => {
           </div>
         </div>
         {/* Notifications List */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {Object.keys(groupedNotifications).length > 0 ? (
             Object.entries(groupedNotifications).map(
               ([dateGroup, notifications]) => (
                 <div key={dateGroup}>
-                  <h3 className="text-white/60 text-sm font-medium mb-3">
+                  <h3 className="text-white/60 text-xs font-medium mb-2">
                     {dateGroup}
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {notifications.map((notification) => (
                       <div
                         key={notification.id}
-                        className={`relative p-4 rounded-xl ${notification.read ? "bg-[#2a3844]" : "bg-[#2a3844]/80 border-l-2 border-[#00ffcc]"}`}
+                        className={`relative p-3 rounded-lg ${notification.read ? "bg-[#2a3844]" : "bg-[#2a3844]/80 border-l-2 border-[#00ffcc]"}`}
                       >
-                        <div className="flex gap-3">
+                        <div className="flex gap-2">
                           <div
-                            className={`w-10 h-10 rounded-full ${notification.iconBg} flex items-center justify-center flex-shrink-0`}
+                            className={`w-8 h-8 rounded-full ${notification.iconBg} flex items-center justify-center flex-shrink-0`}
                           >
                             <i
-                              className={`fas ${notification.icon} ${notification.iconColor}`}
+                              className={`fas ${notification.icon} ${notification.iconColor} text-sm`}
                             ></i>
                           </div>
                           <div className="flex-1">
                             <p
-                              className={`text-sm ${notification.read ? "text-white/80" : "text-white font-medium"}`}
+                              className={`text-xs ${notification.read ? "text-white/80" : "text-white font-medium"}`}
                             >
                               {notification.content}
                             </p>
-                            <div className="flex items-center mt-1.5">
+                            <div className="flex items-center mt-1">
                               <span className="text-white/50 text-xs">
                                 {formatTime(notification.timestamp)}
                               </span>
                               {!notification.read && (
-                                <span className="ml-2 w-2 h-2 bg-[#00ffcc] rounded-full"></span>
+                                <span className="ml-2 w-1.5 h-1.5 bg-[#00ffcc] rounded-full"></span>
                               )}
                             </div>
                           </div>
-                          <div className="flex flex-col space-y-2">
+                          <div className="flex flex-col space-y-1">
                             <button
                               onClick={() => markAsRead(notification.id)}
                               className="text-white/50 hover:text-[#00ffcc] cursor-pointer !rounded-button"
                             >
-                              <i className="fas fa-check-circle"></i>
+                              <i className="fas fa-check-circle text-xs"></i>
                             </button>
                             <button
                               onClick={() =>
@@ -833,7 +819,7 @@ const App: React.FC = () => {
                               }
                               className="text-white/50 hover:text-red-500 cursor-pointer !rounded-button"
                             >
-                              <i className="fas fa-trash-alt"></i>
+                              <i className="fas fa-trash-alt text-xs"></i>
                             </button>
                           </div>
                         </div>
@@ -844,12 +830,12 @@ const App: React.FC = () => {
               ),
             )
           ) : (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#2a3844] flex items-center justify-center mb-4">
-                <i className="fas fa-bell-slash text-white/40 text-xl"></i>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="w-14 h-14 rounded-full bg-[#2a3844] flex items-center justify-center mb-3">
+                <i className="fas fa-bell-slash text-white/40 text-lg"></i>
               </div>
-              <h3 className="text-white font-medium mb-2">No notifications</h3>
-              <p className="text-white/60 text-sm max-w-xs">
+              <h3 className="text-white font-medium mb-1 text-base">No notifications</h3>
+              <p className="text-white/60 text-xs max-w-xs">
                 {activeFilter === "unread"
                   ? "You've read all your notifications. Great job staying up to date!"
                   : categoryFilter !== "all"
@@ -861,17 +847,17 @@ const App: React.FC = () => {
         </div>
       </div>
       {/* Action Bar */}
-      <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-4 py-3 flex justify-between items-center">
+      <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-3 py-2 flex justify-between items-center">
         <button
           id="markAllAsReadButton"
           onClick={markAllAsRead}
-          className="bg-[#2a3844] text-white py-2.5 px-4 rounded-lg font-medium hover:bg-[#2a3844]/80 !rounded-button"
+          className="bg-[#2a3844] text-white py-2 px-3 rounded-md font-medium hover:bg-[#2a3844]/80 text-sm !rounded-button"
         >
           Mark all as read
         </button>
         <button
           onClick={() => setShowSettings(true)}
-          className="bg-[#00ffcc] text-[#1a2634] py-2.5 px-4 rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button"
+          className="bg-[#00ffcc] text-[#1a2634] py-2 px-3 rounded-md font-medium hover:bg-[#00ffcc]/80 text-sm !rounded-button"
         >
           Notification Settings
         </button>
@@ -879,16 +865,16 @@ const App: React.FC = () => {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-20 left-0 right-0 mx-auto w-4/5 bg-[#2a3844] text-white py-3 px-4 rounded-lg shadow-lg flex items-center justify-between z-50 animate-fade-in-up">
+        <div className="fixed bottom-16 left-0 right-0 mx-auto w-4/5 bg-[#2a3844] text-white py-2 px-3 rounded-md shadow-lg flex items-center justify-between z-50 animate-fade-in-up text-sm">
           <div className="flex items-center">
-            <i className="fas fa-check-circle text-[#00ffcc] mr-3"></i>
+            <i className="fas fa-check-circle text-[#00ffcc] mr-2 text-base"></i>
             <span>{toastMessage}</span>
           </div>
           <button
             onClick={() => setShowToast(false)}
             className="text-white/60 hover:text-white"
           >
-            <i className="fas fa-times"></i>
+            <i className="fas fa-times text-base"></i>
           </button>
         </div>
       )}
