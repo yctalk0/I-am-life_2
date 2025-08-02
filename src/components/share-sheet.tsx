@@ -13,8 +13,8 @@ interface ShareSheetProps {
 }
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
-  if (!isOpen) return null;
   const { toast } = useToast();
+  if (!isOpen) return null;
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500', shareUrl: `https://api.whatsapp.com/send?text=${encodeURIComponent(affirmationText + "\n\n" + "Shared from I AM LIFE App")}`},
@@ -29,7 +29,12 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     const node = document.getElementById('share-preview-card');
     if (node) {
       try {
-        const dataUrl = await toJpeg(node, { quality: 0.95 });
+        const dataUrl = await toJpeg(node, { 
+          quality: 0.95,
+          // The proxy we set up in next.config.ts will fetch this for us
+          // But we need to make sure the image is loaded first.
+          // This is a simplified example. For robustness, pre-loading the image would be best.
+         });
         const blob = await (await fetch(dataUrl)).blob();
         const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
