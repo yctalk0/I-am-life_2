@@ -855,12 +855,6 @@ const App: React.FC = () => {
         >
           Mark all as read
         </button>
-        <button
-          onClick={() => setShowSettings(true)}
-          className="bg-[#00ffcc] text-[#1a2634] py-2 px-3 rounded-md font-medium hover:bg-[#00ffcc]/80 text-sm !rounded-button"
-        >
-          Notification Settings
-        </button>
       </div>
 
       {/* Toast Notification */}
