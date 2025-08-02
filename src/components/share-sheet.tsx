@@ -30,10 +30,11 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
 
   const generateAndShareImage = async () => {
     try {
+      console.log('🖼 Step 1: Finding share preview card element...');
       const node = document.getElementById('share-preview-card');
       if (!node) throw new Error('❌ Could not find #share-preview-card');
 
-      console.log('🖼 Waiting for images to load...');
+      console.log('⏳ Step 2: Waiting for images to load...');
       const images = node.getElementsByTagName('img');
       await Promise.all(
         Array.from(images).map((img) => {
@@ -50,45 +51,58 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         })
       );
 
-      console.log('✅ All images loaded. Generating image...');
+      console.log('✅ Step 3: All images loaded. Generating image...');
       const dataUrl = await toJpeg(node, {
         quality: 0.95,
         cacheBust: true,
       });
 
-      if (!dataUrl) throw new Error('❌ Failed to create dataUrl');
+      if (!dataUrl) throw new Error('❌ Failed to create dataUrl from canvas');
 
+      console.log('📦 Step 4: Converting data URL to blob...');
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
-      console.log('📦 File created, checking navigator.share capabilities...');
-
+      console.log('📲 Step 5: Checking navigator.share capabilities...');
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
           files: [file],
         });
-        console.log('✅ Image shared via navigator.share!');
+        console.log('✅ Image shared successfully!');
       } else if (navigator.share) {
-        console.warn('⚠️ navigator.canShare({ files }) not supported, falling back to text only');
+        console.warn('⚠️ File sharing not supported, falling back to text only');
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
+          url: window.location.href,
         });
-        console.log('✅ Text shared via navigator.share');
+        console.log('✅ Text fallback shared successfully!');
       } else {
-        throw new Error('❌ Sharing is not supported on this device');
+        throw new Error('❌ This browser does not support the Web Share API.');
       }
-    } catch (error: any) {
-      const message =
-        error?.message || JSON.stringify(error) || 'Unknown error occurred';
-      console.error('❗️Image sharing failed with error:', error);
+    } catch (error) {
+      console.error('❗️Image sharing failed with error:');
+      
+      let description = 'An unknown error occurred. Please try again.';
+      if (error instanceof Error) {
+        description = error.message;
+        console.error('Error message:', error.message);
+        if (error.stack) console.error('Stack trace:', error.stack);
+      } else {
+        try {
+          description = JSON.stringify(error);
+          console.error('Non-standard error object:', description);
+        } catch {
+          console.error('Un-stringifiable error object:', error);
+        }
+      }
 
       toast({
         variant: 'destructive',
-        title: 'Sharing failed',
-        description: message,
+        title: 'Sharing Failed',
+        description,
       });
     }
   };
@@ -102,7 +116,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         description: "You can now paste the affirmation anywhere.",
       });
       onClose();
-    } else if (['WhatsApp', 'Instagram', 'Facebook', 'LinkedIn', 'X'].includes(platform.name)) {
+    } else if (['WhatsApp', 'Instagram', 'Facebook', 'LinkedIn', 'X', 'Telegram', 'Reddit', 'Pinterest'].includes(platform.name)) {
       generateAndShareImage();
     } else {
       window.open(platform.shareUrl, '_blank', 'noopener,noreferrer');
