@@ -57,15 +57,15 @@ const Page: React.FC = () => {
   ];
 
   const moodData = [
-    { category: 'Health', percentage: 80, color: 'bg-green-500' },
-    { category: 'Energy', percentage: 25, color: 'bg-red-500' },
-    { category: 'Money', percentage: 75, color: 'bg-yellow-500' },
-    { category: 'Love', percentage: 81, color: 'bg-pink-500' },
-    { category: 'Emotions', percentage: 13, color: 'bg-blue-500' },
-    { category: 'Intuition', percentage: 70, color: 'bg-purple-500' },
-    { category: 'Mind', percentage: 2, color: 'bg-gray-500' },
-    { category: 'Job', percentage: 60, color: 'bg-orange-500' },
-    { category: 'Creativity', percentage: 18, color: 'bg-amber-500' }
+    { category: 'Health', percentage: 80, color: 'bg-green-500', glow: 'shadow-[0_0_15px_rgba(34,197,94,0.8)]' },
+    { category: 'Energy', percentage: 25, color: 'bg-red-500', glow: 'shadow-[0_0_15px_rgba(239,68,68,0.8)]' },
+    { category: 'Money', percentage: 75, color: 'bg-yellow-500', glow: 'shadow-[0_0_15px_rgba(234,179,8,0.8)]' },
+    { category: 'Love', percentage: 81, color: 'bg-pink-500', glow: 'shadow-[0_0_15px_rgba(236,72,153,0.8)]' },
+    { category: 'Emotions', percentage: 13, color: 'bg-blue-500', glow: 'shadow-[0_0_15px_rgba(59,130,246,0.8)]' },
+    { category: 'Intuition', percentage: 70, color: 'bg-purple-500', glow: 'shadow-[0_0_15px_rgba(168,85,247,0.8)]' },
+    { category: 'Mind', percentage: 2, color: 'bg-gray-500', glow: 'shadow-[0_0_15px_rgba(107,114,128,0.8)]' },
+    { category: 'Job', percentage: 60, color: 'bg-orange-500', glow: 'shadow-[0_0_15px_rgba(249,115,22,0.8)]' },
+    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500', glow: 'shadow-[0_0_15px_rgba(236,72,153,0.8)]' }
   ];
 
   const updateAffirmation = (affirmation: string) => {
@@ -688,9 +688,9 @@ const Page: React.FC = () => {
                       {item.percentage}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-900/80 rounded-full h-4 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+                  <div className="w-full bg-slate-900/80 rounded-full h-3 relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
                     <div
-                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
+                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out ${item.glow}`}
                       style={{
                         width: `${item.percentage}%`,
                       }}
@@ -787,5 +787,6 @@ export default Page;
 
 
     
+
 
 
