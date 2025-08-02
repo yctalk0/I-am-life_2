@@ -272,41 +272,13 @@ const moods = [
 ];
 // Topics for affirmations
 const topics = [
-{ name: 'Wealth', icon: 'fa-coins', prompt: 'A golden coin with rays of light, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, wealth symbol, prosperity representation, financial success icon, money management, abundance visualization, economic growth imagery, investment concept', affirmations: [
-        'I am a magnet for wealth and abundance.',
-        'Money flows to me easily and effortlessly.',
-        'I am financially free and secure.'
-    ] },
-{ name: 'Health', icon: 'fa-heart-pulse', prompt: 'A vibrant red heart with a pulse line, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, health symbol, wellness representation, vitality icon, physical fitness, medical concept, healthcare imagery, wellbeing visualization', affirmations: [
-        'My body is healthy, vibrant, and full of energy.',
-        'I nourish my body with healthy food and positive thoughts.',
-        'I am grateful for my strong and healthy body.'
-    ] },
-{ name: 'Love', icon: 'fa-heart', prompt: 'A soft pink heart with gentle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, love symbol, relationship representation, romance icon, emotional connection, affection concept, partnership imagery, compassion visualization', affirmations: [
-        'I am worthy of love and I attract it into my life.',
-        'My heart is open to giving and receiving love.',
-        'I am surrounded by loving and supportive relationships.'
-    ] },
-{ name: 'Career', icon: 'fa-briefcase', prompt: 'A professional briefcase with subtle details, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, career symbol, professional representation, business icon, work concept, job imagery, professional growth visualization, success indicator', affirmations: [
-        'I am successful and fulfilled in my career.',
-        'I attract new opportunities and promotions.',
-        'I am confident in my skills and abilities.'
-    ] },
-{ name: 'Confidence', icon: 'fa-bolt', prompt: 'A dynamic lightning bolt with energy waves, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, confidence symbol, strength representation, power icon, self-assurance concept, courage imagery, personal growth visualization, empowerment indicator', affirmations: [
-        'I believe in myself and my abilities.',
-        'I am confident, courageous, and strong.',
-        'I can achieve anything I set my mind to.'
-    ] },
-{ name: 'Spirituality', icon: 'fa-spa', prompt: 'A serene lotus flower with subtle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, spirituality symbol, mindfulness representation, meditation icon, inner peace concept, zen imagery, spiritual growth visualization, enlightenment indicator', affirmations: [
-        'I am connected to the universe and its infinite wisdom.',
-        'I am at peace with myself and the world around me.',
-        'My spiritual practice brings me joy and fulfillment.'
-    ] },
-{ name: 'Motivation', icon: 'fa-fire', prompt: 'A vibrant flame with dynamic movement, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, motivation symbol, drive representation, passion icon, determination concept, ambition imagery, goal achievement visualization, inspiration indicator', affirmations: [
-        'I am motivated, focused, and determined to succeed.',
-        'I am inspired to take action towards my goals.',
-        'I have the power to create the life I desire.'
-    ] },
+{ name: 'Wealth', icon: 'fa-coins', prompt: 'A golden coin with rays of light, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, wealth symbol, prosperity representation, financial success icon, money management, abundance visualization, economic growth imagery, investment concept' },
+{ name: 'Health', icon: 'fa-heart-pulse', prompt: 'A vibrant red heart with a pulse line, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, health symbol, wellness representation, vitality icon, physical fitness, medical concept, healthcare imagery, wellbeing visualization' },
+{ name: 'Love', icon: 'fa-heart', prompt: 'A soft pink heart with gentle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, love symbol, relationship representation, romance icon, emotional connection, affection concept, partnership imagery, compassion visualization' },
+{ name: 'Career', icon: 'fa-briefcase', prompt: 'A professional briefcase with subtle details, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, career symbol, professional representation, business icon, work concept, job imagery, professional growth visualization, success indicator' },
+{ name: 'Confidence', icon: 'fa-bolt', prompt: 'A dynamic lightning bolt with energy waves, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, confidence symbol, strength representation, power icon, self-assurance concept, courage imagery, personal growth visualization, empowerment indicator' },
+{ name: 'Spirituality', icon: 'fa-spa', prompt: 'A serene lotus flower with subtle glow, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, spirituality symbol, mindfulness representation, meditation icon, inner peace concept, zen imagery, spiritual growth visualization, enlightenment indicator' },
+{ name: 'Motivation', icon: 'fa-fire', prompt: 'A vibrant flame with dynamic movement, minimalist 3D icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, clean design, motivation symbol, drive representation, passion icon, determination concept, ambition imagery, goal achievement visualization, inspiration indicator' },
 ];
 const messageTemplates = [
     {
@@ -755,7 +727,7 @@ Deep Affirm
 <div className="flex items-center gap-4">
 <div className="w-12 h-12 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
 {selectedTopic ? (
-<i className={`fas ${topics.find(t => t.name === selectedTopic)?.icon || 'fa-star'} text-[#00ffcc] text-xl`}></i>
+<i className={`fas ${allTopics.find(t => t.name === selectedTopic)?.icon || 'fa-star'} text-[#00ffcc] text-xl`}></i>
 ) : (
 <span className="text-2xl">{moods.find(m => m.name === currentMood)?.emoji}</span>
 )}
@@ -781,10 +753,10 @@ Deep Affirm
 {/* Topics Grid */}
 <h3 className="text-white/90 font-medium mb-3">Choose Your Focus</h3>
 <div className="grid grid-cols-4 gap-3 mb-6">
-{[...topics, {
+{[...topics.slice(0, 7), {
 name: 'More',
 icon: 'fa-ellipsis-h',
-prompt: 'A minimalist plus icon with subtle glow, clean design icon, subject fills 80 percent of frame, isolated on white background, centered composition, soft lighting, subtle shadows, modern style'
+prompt: ''
 }].map((topic) => (
 <button
 key={topic.name}
@@ -810,7 +782,7 @@ selectedTopic === topic.name
 </div>
 {showMoreTopics && (
 <div className="grid grid-cols-4 gap-3 mb-6">
-{allTopics.filter(t => !topics.map(t2 => t2.name).includes(t.name)).map((topic) => (
+{allTopics.filter(t => !topics.slice(0, 7).map(t2 => t2.name).includes(t.name)).map((topic) => (
 <button
 key={topic.name}
 onClick={() => handleTopicSelect(topic.name)}
