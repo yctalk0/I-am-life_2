@@ -587,102 +587,102 @@ const Page: React.FC = () => {
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
             <div className="relative">
-              <div
-                onClick={() => {
-                  const shareMenu = document.getElementById("share-menu");
-                  if (shareMenu) {
-                    shareMenu.classList.toggle("hidden");
-                  }
-                }}
-                className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
-              >
-                <i className="fas fa-share-alt text-white text-lg"></i>
-              </div>
-              <div
-                id="share-menu"
-                className="hidden absolute bottom-16 right-0 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
-                style={{
-                  transform: 'translate(25%, -150px)',
-                }}
-              >
-                <div className="text-sm text-gray-300 mb-3">
-                  Share to Social Media
-                </div>
-                <div className="grid grid-cols-4 gap-4">
-                  <button
-                    onClick={() => handleSocialShare("instagram")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center">
-                      <i className="fab fa-instagram text-xl"></i>
-                    </div>
-                    <span className="text-xs">Instagram</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("whatsapp")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
-                      <i className="fab fa-whatsapp text-xl"></i>
-                    </div>
-                    <span className="text-xs">WhatsApp</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("facebook")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-                      <i className="fab fa-facebook-f text-xl"></i>
-                    </div>
-                    <span className="text-xs">Facebook</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("linkedin")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center">
-                      <i className="fab fa-linkedin-in text-xl"></i>
-                    </div>
-                    <span className="text-xs">LinkedIn</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("twitter")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
-                      <i className="fab fa-twitter text-xl"></i>
-                    </div>
-                    <span className="text-xs">Twitter</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("tiktok")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center">
-                      <i className="fab fa-tiktok text-xl"></i>
-                    </div>
-                    <span className="text-xs">TikTok</span>
-                  </button>
-                  <button
-                    onClick={() => handleSocialShare("youtube")}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
-                      <i className="fab fa-youtube text-xl"></i>
-                    </div>
-                    <span className="text-xs">YouTube</span>
-                  </button>
-                  <button
-                    onClick={handleShareClick}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
-                      <i className="fas fa-ellipsis-h text-xl"></i>
-                    </div>
-                    <span className="text-xs">More</span>
-                  </button>
+                <div
+                  onClick={() => {
+                    const shareMenu = document.getElementById("share-menu");
+                    if (shareMenu) {
+                      shareMenu.classList.toggle("hidden");
+                    }
+                  }}
+                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer hover:bg-black/50"
+                >
+                  <i className="fas fa-share-alt text-white text-lg"></i>
                 </div>
               </div>
+          </div>
+          <div
+            id="share-menu"
+            className="hidden fixed bottom-1/2 left-1/2 bg-black/50 backdrop-blur-sm rounded-2xl p-4 w-[280px] animate-fadeIn"
+            style={{
+              transform: 'translate(-50%, calc(50% - 30px))',
+            }}
+          >
+            <div className="text-sm text-gray-300 mb-3">
+              Share to Social Media
+            </div>
+            <div className="grid grid-cols-4 gap-4">
+              <button
+                onClick={() => handleSocialShare("instagram")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center">
+                  <i className="fab fa-instagram text-xl"></i>
+                </div>
+                <span className="text-xs">Instagram</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("whatsapp")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
+                  <i className="fab fa-whatsapp text-xl"></i>
+                </div>
+                <span className="text-xs">WhatsApp</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("facebook")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
+                  <i className="fab fa-facebook-f text-xl"></i>
+                </div>
+                <span className="text-xs">Facebook</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("linkedin")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center">
+                  <i className="fab fa-linkedin-in text-xl"></i>
+                </div>
+                <span className="text-xs">LinkedIn</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("twitter")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-400 flex items-center justify-center">
+                  <i className="fab fa-twitter text-xl"></i>
+                </div>
+                <span className="text-xs">Twitter</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("tiktok")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center">
+                  <i className="fab fa-tiktok text-xl"></i>
+                </div>
+                <span className="text-xs">TikTok</span>
+              </button>
+              <button
+                onClick={() => handleSocialShare("youtube")}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
+                  <i className="fab fa-youtube text-xl"></i>
+                </div>
+                <span className="text-xs">YouTube</span>
+              </button>
+              <button
+                onClick={handleShareClick}
+                className="flex flex-col items-center gap-1"
+              >
+                <div className="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
+                  <i className="fas fa-ellipsis-h text-xl"></i>
+                </div>
+                <span className="text-xs">More</span>
+              </button>
             </div>
           </div>
 
