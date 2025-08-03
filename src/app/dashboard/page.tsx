@@ -498,12 +498,6 @@ useEffect(() => {
 }, []);
 
 
-useEffect(() => {
-    if (dailyAffirmation) { // Ensure dailyAffirmation is set before scheduling
-        handleSaveSettings();
-    }
-}, [scheduleType]);
-
 const getNewAffirmation = async () => {
     let newAffirmation: string;
 
