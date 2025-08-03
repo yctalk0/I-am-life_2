@@ -394,64 +394,28 @@ className="w-12 h-12 rounded-full flex items-center justify-center transition-al
   className="text-white"
 >
   <path
-    d="M12 2C8.686 2 6 4.686 6 8C6 10.21 7.21 12.43 9 13.71L9 16C9 17.104 9.896 18 11 18H13C14.104 18 15 17.104 15 16V13.71C16.79 12.43 18 10.21 18 8C18 4.686 15.314 2 12 2Z"
+    d="M19.5 12.5C19.5 13.6 19.3 14.7 18.8 15.6C18.4 16.5 17.7 17.3 16.9 17.9L16.5 18.1L16.4 18.6C16.3 19.1 16.2 19.6 16 20C15.8 20.4 15.5 20.8 15.2 21.1C14.9 21.4 14.5 21.7 14.1 21.9C13.7 22.1 13.2 22.2 12.7 22.3L12 22.5L11.3 22.3C10.8 22.2 10.3 22.1 9.9 21.9C9.5 21.7 9.1 21.4 8.8 21.1C8.5 20.8 8.2 20.4 8 20C7.8 19.6 7.7 19.1 7.6 18.6L7.5 18.1L7.1 17.9C6.3 17.3 5.6 16.5 5.2 15.6C4.7 14.7 4.5 13.6 4.5 12.5C4.5 10.2 5.4 8.1 7.1 6.4C8.8 4.7 10.9 3.8 13.2 3.8L13.5 3.8C14.3 2.8 15.3 2 16.5 1.5C16.8 1.4 17.1 1.3 17.4 1.3C17.7 1.3 18 1.4 18.2 1.5C18.5 1.7 18.7 1.8 18.9 2.1C19.1 2.3 19.2 2.6 19.2 2.9C19.2 3.3 19.1 3.8 18.9 4.2C18.7 4.6 18.4 5 18.1 5.3C18.5 5.3 18.8 5.4 19.1 5.6C19.4 5.8 19.7 6.1 19.9 6.4C20.1 6.7 20.3 7.1 20.4 7.5C20.5 7.9 20.5 8.3 20.5 8.7L20.4 9.1C20.2 10.3 19.8 11.5 19.1 12.4L19.5 12.5Z"
     fill="currentColor"
-  />
-  <path
-    d="M9 20C9 21.104 9.896 22 11 22H13C14.104 22 15 21.104 15 20H9Z"
-    fill="currentColor"
-  />
-  <path
-    d="M12 5.5L11.5 7L10 7.5L11.5 8L12 9.5L12.5 8L14 7.5L12.5 7L12 5.5Z"
-    fill="#1a1a3a"
-  >
-    <animate
-      attributeName="fill"
-      values="#1a1a3a; #fff; #1a1a3a"
-      dur="2s"
-      repeatCount="indefinite"
-    />
-  </path>
-  <text
-    x="12"
-    y="11.5"
-    fontFamily="Arial, Helvetica, sans-serif"
-    fontSize="3.5"
-    fontWeight="bold"
-    textAnchor="middle"
-    fill="#1a1a3a"
-  >
-    AI
-  </text>
-  <path
-    d="M4 8L2 8"
     stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
+    stroke-width="1.5"
   />
   <path
-    d="M20 8L22 8"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
+    d="M17 4.5L16 4.5"
+    stroke="#a78bfa"
+    stroke-width="1.5"
+    stroke-linecap="round"
   />
   <path
-    d="M12 1L12 3"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
+    d="M15 2.5L14 2.5"
+    stroke="#a78bfa"
+    stroke-width="1.5"
+    stroke-linecap="round"
   />
   <path
-    d="M6.34281 3.65689L7.75702 5.0711"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-  />
-  <path
-    d="M17.6569 5.0711L16.2427 3.65689"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
+    d="M20 7.5L21 7.5"
+    stroke="#a78bfa"
+    stroke-width="1.5"
+    stroke-linecap="round"
   />
 </svg>
 </button>
