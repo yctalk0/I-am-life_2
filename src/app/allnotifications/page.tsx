@@ -5,6 +5,16 @@
 import React, { useState, useEffect } from "react";
 import Link from 'next/link';
 import { getSetting, setSetting } from '@/lib/db';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -50,6 +60,8 @@ const App: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [showSystemDisableConfirm, setShowSystemDisableConfirm] = useState(false);
+
   const [notificationsList, setNotificationsList] = useState([
     {
       id: "notif-1",
@@ -190,6 +202,31 @@ const App: React.FC = () => {
     await setSetting('notificationSettings', settings);
     setShowSettings(false);
     showToastMessage("Settings saved successfully");
+  };
+
+  const handleCategoryChange = (category: string, enabled: boolean) => {
+    if (category === 'system' && !enabled) {
+      setShowSystemDisableConfirm(true);
+    } else {
+      setSettings(prev => ({
+        ...prev,
+        categories: {
+          ...prev.categories,
+          [category]: enabled,
+        },
+      }));
+    }
+  };
+  
+  const confirmDisableSystemNotifications = () => {
+    setSettings(prev => ({
+      ...prev,
+      categories: {
+        ...prev.categories,
+        system: false,
+      },
+    }));
+    setShowSystemDisableConfirm(false);
   };
 
   // Filter notifications based on active filters
@@ -427,15 +464,7 @@ const App: React.FC = () => {
                                 <span className="capitalize text-sm">{category}</span>
                                 <button
                                   id={`${category}Toggle`}
-                                  onClick={() =>
-                                    setSettings({
-                                      ...settings,
-                                      categories: {
-                                        ...settings.categories,
-                                        [category]: !enabled,
-                                      },
-                                    })
-                                  }
+                                  onClick={() => handleCategoryChange(category, !enabled)}
                                   className={`w-10 h-5 rounded-full transition-colors ${enabled ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
                                 >
                                   <span
@@ -704,6 +733,30 @@ const App: React.FC = () => {
           )}
         </div>
       </div>
+       <AlertDialog open={showSystemDisableConfirm} onOpenChange={setShowSystemDisableConfirm}>
+        <AlertDialogContent className="bg-[#1a2634] border-[#2a3844] text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/70">
+              Disabling system notifications will prevent you from receiving important app updates and announcements. Your daily affirmations and other custom notifications will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={() => setShowSystemDisableConfirm(false)}
+              className="bg-[#2a3844] text-white hover:bg-[#2a3844]/80 border-none"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDisableSystemNotifications}
+              className="bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80"
+            >
+              Disable Anyway
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {/* Action Bar */}
       <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-4 py-3 flex justify-between items-center">
         <button
