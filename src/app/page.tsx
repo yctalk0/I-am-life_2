@@ -305,7 +305,7 @@ const Page: React.FC = () => {
             </button>
             <div
               id="notification-dropdown"
-              className="hidden absolute right-0 mt-2 w-80 bg-[#2a3844] rounded-xl shadow-lg z-50 border border-[#3a4854] overflow-hidden"
+              className="hidden absolute right-0 mt-2 w-80 bg-[#2a3844] rounded-lg shadow-lg z-50 border border-[#3a4854] overflow-hidden"
             >
               <div className="p-3 border-b border-[#3a4854] flex justify-between items-center">
                 <h3 className="text-white font-medium">Notifications</h3>
@@ -411,7 +411,7 @@ const Page: React.FC = () => {
         </div>
 
         {/* Mood Selector */}
-        <div className="bg-slate-900/50 rounded-xl p-2 mb-1.5 ml-[14px]">
+        <div className="bg-slate-900/50 rounded-lg p-2 mb-1.5 ml-[14px]">
           <div className="relative">
             <button
               onClick={() => scrollMoods('left')}
@@ -428,7 +428,7 @@ const Page: React.FC = () => {
                 <div
                   key={index}
                   onClick={() => handleMoodClick(index)}
-                  className={`flex-shrink-0 w-[84px] h-[55px] rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all duration-300 border-2 ${
+                  className={`flex-shrink-0 w-[84px] h-[55px] rounded-md flex flex-col items-center justify-center cursor-pointer transition-all duration-300 border-2 ${
                     selectedMood === index
                       ? 'bg-blue-500/20 border-blue-400 shadow-lg shadow-blue-500/20'
                       : 'bg-slate-700/50 border-slate-600 hover:bg-slate-600/50'
@@ -543,7 +543,7 @@ const Page: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
           <div
             ref={moodGraphRef}
-            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 rounded-t-3xl transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
+            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 rounded-t-xl transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
             style={{ height: "calc(60vh + 250px)", overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-4">
@@ -595,7 +595,7 @@ const Page: React.FC = () => {
               ))}
             </div>
             <div className="mt-6 space-y-2">
-              <div className="bg-slate-900/50 p-3 rounded-lg">
+              <div className="bg-slate-900/50 p-3 rounded-md">
                 <h4 className="text-blue-400 mb-2 font-medium text-sm">
                   Lucky Numbers
                 </h4>
@@ -610,7 +610,7 @@ const Page: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <div className="bg-slate-900/50 p-3 rounded-lg">
+              <div className="bg-slate-900/50 p-3 rounded-md">
                 <h4 className="text-purple-400 mb-2 font-medium text-sm">
                   Lucky Colors
                 </h4>
@@ -627,7 +627,7 @@ const Page: React.FC = () => {
                   )}
                 </div>
               </div>
-              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-lg text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
+              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-md text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
                 Get Detailed Analysis
               </button>
             </div>
@@ -637,7 +637,7 @@ const Page: React.FC = () => {
 
       {previewImage && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center animate-fadeIn">
-          <div className="bg-slate-800 rounded-2xl p-6 w-full max-w-sm mx-4">
+          <div className="bg-slate-800 rounded-lg p-6 w-full max-w-sm mx-4">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-semibold">Share Preview</h3>
               <button onClick={() => setPreviewImage(null)} className="p-2 rounded-full bg-slate-700 hover:bg-slate-600">
@@ -645,7 +645,7 @@ const Page: React.FC = () => {
               </button>
             </div>
             <div className="mb-4">
-              <img src={previewImage} alt="Affirmation Preview" className="rounded-lg w-full" />
+              <img src={previewImage} alt="Affirmation Preview" className="rounded-md w-full" />
             </div>
             <button
               onClick={async () => {
@@ -666,7 +666,7 @@ const Page: React.FC = () => {
                   }
                 }
               }}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-xl text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200"
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-lg text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200"
             >
               Share Now
             </button>

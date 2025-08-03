@@ -364,7 +364,7 @@ const App: React.FC = () => {
             {/* Settings Modal */}
             {showSettings && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 pt-[15%]">
-                <div className="bg-[#2a3844] w-full max-w-md max-h-[90vh] overflow-y-auto">
+                <div className="bg-[#2a3844] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg">
                   <div className="p-4">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-semibold">
@@ -668,7 +668,7 @@ const App: React.FC = () => {
                     {notifications.map((notification) => (
                       <div
                         key={notification.id}
-                        className={`relative p-4 rounded-lg ${notification.read ? "bg-[#2a3844]" : "bg-[#2a3844]/80 border-l-2 border-[#00ffcc]"}`}
+                        className={`relative p-4 rounded-md ${notification.read ? "bg-[#2a3844]" : "bg-[#2a3844]/80 border-l-2 border-[#00ffcc]"}`}
                       >
                         <div className="flex gap-3">
                           <div
@@ -734,7 +734,7 @@ const App: React.FC = () => {
         </div>
       </div>
        <AlertDialog open={showSystemDisableConfirm} onOpenChange={setShowSystemDisableConfirm}>
-        <AlertDialogContent className="bg-[#1a2634] border-[#2a3844] text-white">
+        <AlertDialogContent className="bg-[#1a2634] border-[#2a3844] text-white rounded-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription className="text-white/70">

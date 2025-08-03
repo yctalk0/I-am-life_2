@@ -111,7 +111,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-      <div className="bg-[#1a2634] w-full max-w-md overflow-hidden">
+      <div className="bg-[#1a2634] w-full max-w-md overflow-hidden rounded-md">
         <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
           <h3 className="text-xl font-medium text-white">Share Preview</h3>
           <button onClick={onClose} className="text-white/60 hover:text-white">
@@ -120,7 +120,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         </div>
         <div className="p-4">
           <div id="share-preview-container" className="w-full max-w-[270px] mx-auto">
-            <div id="share-preview-card" className="relative w-full aspect-[9/16] overflow-hidden bg-gray-800">
+            <div id="share-preview-card" className="relative w-full aspect-[9/16] overflow-hidden bg-gray-800 rounded-md">
               <img
                 src={imageUrl}
                 crossOrigin="anonymous"
@@ -141,7 +141,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
-              <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 hover:bg-[#2a3844] transition-colors">
+              <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors">
                 <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
                 <span className="text-white text-xs mt-2">{platform.name}</span>
               </button>
