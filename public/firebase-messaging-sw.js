@@ -305,14 +305,18 @@ const getAffirmation = (selectedTopic, currentMood) => {
     return affirmations[Math.floor(Math.random() * affirmations.length)];
 };
 
-const sendNotification = (affirmation) => {
-    self.registration.showNotification('Daily Affirmation', {
+const sendNotification = (affirmation, imageUrl) => {
+    const options = {
         body: affirmation,
-        icon: '/notification-logo.png'
-    });
+        icon: '/notification-logo.png',
+    };
+    if (imageUrl) {
+        options.image = imageUrl;
+    }
+    self.registration.showNotification('Daily Affirmation', options);
 };
 
-const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate) => {
+const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate, imageUrl) => {
     notificationIntervalId.forEach(id => clearTimeout(id));
     notificationIntervalId.forEach(id => clearInterval(id));
     notificationIntervalId = [];
@@ -321,7 +325,7 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
   
     const recurringTask = () => {
         const newAffirmation = getAffirmation(selectedTopic, currentMood);
-        sendNotification(newAffirmation);
+        sendNotification(newAffirmation, imageUrl);
     };
 
     const schedule = (task, delay) => {
@@ -335,9 +339,9 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
     }
   
     if (immediate) {
-        schedule(() => sendNotification(firstAffirmation), 15 * 1000);
+        schedule(() => sendNotification(firstAffirmation, imageUrl), 15 * 1000);
     } else {
-        sendNotification(firstAffirmation);
+        sendNotification(firstAffirmation, imageUrl);
     }
   
     if (frequency === 'random') {
@@ -412,8 +416,8 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
 
 self.addEventListener('message', (event) => {
     if (event.data.type === 'SCHEDULE_NOTIFICATIONS') {
-        const { scheduleType, affirmation, selectedTopic, currentMood, immediate } = event.data.payload;
-        scheduleNotifications(scheduleType, affirmation, selectedTopic, currentMood, immediate);
+        const { scheduleType, affirmation, selectedTopic, currentMood, immediate, imageUrl } = event.data.payload;
+        scheduleNotifications(scheduleType, affirmation, selectedTopic, currentMood, immediate, imageUrl);
     }
 });
 

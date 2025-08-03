@@ -272,7 +272,7 @@ export const setupNotifications = async () => {
     return "Have a wonderful and positive day!";
 };
 
-export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false) => {
+export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false, imageUrl?: string) => {
     if (notificationTimer) {
         clearTimeout(notificationTimer);
     }
@@ -292,7 +292,8 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                                 affirmation: newAffirmation,
                                 selectedTopic,
                                 currentMood,
-                                immediate
+                                immediate,
+                                imageUrl
                             },
                         });
                     }
