@@ -69,7 +69,7 @@ return;
 }
 if (newAffirmation.text.trim()) {
 const newId = Math.max(...affirmations.map(a => a.id), 0) + 1;
-setAffirmations([...affirmations, { ...newAffirmation, id: newId }]);
+setAffirmations([...affirmations, { ...newAffirmation, id: newId, active: true }]);
 setNewAffirmation({ text: '', image: '', frequency: 'Daily' });
 setShowAddModal(false);
 }
@@ -85,7 +85,7 @@ setShowAddModal(true);
 const handleUpdateAffirmation = () => {
 if (editingId && newAffirmation.text.trim()) {
 setAffirmations(affirmations.map(a =>
-a.id === editingId ? { ...newAffirmation, id: editingId } : a
+a.id === editingId ? { ...newAffirmation, id: editingId, active: a.active } : a
 ));
 setNewAffirmation({ text: '', image: '', frequency: 'Daily' });
 setEditingId(null);
@@ -117,12 +117,10 @@ return (
 {/* Navigation Header */}
 <div className="fixed w-full top-0 z-50 bg-[#1a2634]/90 backdrop-blur-sm border-b border-[#2a3844]">
 <div className="flex items-center justify-between px-4 py-3 mt-8">
-<div className="flex items-center">
 <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/e3af30db-a725-4df1-9761-6abb6f1887af" data-readdy="true" className="text-white hover:text-[#00ffcc] mr-3 no-underline cursor-pointer">
 <i className="fas fa-chevron-left text-xl"></i>
 </a>
 <h1 className="text-xl font-semibold text-white">Custom Affirmations</h1>
-</div>
 <div className="flex items-center gap-2 bg-[#2a3844] px-3 py-1 rounded-full">
 <i className="fas fa-crown text-amber-300 text-sm"></i>
 <span className="text-white text-sm font-medium">{currentPlan}</span>
@@ -187,7 +185,7 @@ canAddMore
 {affirmation.image && (
 <div className="relative h-48 overflow-hidden">
 <img
-src="https://readdy.ai/api/search-image?query=Luxurious%20Rolls%20Royce%20Phantom%20in%20elegant%20black%20color%2C%20parked%20in%20front%20of%20modern%20luxury%20mansion%2C%20professional%20automotive%20photography%2C%20dramatic%20lighting%2C%20high%20end%20luxury%20car%2C%20cinematic%20composition%2C%20centered%20composition%2C%20high%20detail%20quality%2C%20clean%20and%20modern%20look&width=600&height=400&seq=103&orientation=landscape"
+src="/car.jpg"
 alt="Affirmation visual"
 className="w-full h-full object-contain"
 />
@@ -490,7 +488,7 @@ newAffirmation.text.trim()
 </div>
 )}
 {/* Bottom Navigation */}
-<div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
+<div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a44] px-4 py-2 z-40">
 <div className="flex justify-around items-center">
 <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/2aa15a8b-11dd-4489-b816-04063eb9ee56" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
 <i className="fas fa-home text-xl mb-1"></i>
@@ -518,3 +516,5 @@ newAffirmation.text.trim()
 );
 };
 export default App;
+
+    
