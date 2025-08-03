@@ -164,9 +164,6 @@ const App: React.FC = () => {
   const [settings, setSettings] = useState({
     sound: true,
     vibration: true,
-    doNotDisturb: false,
-    doNotDisturbStart: "22:00",
-    doNotDisturbEnd: "07:00",
     deliveryMethods: {
       email: true,
       push: true,
@@ -381,66 +378,6 @@ const App: React.FC = () => {
                             ></span>
                           </button>
                         </div>
-                      </div>
-                      {/* Do Not Disturb */}
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm">Do Not Disturb</span>
-                          <button
-                            id="dndToggle"
-                            onClick={() =>
-                              setSettings({
-                                ...settings,
-                                doNotDisturb: !settings.doNotDisturb,
-                              })
-                            }
-                            className={`w-10 h-5 rounded-full transition-colors ${settings.doNotDisturb ? "bg-[#00ffcc]" : "bg-[#1a2634]"} relative`}
-                          >
-                            <span
-                              className={`block w-4 h-4 rounded-full bg-white transition-transform ${settings.doNotDisturb ? "translate-x-5" : "translate-x-0.5"} absolute top-0.5`}
-                            ></span>
-                          </button>
-                        </div>
-                        {settings.doNotDisturb && (
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="text-sm text-white/60 block mb-1">
-                                Start Time
-                              </label>
-                              <input
-                                id="dndStartTime"
-                                type="time"
-                                value={settings.doNotDisturbStart}
-                                onChange={(e) =>
-                                  setSettings({
-                                    ...settings,
-                                    doNotDisturbStart: e.target.value,
-                                  })
-                                }
-                                className="w-full bg-[#1a2634] rounded-md px-2 py-1.5 text-white border-none text-sm"
-                                style={{ colorScheme: 'dark' }}
-                              />
-                            </div>
-                            <div>
-                              <label className="text-sm text-white/60 block mb-1">
-                                End Time
-                              </label>
-                              <input
-                                id="dndEndTime"
-                                type="time"
-                                value={settings.doNotDisturbEnd}
-                                onChange={(e) =>
-                                  setSettings({
-                                    ...settings,
-                                    doNotDisturbEnd: e.target.value,
-                                  })
-                                }
-                                className="w-full bg-[#1a2634] rounded-md px-2 py-1.5 text-white border-none text-sm"
-                                style={{ colorScheme: 'dark' }}
-                              />
-                            </div>
-                          </div>
-                        )}
                       </div>
                       {/* Delivery Methods */}
                       <div>
