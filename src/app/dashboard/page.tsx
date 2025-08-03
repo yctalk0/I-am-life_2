@@ -1127,14 +1127,14 @@ data-ai-hint="healing energy"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Infinite • ₹249/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Infinite • ₹249/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Health</h3>
-<p className="text-white/80 text-xs">Enhance your physical wellbeing</p>
+<h3 className="text-white text-base font-medium mb-1">Health</h3>
+<p className="text-white/70 text-[0.6rem]">Enhance your physical wellbeing</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Health Affirmation
 </button>
 </div>
@@ -1151,14 +1151,14 @@ data-ai-hint="golden coins"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Wealth</h3>
-<p className="text-white/80 text-xs">Manifest abundance and prosperity</p>
+<h3 className="text-white text-base font-medium mb-1">Wealth</h3>
+<p className="text-white/70 text-[0.6rem]">Manifest abundance and prosperity</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Wealth Affirmation
 </button>
 </div>
@@ -1175,14 +1175,14 @@ data-ai-hint="breathing visualization"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-star text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Free</span>
+<span className="text-white/80 text-[0.6rem]">I Am Free</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Breathing</h3>
-<p className="text-white/80 text-xs">Master mindful breathing techniques</p>
+<h3 className="text-white text-base font-medium mb-1">Breathing</h3>
+<p className="text-white/70 text-[0.6rem]">Master mindful breathing techniques</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Exercise
 </button>
 </div>
@@ -1199,14 +1199,14 @@ data-ai-hint="night sky"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Night Sound</h3>
-<p className="text-white/80 text-xs">Peaceful night ambience</p>
+<h3 className="text-white text-base font-medium mb-1">Night Sound</h3>
+<p className="text-white/70 text-[0.6rem]">Peaceful night ambience</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Browse Tracks
 </button>
 </div>
@@ -1223,14 +1223,14 @@ data-ai-hint="mirror reflection"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Mirror Work</h3>
-<p className="text-white/80 text-xs">Build self-love and confidence</p>
+<h3 className="text-white text-base font-medium mb-1">Mirror Work</h3>
+<p className="text-white/70 text-[0.6rem]">Build self-love and confidence</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Exercise
 </button>
 </div>
@@ -1247,14 +1247,14 @@ data-ai-hint="sound waves"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Sound Healing</h3>
-<p className="text-white/80 text-xs">Heal through vibrational therapy</p>
+<h3 className="text-white text-base font-medium mb-1">Sound Healing</h3>
+<p className="text-white/70 text-[0.6rem]">Heal through vibrational therapy</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Browse Tracks
 </button>
 </div>
@@ -1271,14 +1271,14 @@ data-ai-hint="chakra meditation"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Chakra Meditation</h3>
-<p className="text-white/80 text-xs">Balance your energy centers</p>
+<h3 className="text-white text-base font-medium mb-1">Chakra Meditation</h3>
+<p className="text-white/70 text-[0.6rem]">Balance your energy centers</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Meditation
 </button>
 </div>
@@ -1295,14 +1295,14 @@ data-ai-hint="planetary space"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-crown text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Empowered • ₹199/mo</span>
+<span className="text-white/80 text-[0.6rem]">I Am Empowered • ₹199/mo</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Planetary Tracks</h3>
-<p className="text-white/80 text-xs">Align with cosmic frequencies</p>
+<h3 className="text-white text-base font-medium mb-1">Planetary Tracks</h3>
+<p className="text-white/70 text-[0.6rem]">Align with cosmic frequencies</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Explore Frequencies
 </button>
 </div>
@@ -1319,15 +1319,15 @@ data-ai-hint="galaxy nebula"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-star text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Free</span>
+<span className="text-white/80 text-[0.6rem]">I Am Free</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Send Message to Universe</h3>
-<p className="text-white/80 text-xs">Manifest your desires</p>
+<h3 className="text-white text-base font-medium mb-1">Send Message to Universe</h3>
+<p className="text-white/70 text-[0.6rem]">Manifest your desires</p>
 </div>
 </div>
 <div className="p-4">
 <Link href="/send-message" className="w-full no-underline">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Write Message
 </button>
 </Link>
@@ -1345,16 +1345,18 @@ data-ai-hint="pen writing"
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex flex-col justify-end">
 <div className="flex items-center gap-2 mb-2">
 <i className="fas fa-star text-amber-300 text-xs"></i>
-<span className="text-white/90 text-xs">I Am Free</span>
+<span className="text-white/80 text-[0.6rem]">I Am Free</span>
 </div>
-<h3 className="text-white text-lg font-medium mb-1">Custom Affirmation</h3>
-<p className="text-white/80 text-xs">Create your own powerful affirmations</p>
+<h3 className="text-white text-base font-medium mb-1">Custom Affirmation</h3>
+<p className="text-white/70 text-[0.6rem]">Create your own powerful affirmations</p>
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] text-sm rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<Link href="/custom-affirmation" className="w-full no-underline">
+<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Create New
 </button>
+</Link>
 </div>
 </div>
 </div>
