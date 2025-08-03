@@ -411,7 +411,7 @@ className="w-12 h-12 rounded-full flex items-center justify-center transition-al
 ].map((category) => (
 <button
 key={category.name}
-onClick={() => setSelectedCategory(category.name)}
+onClick={() => setSelectedCategory(prev => prev === category.name ? '' : category.name)}
 className={`relative p-2 rounded-xl transition-all duration-300 !rounded-button cursor-pointer ${
 selectedCategory === category.name
 ? 'bg-gradient-to-r ' + category.color + ' shadow-lg scale-105'
