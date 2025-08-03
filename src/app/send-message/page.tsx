@@ -167,7 +167,7 @@ data-ai-hint="cosmic portal galaxy"
 </div>
 </div>
 {/* Message Composition Area */}
-<div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
+<div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
 <div className="flex items-center justify-between mb-4">
 <h3 className="text-white font-semibold text-lg">Your Message</h3>
 <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ rows={6}
 </div>
 </div>
 {/* Voice Recording */}
-<div className="mt-4 flex items-center justify-between">
+<div className="mt-4 flex items-center justify-center">
 <div className="flex items-center gap-3">
 <input
 type="file"
@@ -414,7 +414,7 @@ key={category.name}
 onClick={() => setSelectedCategory(prev => prev === category.name ? '' : category.name)}
 className={`relative p-2 rounded-xl transition-all duration-300 !rounded-button cursor-pointer ${
 selectedCategory === category.name
-? 'bg-gradient-to-r ' + category.color + ' shadow-lg'
+? 'bg-gradient-to-r ' + category.color
 : 'bg-white/5 hover:bg-white/10 border border-white/10'
 }`}
 >
@@ -438,7 +438,7 @@ selectedCategory === category.name
 </div>
 </div>
 {/* Additional Features */}
-<div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+<div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
 <h3 className="text-white font-semibold text-lg mb-4">Enhance Your Message</h3>
 <div className="space-y-4">
 <div className="flex items-center justify-between">
