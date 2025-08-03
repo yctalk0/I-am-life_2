@@ -1,3 +1,4 @@
+
 export const moodAffirmations: { [key: string]: string[] } = {
     'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."],
     'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."],
@@ -251,39 +252,32 @@ export const setupNotifications = async () => {
     return false;
   };
 
-  export const getAffirmation = (selectedTopic: string | null, currentMood: string | null) => {
+  export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
     let affirmations: string[] = [];
+
     if (selectedTopic) {
         const topicData = allTopics.find(t => t.name === selectedTopic);
-        if (topicData && topicData.affirmations) {
+        if (topicData?.affirmations?.length) {
             affirmations = topicData.affirmations;
         }
     } else if (currentMood) {
         affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || [];
     }
-    
-    if (affirmations.length === 0) {
-        if (selectedTopic) {
-             const topicData = allTopics.find(t => t.name === selectedTopic);
-             if (topicData && topicData.affirmations) {
-                affirmations = topicData.affirmations;
-             }
-        } else if (currentMood) {
-            affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
-        }
+
+    if (affirmations.length > 0) {
+        return affirmations[Math.floor(Math.random() * affirmations.length)];
     }
 
-
-    if (affirmations.length === 0) {
-        return "Have a wonderful day!";
-    }
-    return affirmations[Math.floor(Math.random() * affirmations.length)];
+    // Fallback affirmation
+    return "Have a wonderful and positive day!";
 };
 
 export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false) => {
     if (notificationTimer) {
         clearTimeout(notificationTimer);
     }
+
+    const newAffirmation = getAffirmation(selectedTopic, currentMood);
 
     notificationTimer = setTimeout(async () => {
         const permissionGranted = await setupNotifications();
@@ -295,7 +289,7 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                             type: 'SCHEDULE_NOTIFICATIONS',
                             payload: {
                                 scheduleType,
-                                affirmation,
+                                affirmation: newAffirmation,
                                 selectedTopic,
                                 currentMood,
                                 immediate
