@@ -4,9 +4,10 @@ const BUCKET_URL = 'https://firebasestorage.googleapis.com/v0/b/affirmation-stat
 // A map of descriptive names for images in each category.
 // You can add as many as you like here. The code will pick one randomly.
 const imageMap: { [key: string]: string[] } = {
-  'deep-affirm': ['health-and-wellness.jpg', 'manifesting-abundance.jpg', 'mindful-breathing.jpg', 'peaceful-night.jpg', 'self-love-mirror.jpg', 'vibrational-healing.jpg', 'chakra-alignment.jpg', 'cosmic-energy.jpg', 'universal-message.jpg', 'creative-journaling.jpg'],
+  'deep-affirm': ['1_health.jpg', '2_wealth.jpg', '3_breathing.jpg', '4_night.jpg', '5_mirror.jpg', '6_sound.jpg', '7_chakra.jpg', '8_planetory.jpg', '9_custom.jpg', '10_send_message.jpg'],
   'sound-healing': ['singing-bowl-therapy.jpg', 'tibetan-bell-meditation.jpg'],
   'message-templates': ['business-communication.jpg', 'personal-greetings.jpg'],
+  'send-message': ['cosmic-portal.jpg'],
   // Add other categories here. You will need to upload images with these names to the corresponding folders in Firebase Storage.
 };
 
