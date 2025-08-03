@@ -112,7 +112,7 @@ setRecordingTime(0);
 const stopRecording = () => {
 setIsRecording(false);
 const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00c6ab] text-[#1e2d3b] px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
 messageElement.textContent = 'Voice recording saved!';
 document.body.appendChild(messageElement);
 setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -127,28 +127,28 @@ const remainingSeconds = seconds % 60;
 return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 };
 const sendToUniverse = () => {
-if (!message.trim() && !isRecording) return;
+    if (!message.trim() && !isRecording) return;
 
-const newDraft = {
-message: message,
-category: selectedCategory,
-date: new Date().toISOString()
-};
-setSavedDrafts([...savedDrafts, newDraft]);
+    const newDraft = {
+        message: message,
+        category: selectedCategory,
+        date: new Date().toISOString()
+    };
+    setSavedDrafts([...savedDrafts, newDraft]);
 
-setShowSendAnimation(true);
-setTimeout(() => {
-setShowSendAnimation(false);
-const confirmationModal = document.createElement('div');
-confirmationModal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
-confirmationModal.innerHTML = `
-<div class="bg-[#2a3844] rounded-2xl w-full max-w-md overflow-hidden text-center p-8">
-<div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center">
+    setShowSendAnimation(true);
+    setTimeout(() => {
+        setShowSendAnimation(false);
+        const confirmationModal = document.createElement('div');
+        confirmationModal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
+        confirmationModal.innerHTML = `
+<div class="bg-[#24303a] rounded-2xl w-full max-w-md overflow-hidden text-center p-8">
+<div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 flex items-center justify-center">
 <i class="fas fa-check text-white text-3xl"></i>
 </div>
 <h3 class="text-2xl font-bold text-white mb-4">Message Sent to Universe</h3>
 <p class="text-white/70 mb-6">Your message has been released into the cosmic energy field. The universe has received your intention and is working to manifest your desires.</p>
-<div class="bg-[#1e2d3b] rounded-xl p-4 mb-6">
+<div class="bg-[#16202c] rounded-xl p-4 mb-6">
 <p class="text-white/60 text-sm mb-2">Remember to:</p>
 <ul class="text-white/80 text-sm space-y-1">
 <li>• Stay open to signs and synchronicities</li>
@@ -156,17 +156,17 @@ confirmationModal.innerHTML = `
 <li>• Take inspired action when opportunities arise</li>
 </ul>
 </div>
-<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
+<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
 Continue Journey
 </button>
 </div>
 `;
-document.body.appendChild(confirmationModal);
-setMessage('');
-setSelectedCategory('');
-setCharacterCount(0);
-setSelectedImage(null);
-}, 3000);
+        document.body.appendChild(confirmationModal);
+        setMessage('');
+        setSelectedCategory('');
+        setCharacterCount(0);
+        setSelectedImage(null);
+    }, 3000);
 };
 
 const startMeditationTimer = () => {
@@ -183,22 +183,22 @@ const handleShare = () => {
 setShowShareSheet(true);
 };
 return (
-<div className="relative bg-[#1e2d3b] min-h-screen text-white overflow-hidden">
+<div className="relative bg-[#16202c] min-h-screen text-white overflow-hidden">
 {/* Cosmic Background Elements */}
 <div className="fixed inset-0 overflow-hidden pointer-events-none">
 <div className="absolute top-10 left-10 w-2 h-2 bg-white rounded-full opacity-60 animate-pulse"></div>
-<div className="absolute top-20 right-20 w-1 h-1 bg-cyan-300 rounded-full opacity-80 animate-pulse" style={{animationDelay: '1s'}}></div>
-<div className="absolute top-40 left-1/4 w-1.5 h-1.5 bg-blue-300 rounded-full opacity-70 animate-pulse" style={{animationDelay: '2s'}}></div>
-<div className="absolute bottom-40 right-10 w-2 h-2 bg-cyan-300 rounded-full opacity-50 animate-pulse" style={{animationDelay: '0.5s'}}></div>
+<div className="absolute top-20 right-20 w-1 h-1 bg-cyan-400 rounded-full opacity-80 animate-pulse" style={{animationDelay: '1s'}}></div>
+<div className="absolute top-40 left-1/4 w-1.5 h-1.5 bg-blue-400 rounded-full opacity-70 animate-pulse" style={{animationDelay: '2s'}}></div>
+<div className="absolute bottom-40 right-10 w-2 h-2 bg-cyan-400 rounded-full opacity-50 animate-pulse" style={{animationDelay: '0.5s'}}></div>
 <div className="absolute bottom-20 left-16 w-1 h-1 bg-white rounded-full opacity-90 animate-pulse" style={{animationDelay: '1.5s'}}></div>
 {/* Floating particles */}
-<div className="absolute top-1/4 left-1/3 w-8 h-8 rounded-full bg-gradient-to-r from-blue-400/20 to-transparent animate-bounce" style={{animationDuration: '3s'}}></div>
-<div className="absolute bottom-1/3 right-1/4 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400/20 to-transparent animate-bounce" style={{animationDuration: '4s', animationDelay: '1s'}}></div>
+<div className="absolute top-1/4 left-1/3 w-8 h-8 rounded-full bg-gradient-to-r from-blue-500/20 to-transparent animate-bounce" style={{animationDuration: '3s'}}></div>
+<div className="absolute bottom-1/3 right-1/4 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-500/20 to-transparent animate-bounce" style={{animationDuration: '4s', animationDelay: '1s'}}></div>
 </div>
 {/* Navigation Bar */}
-<div className="fixed w-full top-0 z-50 bg-[#1e2d3b]/80 backdrop-blur-sm border-b border-white/10">
+<div className="fixed w-full top-0 z-50 bg-[#16202c]/80 backdrop-blur-sm border-b border-white/10">
 <div className="flex justify-between items-center px-4 py-4 mt-8">
-<Link href="/dashboard?tab=deep" className="text-white hover:text-cyan-300 transition-colors no-underline">
+<Link href="/dashboard?tab=deep" className="text-white hover:text-cyan-400 transition-colors no-underline">
 <i className="fas fa-arrow-left text-xl"></i>
 </Link>
 <div className="text-lg font-semibold text-white">Send Message to Universe</div>
@@ -225,18 +225,18 @@ data-ai-hint="cosmic portal galaxy"
 </div>
 </div>
 {/* Message Composition Area */}
-<div className="bg-[#2a3844] backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
+<div className="bg-[#24303a] backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
 <div className="flex items-center justify-between mb-4">
 <h3 className="text-white font-semibold text-lg">Your Message</h3>
 <div className="flex items-center gap-3">
 {showTimer && (
-<div className="bg-cyan-400/20 px-3 py-1 rounded-full">
-<span className="text-cyan-300 text-sm font-mono">{formatTime(meditationTime)}</span>
+<div className="bg-cyan-500/20 px-3 py-1 rounded-full">
+<span className="text-cyan-400 text-sm font-mono">{formatTime(meditationTime)}</span>
 </div>
 )}
 <button
 onClick={showTimer ? stopMeditationTimer : startMeditationTimer}
-className="text-white/60 hover:text-cyan-300 transition-colors"
+className="text-white/60 hover:text-cyan-400 transition-colors"
 >
 <i className={`fas ${showTimer ? 'fa-stop' : 'fa-clock'} text-lg`}></i>
 </button>
@@ -256,7 +256,7 @@ id="messageInput"
 value={message}
 onChange={handleMessageChange}
 placeholder="Share your message with the universe... Express your gratitude, desires, hopes, or ask for guidance. The universe is listening to your heart."
-className="w-full bg-[#1e2d3b] text-white placeholder-white/40 rounded-xl py-4 px-4 border border-white/10 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 resize-none min-h-[120px] transition-all duration-300"
+className="w-full bg-[#16202c] text-white placeholder-white/40 rounded-xl py-4 px-4 border border-white/10 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 resize-none min-h-[120px] transition-all duration-300"
 rows={6}
 />
 <div className="absolute bottom-3 right-3 text-white/40 text-xs">
@@ -275,7 +275,7 @@ id="imageUpload"
 />
 <label
 htmlFor="imageUpload"
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1e2d3b] hover:bg-[#1e2d3b]/80 border border-white/20 cursor-pointer"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#16202c] hover:bg-[#16202c]/80 border border-white/20 cursor-pointer"
 title="Upload Image"
 >
 <i className="fas fa-image text-white"></i>
@@ -317,7 +317,7 @@ toast.classList.remove('opacity-100');
 setTimeout(() => toast.remove(), 300);
 }, 2000);
 }}
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1e2d3b] hover:bg-[#1e2d3b]/80 border border-white/20 cursor-pointer"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#16202c] hover:bg-[#16202c]/80 border border-white/20 cursor-pointer"
 title="Reload Message"
 >
 <i className="fas fa-sync-alt text-white"></i>
@@ -325,7 +325,7 @@ title="Reload Message"
 <button
 onClick={handleAiSuggestion}
 disabled={aiLoading}
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1e2d3b] hover:bg-[#1e2d3b]/80 border border-white/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#16202c] hover:bg-[#16202c]/80 border border-white/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 title="AI Suggestion"
 >
 {aiLoading ? (
@@ -370,23 +370,23 @@ key={category.name}
 onClick={() => setSelectedCategory(prev => prev === category.name ? '' : category.name)}
 className={`relative p-2 rounded-xl transition-all duration-300 !rounded-button cursor-pointer ${
 selectedCategory === category.name
-? 'bg-cyan-400 text-[#1a2634]'
-: 'bg-[#2a3844] hover:bg-[#2a3844]/80 border border-white/10'
+? 'bg-cyan-500 text-[#16202c]'
+: 'bg-[#24303a] hover:bg-[#24303a]/80 border border-white/10'
 }`}
 >
 <div className="flex flex-col items-center gap-1">
 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
 selectedCategory === category.name
 ? 'bg-black/20'
-: 'bg-[#1e2d3b]'
+: 'bg-[#16202c]'
 }`}>
-<i className={`fas ${category.icon} text-sm ${selectedCategory === category.name ? 'text-cyan-400' : 'text-white'}`}></i>
+<i className={`fas ${category.icon} text-sm ${selectedCategory === category.name ? 'text-cyan-500' : 'text-white'}`}></i>
 </div>
-<span className={`text-xs font-medium ${selectedCategory === category.name ? 'text-[#1a2634]' : 'text-white'}`}>{category.name}</span>
+<span className={`text-xs font-medium ${selectedCategory === category.name ? 'text-[#16202c]' : 'text-white'}`}>{category.name}</span>
 </div>
 {selectedCategory === category.name && (
 <div className="absolute top-1 right-1">
-<i className="fas fa-check-circle text-[#1a2634] text-sm"></i>
+<i className="fas fa-check-circle text-[#16202c] text-sm"></i>
 </div>
 )}
 </button>
@@ -394,12 +394,12 @@ selectedCategory === category.name
 </div>
 </div>
 {/* Additional Features */}
-<div className="bg-[#2a3844] backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+<div className="bg-[#24303a] backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
 <h3 className="text-white font-semibold text-lg mb-4">Enhance Your Message</h3>
 <div className="space-y-4">
 <div className="flex items-center justify-between">
 <div className="flex items-center gap-3">
-<i className="fas fa-history text-cyan-300"></i>
+<i className="fas fa-history text-cyan-400"></i>
 <span className="text-white">Previous Messages</span>
 </div>
 <button
@@ -407,7 +407,7 @@ onClick={() => {
 const modal = document.createElement('div');
 modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 modal.innerHTML = `
-<div class="bg-[#1e2d3b] rounded-2xl w-full max-w-md overflow-hidden">
+<div class="bg-[#16202c] rounded-2xl w-full max-w-md overflow-hidden">
 <div class="p-6">
 <div class="flex items-center justify-between mb-6">
 <h3 class="text-xl font-semibold text-white">Previous Messages</h3>
@@ -419,9 +419,9 @@ modal.innerHTML = `
 ${savedDrafts.length === 0 ?
 '<p class="text-white/60 text-center py-8">No sent messages yet</p>' :
 savedDrafts.map(draft => `
-<div class="bg-[#2a3844] rounded-xl p-4 border border-white/10">
+<div class="bg-[#24303a] rounded-xl p-4 border border-white/10">
 <div class="flex items-center justify-between mb-2">
-<span class="text-cyan-300 text-sm">${new Date(draft.date).toLocaleDateString()}</span>
+<span class="text-cyan-400 text-sm">${new Date(draft.date).toLocaleDateString()}</span>
 ${draft.category ? `<span class="text-white/60 text-sm">${draft.category}</span>` : ''}
 </div>
 <p class="text-white/80">${draft.message}</p>
@@ -436,7 +436,7 @@ document.getElementById('closeDraftsModal')?.addEventListener('click', () => {
 modal.remove();
 });
 }}
-className="text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer"
+className="text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
 >
 <i className="fas fa-chevron-right"></i>
 </button>
@@ -444,7 +444,7 @@ className="text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer"
 
 <div className="flex items-center justify-between">
 <div className="flex items-center gap-3">
-<i className="fas fa-bell text-yellow-400"></i>
+<i className="fas fa-bell text-yellow-500"></i>
 <span className="text-white">Set Reminder</span>
 </div>
 <button
@@ -454,7 +454,7 @@ const modal = document.createElement('div');
 modal.id = 'reminderModal';
 modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 modal.innerHTML = `
-<div class="bg-[#1e2d3b] rounded-2xl w-full max-w-md overflow-hidden">
+<div class="bg-[#16202c] rounded-2xl w-full max-w-md overflow-hidden">
 <div class="p-6">
 <div class="flex items-center justify-between mb-6">
 <h3 class="text-xl font-semibold text-white">Set Reminders</h3>
@@ -466,39 +466,39 @@ modal.innerHTML = `
 <div class="space-y-4">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-3">
-<i class="fas fa-sun text-yellow-400"></i>
+<i class="fas fa-sun text-yellow-500"></i>
 <span class="text-white">Daily Gratitude Practice</span>
 </div>
 <label class="relative inline-flex items-center cursor-pointer">
 <input type="checkbox" id="dailyGratitudeToggle" class="sr-only peer">
-<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-400"></div>
+<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
 </label>
 </div>
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-3">
-<i class="fas fa-moon text-purple-400"></i>
+<i class="fas fa-moon text-purple-500"></i>
 <span class="text-white">Weekly Intention Setting</span>
 </div>
 <label class="relative inline-flex items-center cursor-pointer">
 <input type="checkbox" id="weeklyIntentionToggle" class="sr-only peer">
-<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-400"></div>
+<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
 </label>
 </div>
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-3">
-<i class="fas fa-om text-cyan-400"></i>
+<i class="fas fa-om text-cyan-500"></i>
 <span class="text-white">Meditation Reminders</span>
 </div>
 <label class="relative inline-flex items-center cursor-pointer">
 <input type="checkbox" id="meditationToggle" class="sr-only peer">
-<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-400"></div>
+<div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
 </label>
 </div>
 </div>
 <div class="space-y-4">
 <div class="bg-white/5 rounded-xl p-4">
 <label class="block text-white/80 mb-2">Reminder Frequency</label>
-<select id="reminderFrequency" class="w-full bg-white/10 text-white rounded-lg p-3 border border-white/10 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20">
+<select id="reminderFrequency" class="w-full bg-white/10 text-white rounded-lg p-3 border border-white/10 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20">
 <option value="daily">Daily</option>
 <option value="weekly">Weekly</option>
 <option value="custom">Custom</option>
@@ -510,7 +510,7 @@ modal.innerHTML = `
 <button id="cancelReminderBtn" class="flex-1 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-medium transition-all !rounded-button">
 Cancel
 </button>
-<button id="saveReminderBtn" class="flex-1 py-3 bg-cyan-400 text-[#1a2634] rounded-xl font-medium hover:opacity-90 transition-all !rounded-button">
+<button id="saveReminderBtn" class="flex-1 py-3 bg-cyan-500 text-[#16202c] rounded-xl font-medium hover:opacity-90 transition-all !rounded-button">
 Save Settings
 </button>
 </div>
@@ -554,7 +554,7 @@ const modal = document.getElementById('reminderModal');
 if (modal) modal.remove();
 });
 }}
-className="text-yellow-400 hover:text-yellow-300 transition-colors cursor-pointer"
+className="text-yellow-500 hover:text-yellow-400 transition-colors cursor-pointer"
 >
 <i className="fas fa-chevron-right"></i>
 </button>
@@ -568,8 +568,8 @@ onClick={sendToUniverse}
 disabled={!message.trim() && !isRecording}
 className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 !rounded-button cursor-pointer ${
 message.trim() || isRecording
-? 'bg-gradient-to-r from-blue-500 to-cyan-400 hover:shadow-lg hover:shadow-cyan-500/25 text-white'
-: 'bg-[#2a3844] text-white/40 cursor-not-allowed'
+? 'bg-gradient-to-r from-blue-600 to-cyan-500 hover:shadow-lg hover:shadow-cyan-600/25 text-white'
+: 'bg-[#24303a] text-white/40 cursor-not-allowed'
 }`}
 >
 <div className="flex items-center justify-center gap-3">
@@ -584,9 +584,9 @@ message.trim() || isRecording
 <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center">
 <div className="text-center">
 <div className="relative w-32 h-32 mx-auto mb-8">
-<div className="absolute inset-0 rounded-full border-4 border-blue-500/30"></div>
-<div className="absolute inset-2 rounded-full border-4 border-cyan-500/50 animate-spin"></div>
-<div className="absolute inset-4 rounded-full border-4 border-blue-300/70 animate-spin" style={{animationDirection: 'reverse'}}></div>
+<div className="absolute inset-0 rounded-full border-4 border-blue-600/30"></div>
+<div className="absolute inset-2 rounded-full border-4 border-cyan-600/50 animate-spin"></div>
+<div className="absolute inset-4 rounded-full border-4 border-blue-400/70 animate-spin" style={{animationDirection: 'reverse'}}></div>
 <div className="absolute inset-0 flex items-center justify-center">
 <i className="fas fa-rocket text-white text-3xl animate-bounce"></i>
 </div>
@@ -595,9 +595,9 @@ message.trim() || isRecording
 <p className="text-white/70">Connecting with cosmic consciousness...</p>
 <div className="mt-8 space-y-2">
 <div className="flex items-center justify-center gap-2 text-white/60">
-<div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
-<div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-<div className="w-2 h-2 bg-blue-300 rounded-full animate-bounce" style={{animationDelay: '0.4s'}}></div>
+<div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+<div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+<div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{animationDelay: '0.4s'}}></div>
 </div>
 </div>
 </div>
