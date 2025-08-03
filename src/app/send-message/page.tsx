@@ -414,7 +414,7 @@ key={category.name}
 onClick={() => setSelectedCategory(prev => prev === category.name ? '' : category.name)}
 className={`relative p-2 rounded-xl transition-all duration-300 !rounded-button cursor-pointer ${
 selectedCategory === category.name
-? 'bg-gradient-to-r ' + category.color + ' shadow-lg scale-105'
+? 'bg-gradient-to-r ' + category.color + ' shadow-lg'
 : 'bg-white/5 hover:bg-white/10 border border-white/10'
 }`}
 >
