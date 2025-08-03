@@ -418,6 +418,7 @@ const App: React.FC = () => {
                                   })
                                 }
                                 className="w-full bg-[#1a2634] rounded-md px-2 py-1.5 text-white border-none text-sm"
+                                style={{ colorScheme: 'dark' }}
                               />
                             </div>
                             <div>
@@ -435,6 +436,7 @@ const App: React.FC = () => {
                                   })
                                 }
                                 className="w-full bg-[#1a2634] rounded-md px-2 py-1.5 text-white border-none text-sm"
+                                style={{ colorScheme: 'dark' }}
                               />
                             </div>
                           </div>
