@@ -2,6 +2,7 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
 import React, { useState, useEffect } from "react";
+import Link from 'next/link';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -298,13 +299,12 @@ const App: React.FC = () => {
       <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
         <div className="flex justify-between items-center px-4 py-3 mt-[calc(env(safe-area-inset-top)+10%)] pt-[calc(env(safe-area-inset-top)+1rem)]">
           <div className="flex items-center">
-            <a
-              href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
-              data-readdy="true"
+            <Link
+              href="/"
               className="text-white hover:text-[#00ffcc] cursor-pointer no-underline"
             >
               <i className="fas fa-arrow-left text-lg mr-2"></i>
-            </a>
+            </Link>
             <div className="text-lg font-semibold text-white">
               Notifications
             </div>
