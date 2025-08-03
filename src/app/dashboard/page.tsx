@@ -24,13 +24,13 @@ const [dataUrl, setDataUrl] = useState<string | null>(null);
 const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
 
 const searchParams = useSearchParams();
+const tab = searchParams.get('tab');
 
 useEffect(() => {
-    const tab = searchParams.get('tab');
     if (tab === 'deep') {
         setActiveTab('deep');
     }
-}, [searchParams]);
+}, [tab]);
 
 const mirrorWorkSteps = [
 {
