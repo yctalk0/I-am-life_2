@@ -14,25 +14,33 @@ interface SettingsDB extends DBSchema {
 let dbPromise: Promise<IDBPDatabase<SettingsDB>> | null = null;
 
 const getDb = () => {
-  if (!dbPromise) {
-    dbPromise = openDB<SettingsDB>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
-      },
-    });
-  }
-  return dbPromise;
+    if (typeof window === 'undefined') {
+        return null;
+    }
+    if (!dbPromise) {
+        dbPromise = openDB<SettingsDB>(DB_NAME, DB_VERSION, {
+            upgrade(db) {
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME);
+                }
+            },
+        });
+    }
+    return dbPromise;
 };
 
 
 export const setSetting = async (key: string, value: any) => {
   const db = await getDb();
-  return db.put(STORE_NAME, value, key);
+  if (db) {
+    return db.put(STORE_NAME, value, key);
+  }
 };
 
 export const getSetting = async (key: string) => {
   const db = await getDb();
-  return db.get(STORE_NAME, key);
+  if (db) {
+    return db.get(STORE_NAME, key);
+  }
+  return undefined;
 };

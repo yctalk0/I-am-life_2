@@ -1,8 +1,10 @@
+
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
 import React, { useState, useEffect } from "react";
 import Link from 'next/link';
+import { getSetting, setSetting } from '@/lib/db';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -170,7 +172,6 @@ const App: React.FC = () => {
       push: true,
       inApp: true,
     },
-    frequency: "realtime",
     categories: {
       achievement: true,
       social: true,
@@ -178,9 +179,18 @@ const App: React.FC = () => {
     },
   });
 
-  const handleSettingsSave = () => {
-    // Here you would typically save settings to backend
-    console.log("Settings saved:", settings);
+  useEffect(() => {
+    const loadSettings = async () => {
+        const savedSettings = await getSetting('notificationSettings');
+        if (savedSettings) {
+            setSettings(savedSettings);
+        }
+    };
+    loadSettings();
+  }, []);
+
+  const handleSettingsSave = async () => {
+    await setSetting('notificationSettings', settings);
     setShowSettings(false);
     showToastMessage("Settings saved successfully");
   };
@@ -320,7 +330,7 @@ const App: React.FC = () => {
             {/* Settings Modal */}
             {showSettings && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center px-4 pt-[15%]">
-                <div className="bg-[#2a3844] rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                <div className="bg-[#2a3844] w-full max-w-md max-h-[90vh] overflow-y-auto">
                   <div className="p-4">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-semibold">
@@ -463,97 +473,6 @@ const App: React.FC = () => {
                               </div>
                             ),
                           )}
-                        </div>
-                      </div>
-                      {/* Frequency */}
-                      <div>
-                        <h3 className="text-base font-medium mb-2">
-                          Update Frequency
-                        </h3>
-                        <div className="relative">
-                          <button
-                            id="frequencySelect"
-                            onClick={() => {
-                              const dropdown =
-                                document.getElementById("frequencyDropdown");
-                              if (dropdown) {
-                                dropdown.classList.toggle("hidden");
-                              }
-                            }}
-                            className="w-full bg-[#1a2634] text-white px-3 py-2 rounded-md cursor-pointer flex justify-between items-center text-sm"
-                          >
-                            <span>
-                              {settings.frequency === "realtime"
-                                ? "Real-time"
-                                : settings.frequency === "hourly"
-                                  ? "Hourly"
-                                  : settings.frequency === "daily"
-                                    ? "Daily Digest"
-                                    : "Weekly Summary"}
-                            </span>
-                            <i className="fas fa-chevron-down text-white/50 text-sm"></i>
-                          </button>
-                          <div
-                            id="frequencyDropdown"
-                            className="hidden absolute top-full left-0 right-0 mt-1 bg-[#2a3844] rounded-md overflow-hidden shadow-lg z-10"
-                          >
-                            {[
-                              {
-                                value: "realtime",
-                                label: "Real-time",
-                                desc: "Receive notifications immediately as they happen",
-                              },
-                              {
-                                value: "hourly",
-                                label: "Hourly",
-                                desc: "Get updates bundled every hour",
-                              },
-                              {
-                                value: "daily",
-                                label: "Daily Digest",
-                                desc: "Receive a summary of notifications once per day",
-                              },
-                              {
-                                value: "weekly",
-                                label: "Weekly Summary",
-                                desc: "Get a weekly roundup of all notifications",
-                              },
-                            ].map((option) => (
-                              <div
-                                key={option.value}
-                                onClick={() => {
-                                  setSettings({
-                                    ...settings,
-                                    frequency: option.value,
-                                  });
-                                  const dropdown =
-                                    document.getElementById(
-                                      "frequencyDropdown",
-                                    );
-                                  if (dropdown) {
-                                    dropdown.classList.add("hidden");
-                                  }
-                                }}
-                                className={`px-3 py-2.5 cursor-pointer hover:bg-[#1a2634] transition-colors ${
-                                  settings.frequency === option.value
-                                    ? "bg-[#1a2634]"
-                                    : ""
-                                }`}
-                              >
-                                <div className="flex items-center justify-between mb-1">
-                                  <span className="font-medium text-white text-sm">
-                                    {option.label}
-                                  </span>
-                                  {settings.frequency === option.value && (
-                                    <i className="fas fa-check text-[#00ffcc] text-sm"></i>
-                                  )}
-                                </div>
-                                <p className="text-sm text-white/60">
-                                  {option.desc}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
                         </div>
                       </div>
                       {/* Categories */}
