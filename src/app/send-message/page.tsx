@@ -142,13 +142,13 @@ const sendToUniverse = () => {
         const confirmationModal = document.createElement('div');
         confirmationModal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
         confirmationModal.innerHTML = `
-<div class="bg-[#121c26] rounded-2xl w-full max-w-md overflow-hidden text-center p-8">
-<div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-700 to-cyan-700 flex items-center justify-center">
+<div class="bg-[#1b2837] rounded-2xl w-full max-w-md overflow-hidden text-center p-8">
+<div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 flex items-center justify-center">
 <i class="fas fa-check text-white text-3xl"></i>
 </div>
 <h3 class="text-2xl font-bold text-white mb-4">Message Sent to Universe</h3>
 <p class="text-white/70 mb-6">Your message has been released into the cosmic energy field. The universe has received your intention and is working to manifest your desires.</p>
-<div class="bg-[#0a1016] rounded-xl p-4 mb-6">
+<div class="bg-[#111827] rounded-xl p-4 mb-6">
 <p class="text-white/60 text-sm mb-2">Remember to:</p>
 <ul class="text-white/80 text-sm space-y-1">
 <li>• Stay open to signs and synchronicities</li>
@@ -156,7 +156,7 @@ const sendToUniverse = () => {
 <li>• Take inspired action when opportunities arise</li>
 </ul>
 </div>
-<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-gradient-to-r from-blue-700 to-cyan-700 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
+<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
 Continue Journey
 </button>
 </div>
@@ -183,7 +183,7 @@ const handleShare = () => {
 setShowShareSheet(true);
 };
 return (
-<div className="relative bg-[#121c26] min-h-screen text-white overflow-hidden">
+<div className="relative bg-[#1b2837] min-h-screen text-white overflow-hidden">
 {/* Cosmic Background Elements */}
 <div className="fixed inset-0 overflow-hidden pointer-events-none">
 <div className="absolute top-10 left-10 w-2 h-2 bg-white rounded-full opacity-60 animate-pulse"></div>
@@ -196,7 +196,7 @@ return (
 <div className="absolute bottom-1/3 right-1/4 w-6 h-6 rounded-full bg-gradient-to-r from-cyan-500/20 to-transparent animate-bounce" style={{animationDuration: '4s', animationDelay: '1s'}}></div>
 </div>
 {/* Navigation Bar */}
-<div className="fixed w-full top-0 z-50 bg-[#121c26]/80 backdrop-blur-sm border-b border-white/10">
+<div className="fixed w-full top-0 z-50 bg-[#1b2837]/80 backdrop-blur-sm border-b border-white/10">
 <div className="flex justify-between items-center px-4 py-4 mt-8">
 <Link href="/dashboard?tab=deep" className="text-white hover:text-cyan-400 transition-colors no-underline">
 <i className="fas fa-arrow-left text-xl"></i>
@@ -225,7 +225,7 @@ data-ai-hint="cosmic portal galaxy"
 </div>
 </div>
 {/* Message Composition Area */}
-<div className="bg-[#1c2a38] backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
+<div className="bg-[#28384a] backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
 <div className="flex items-center justify-between mb-4">
 <h3 className="text-white font-semibold text-lg">Your Message</h3>
 <div className="flex items-center gap-3">
@@ -256,7 +256,7 @@ id="messageInput"
 value={message}
 onChange={handleMessageChange}
 placeholder="Share your message with the universe... Express your gratitude, desires, hopes, or ask for guidance. The universe is listening to your heart."
-className="w-full bg-[#121c26] text-white placeholder-white/40 rounded-xl py-4 px-4 border border-white/10 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 resize-none min-h-[120px] transition-all duration-300"
+className="w-full bg-[#1b2837] text-white placeholder-white/40 rounded-xl py-4 px-4 border border-white/10 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 resize-none min-h-[120px] transition-all duration-300"
 rows={6}
 />
 <div className="absolute bottom-3 right-3 text-white/40 text-xs">
@@ -275,7 +275,7 @@ id="imageUpload"
 />
 <label
 htmlFor="imageUpload"
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#121c26] hover:bg-[#121c26]/80 border border-white/20 cursor-pointer"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1b2837] hover:bg-[#1b2837]/80 border border-white/20 cursor-pointer"
 title="Upload Image"
 >
 <i className="fas fa-image text-white"></i>
@@ -317,7 +317,7 @@ toast.classList.remove('opacity-100');
 setTimeout(() => toast.remove(), 300);
 }, 2000);
 }}
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#121c26] hover:bg-[#121c26]/80 border border-white/20 cursor-pointer"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1b2837] hover:bg-[#1b2837]/80 border border-white/20 cursor-pointer"
 title="Reload Message"
 >
 <i className="fas fa-sync-alt text-white"></i>
@@ -325,7 +325,7 @@ title="Reload Message"
 <button
 onClick={handleAiSuggestion}
 disabled={aiLoading}
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#121c26] hover:bg-[#121c26]/80 border border-white/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-[#1b2837] hover:bg-[#1b2837]/80 border border-white/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 title="AI Suggestion"
 >
 {aiLoading ? (
@@ -370,23 +370,23 @@ key={category.name}
 onClick={() => setSelectedCategory(prev => prev === category.name ? '' : category.name)}
 className={`relative p-2 rounded-xl transition-all duration-300 !rounded-button cursor-pointer ${
 selectedCategory === category.name
-? 'bg-cyan-600 text-[#121c26]'
-: 'bg-[#1c2a38] hover:bg-[#1c2a38]/80 border border-white/10'
+? 'bg-cyan-600 text-[#1b2837]'
+: 'bg-[#28384a] hover:bg-[#28384a]/80 border border-white/10'
 }`}
 >
 <div className="flex flex-col items-center gap-1">
 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
 selectedCategory === category.name
 ? 'bg-black/20'
-: 'bg-[#121c26]'
+: 'bg-[#1b2837]'
 }`}>
 <i className={`fas ${category.icon} text-sm ${selectedCategory === category.name ? 'text-cyan-400' : 'text-white'}`}></i>
 </div>
-<span className={`text-xs font-medium ${selectedCategory === category.name ? 'text-[#121c26]' : 'text-white'}`}>{category.name}</span>
+<span className={`text-xs font-medium ${selectedCategory === category.name ? 'text-[#1b2837]' : 'text-white'}`}>{category.name}</span>
 </div>
 {selectedCategory === category.name && (
 <div className="absolute top-1 right-1">
-<i className="fas fa-check-circle text-[#121c26] text-sm"></i>
+<i className="fas fa-check-circle text-[#1b2837] text-sm"></i>
 </div>
 )}
 </button>
@@ -394,7 +394,7 @@ selectedCategory === category.name
 </div>
 </div>
 {/* Additional Features */}
-<div className="bg-[#1c2a38] backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+<div className="bg-[#28384a] backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
 <h3 className="text-white font-semibold text-lg mb-4">Enhance Your Message</h3>
 <div className="space-y-4">
 <div className="flex items-center justify-between">
@@ -407,7 +407,7 @@ onClick={() => {
 const modal = document.createElement('div');
 modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 modal.innerHTML = `
-<div class="bg-[#121c26] rounded-2xl w-full max-w-md overflow-hidden">
+<div class="bg-[#1b2837] rounded-2xl w-full max-w-md overflow-hidden">
 <div class="p-6">
 <div class="flex items-center justify-between mb-6">
 <h3 class="text-xl font-semibold text-white">Previous Messages</h3>
@@ -419,7 +419,7 @@ modal.innerHTML = `
 ${savedDrafts.length === 0 ?
 '<p class="text-white/60 text-center py-8">No sent messages yet</p>' :
 savedDrafts.map(draft => `
-<div class="bg-[#1c2a38] rounded-xl p-4 border border-white/10">
+<div class="bg-[#28384a] rounded-xl p-4 border border-white/10">
 <div class="flex items-center justify-between mb-2">
 <span class="text-cyan-400 text-sm">${new Date(draft.date).toLocaleDateString()}</span>
 ${draft.category ? `<span class="text-white/60 text-sm">${draft.category}</span>` : ''}
@@ -454,7 +454,7 @@ const modal = document.createElement('div');
 modal.id = 'reminderModal';
 modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 modal.innerHTML = `
-<div class="bg-[#121c26] rounded-2xl w-full max-w-md overflow-hidden">
+<div class="bg-[#1b2837] rounded-2xl w-full max-w-md overflow-hidden">
 <div class="p-6">
 <div class="flex items-center justify-between mb-6">
 <h3 class="text-xl font-semibold text-white">Set Reminders</h3>
@@ -510,7 +510,7 @@ modal.innerHTML = `
 <button id="cancelReminderBtn" class="flex-1 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-medium transition-all !rounded-button">
 Cancel
 </button>
-<button id="saveReminderBtn" class="flex-1 py-3 bg-cyan-500 text-[#121c26] rounded-xl font-medium hover:opacity-90 transition-all !rounded-button">
+<button id="saveReminderBtn" class="flex-1 py-3 bg-cyan-500 text-[#1b2837] rounded-xl font-medium hover:opacity-90 transition-all !rounded-button">
 Save Settings
 </button>
 </div>
@@ -568,8 +568,8 @@ onClick={sendToUniverse}
 disabled={!message.trim() && !isRecording}
 className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all duration-300 !rounded-button cursor-pointer ${
 message.trim() || isRecording
-? 'bg-gradient-to-r from-blue-700 to-cyan-600 hover:shadow-lg hover:shadow-cyan-700/25 text-white'
-: 'bg-[#1c2a38] text-white/40 cursor-not-allowed'
+? 'bg-gradient-to-r from-blue-600 to-cyan-500 hover:shadow-lg hover:shadow-cyan-600/25 text-white'
+: 'bg-[#28384a] text-white/40 cursor-not-allowed'
 }`}
 >
 <div className="flex items-center justify-center gap-3">
@@ -584,8 +584,8 @@ message.trim() || isRecording
 <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center">
 <div className="text-center">
 <div className="relative w-32 h-32 mx-auto mb-8">
-<div className="absolute inset-0 rounded-full border-4 border-blue-700/30"></div>
-<div className="absolute inset-2 rounded-full border-4 border-cyan-700/50 animate-spin"></div>
+<div className="absolute inset-0 rounded-full border-4 border-blue-600/30"></div>
+<div className="absolute inset-2 rounded-full border-4 border-cyan-600/50 animate-spin"></div>
 <div className="absolute inset-4 rounded-full border-4 border-blue-500/70 animate-spin" style={{animationDirection: 'reverse'}}></div>
 <div className="absolute inset-0 flex items-center justify-center">
 <i className="fas fa-rocket text-white text-3xl animate-bounce"></i>
