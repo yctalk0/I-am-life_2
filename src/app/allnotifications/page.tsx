@@ -293,7 +293,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#1a2634] min-h-screen text-white text-base">
+    <div className="bg-[#1a2634] min-h-screen text-white text-sm">
       {/* Navigation Bar */}
       <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
         <div className="flex justify-between items-center px-4 py-3 mt-[calc(env(safe-area-inset-top)+10%)] pt-[calc(env(safe-area-inset-top)+1rem)]">
@@ -621,7 +621,7 @@ const App: React.FC = () => {
           <div className="bg-[#2a3844] p-1.5 rounded-md flex mb-4">
             <button
               onClick={() => setActiveFilter("all")}
-              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-base !rounded-button ${
+              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "all"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -631,7 +631,7 @@ const App: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveFilter("unread")}
-              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-base !rounded-button ${
+              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "unread"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -641,7 +641,7 @@ const App: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveFilter("read")}
-              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-base !rounded-button ${
+              className={`flex-1 py-2 text-center rounded-md cursor-pointer text-sm !rounded-button ${
                 activeFilter === "read"
                   ? "bg-[#00ffcc] text-[#1a2634] font-medium shadow-sm"
                   : "text-white hover:bg-[#1a2634]/50"
@@ -661,7 +661,7 @@ const App: React.FC = () => {
                     dropdown.classList.toggle("hidden");
                   }
                 }}
-                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-md cursor-pointer flex justify-between items-center text-base"
+                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-md cursor-pointer flex justify-between items-center text-sm"
               >
                 <span className="capitalize">
                   {categoryFilter === "all"
@@ -672,7 +672,7 @@ const App: React.FC = () => {
                         ? "Social"
                         : "System"}
                 </span>
-                <i className="fas fa-chevron-down text-white/50 text-sm"></i>
+                <i className="fas fa-chevron-down text-white/50 text-xs"></i>
               </button>
               <div
                 id="categoryDropdown"
@@ -694,14 +694,14 @@ const App: React.FC = () => {
                         dropdown.classList.add("hidden");
                       }
                     }}
-                    className={`px-4 py-2.5 cursor-pointer hover:bg-[#1a2634] transition-colors text-base ${
+                    className={`px-4 py-2.5 cursor-pointer hover:bg-[#1a2634] transition-colors text-sm ${
                       categoryFilter === option.value ? "bg-[#1a2634]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-white">{option.label}</span>
                       {categoryFilter === option.value && (
-                        <i className="fas fa-check text-[#00ffcc] text-sm"></i>
+                        <i className="fas fa-check text-[#00ffcc] text-xs"></i>
                       )}
                     </div>
                   </div>
@@ -721,14 +721,14 @@ const App: React.FC = () => {
                     }
                   }
                 }}
-                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-md cursor-pointer flex justify-between items-center hover:bg-[#2a3844]/80 transition-colors text-base"
+                className="w-full bg-[#2a3844] text-white px-4 py-2.5 rounded-md cursor-pointer flex justify-between items-center hover:bg-[#2a3844]/80 transition-colors text-sm"
               >
                 <span>
                   {sortOrder === "latest" ? "Latest First" : "Oldest First"}
                 </span>
                 <i
                   id="sortDropdownIcon"
-                  className="fas fa-chevron-down text-white/50 transition-transform duration-200 text-sm"
+                  className="fas fa-chevron-down text-white/50 transition-transform duration-200 text-xs"
                 ></i>
               </button>
               <div
@@ -752,14 +752,14 @@ const App: React.FC = () => {
                         icon.classList.remove("rotate-180");
                       }
                     }}
-                    className={`px-4 py-2.5 cursor-pointer hover:bg-[#1a2634] transition-colors text-base ${
+                    className={`px-4 py-2.5 cursor-pointer hover:bg-[#1a2634] transition-colors text-sm ${
                       sortOrder === option.value ? "bg-[#1a2634]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-white">{option.label}</span>
                       {sortOrder === option.value && (
-                        <i className="fas fa-check text-[#00ffcc] text-sm"></i>
+                        <i className="fas fa-check text-[#00ffcc] text-xs"></i>
                       )}
                     </div>
                   </div>
@@ -788,7 +788,7 @@ const App: React.FC = () => {
                             className={`w-9 h-9 rounded-full ${notification.iconBg} flex items-center justify-center flex-shrink-0`}
                           >
                             <i
-                              className={`fas ${notification.icon} ${notification.iconColor} text-base`}
+                              className={`fas ${notification.icon} ${notification.iconColor} text-sm`}
                             ></i>
                           </div>
                           <div className="flex-1">
@@ -851,7 +851,7 @@ const App: React.FC = () => {
         <button
           id="markAllAsReadButton"
           onClick={markAllAsRead}
-          className="bg-[#2a3844] text-white py-2.5 px-4 rounded-md font-medium hover:bg-[#2a3844]/80 text-base !rounded-button"
+          className="bg-[#2a3844] text-white py-2.5 px-4 rounded-md font-medium hover:bg-[#2a3844]/80 text-sm !rounded-button"
         >
           Mark all as read
         </button>
@@ -859,7 +859,7 @@ const App: React.FC = () => {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-20 left-0 right-0 mx-auto w-4/5 bg-[#2a3844] text-white py-2.5 px-4 rounded-md shadow-lg flex items-center justify-between z-50 animate-fade-in-up text-base">
+        <div className="fixed bottom-20 left-0 right-0 mx-auto w-4/5 bg-[#2a3844] text-white py-2.5 px-4 rounded-md shadow-lg flex items-center justify-between z-50 animate-fade-in-up text-sm">
           <div className="flex items-center">
             <i className="fas fa-check-circle text-[#00ffcc] mr-2.5 text-lg"></i>
             <span>{toastMessage}</span>
