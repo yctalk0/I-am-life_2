@@ -165,14 +165,14 @@ const soundHealingTracks = [
     {
         category: 'Singing Bowls',
         tracks: [
-            { id: 'sb1', name: 'Chakra Balance', benefits: 'Align all seven chakras', duration: '15 min', image: 'https://placehold.co/128x128.png' },
-            { id: 'sb2', name: 'Deep Relaxation', benefits: 'Calm your mind and body', duration: '20 min', image: 'https://placehold.co/128x128.png' },
+            { id: 'sb1', name: 'Chakra Balance', benefits: 'Align all seven chakras', duration: '15 min', image: getImageUrl('sound-healing') },
+            { id: 'sb2', name: 'Deep Relaxation', benefits: 'Calm your mind and body', duration: '20 min', image: getImageUrl('sound-healing') },
         ]
     },
     {
         category: 'Tibetan Bells',
         tracks: [
-            { id: 'tb1', name: 'Mindfulness Meditation', benefits: 'Enhance your focus', duration: '10 min', image: 'https://placehold.co/128x128.png' },
+            { id: 'tb1', name: 'Mindfulness Meditation', benefits: 'Enhance your focus', duration: '10 min', image: getImageUrl('sound-healing') },
         ]
     },
 ];
@@ -284,15 +284,15 @@ const messageTemplates = [
     {
         category: 'Business',
         templates: [
-            { id: 'b1', name: 'Follow-Up', description: 'Gentle follow-up after a meeting.', preview: 'Hi [Name], just following up on our chat...', image: 'https://placehold.co/128x128.png' },
-            { id: 'b2', name: 'Thank You', description: 'Express gratitude to a client.', preview: 'Thank you for your business, [Name]!', image: 'https://placehold.co/128x128.png' },
+            { id: 'b1', name: 'Follow-Up', description: 'Gentle follow-up after a meeting.', preview: 'Hi [Name], just following up on our chat...', image: getImageUrl('message-templates') },
+            { id: 'b2', name: 'Thank You', description: 'Express gratitude to a client.', preview: 'Thank you for your business, [Name]!', image: getImageUrl('message-templates') },
         ]
     },
     {
         category: 'Personal',
         templates: [
-            { id: 'p1', name: 'Happy Birthday', description: 'Warm birthday wishes.', preview: 'Happy Birthday, [Name]! Wishing you the best.', image: 'https://placehold.co/128x128.png' },
-            { id: 'p2', name: 'Check-In', description: 'A friendly "how are you?".', preview: 'Hey [Name], how have you been?', image: 'https://placehold.co/128x128.png' },
+            { id: 'p1', name: 'Happy Birthday', description: 'Warm birthday wishes.', preview: 'Happy Birthday, [Name]! Wishing you the best.', image: getImageUrl('message-templates') },
+            { id: 'p2', name: 'Check-In', description: 'A friendly "how are you?".', preview: 'Hey [Name], how have you been?', image: getImageUrl('message-templates') },
         ]
     },
 ];
@@ -460,7 +460,7 @@ useEffect(() => {
           return;
         }
 
-        const imageUrl = getImageUrl();
+        const imageUrl = getImageUrl('background_images');
         setBackgroundImage(imageUrl);
         const dataUrl = await toDataURL(imageUrl);
         setDataUrl(dataUrl);
@@ -844,7 +844,7 @@ Save Settings
 <div className="bg-[#2a3844] rounded-xl overflow-hidden shadow-sm mb-6">
 <div className="relative h-40">
 <img
-src="https://placehold.co/375x160.png"
+src={getImageUrl('daily-numerology', '1_daily_numerology.jpg')}
 alt="Numerology"
 className="w-full h-full object-cover"
 />
@@ -1109,7 +1109,7 @@ Get Detailed Analysis
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', '1_health.jpg')}
 alt="Health Flow"
 className="w-full h-full object-cover"
 data-ai-hint="healing energy"
@@ -1133,7 +1133,7 @@ Health Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'manifesting-abundance.jpg')}
 alt="Wealth Flow"
 className="w-full h-full object-cover"
 data-ai-hint="golden coins"
@@ -1157,7 +1157,7 @@ Wealth Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'mindful-breathing.jpg')}
 alt="Breathing Flow"
 className="w-full h-full object-cover"
 data-ai-hint="breathing visualization"
@@ -1181,7 +1181,7 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'peaceful-night.jpg')}
 alt="Night Sound Flow"
 className="w-full h-full object-cover"
 data-ai-hint="night sky"
@@ -1205,7 +1205,7 @@ Browse Tracks
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'self-love-mirror.jpg')}
 alt="Mirror Work Flow"
 className="w-full h-full object-cover"
 data-ai-hint="mirror reflection"
@@ -1229,7 +1229,7 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'vibrational-healing.jpg')}
 alt="Sound Healing Flow"
 className="w-full h-full object-cover"
 data-ai-hint="sound waves"
@@ -1253,7 +1253,7 @@ Browse Tracks
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'chakra-alignment.jpg')}
 alt="Chakra Meditation"
 className="w-full h-full object-cover"
 data-ai-hint="chakra meditation"
@@ -1277,7 +1277,7 @@ Start Meditation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'cosmic-energy.jpg')}
 alt="Planetary Tracks"
 className="w-full h-full object-cover"
 data-ai-hint="planetary space"
@@ -1301,7 +1301,7 @@ Explore Frequencies
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'universal-message.jpg')}
 alt="Send Message to Universe"
 className="w-full h-full object-cover"
 data-ai-hint="galaxy nebula"
@@ -1325,7 +1325,7 @@ Write Message
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src="https://placehold.co/300x160.png"
+src={getImageUrl('deep-affirm', 'creative-journaling.jpg')}
 alt="Custom Affirmation"
 className="w-full h-full object-cover"
 data-ai-hint="pen writing"

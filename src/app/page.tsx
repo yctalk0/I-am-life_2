@@ -135,7 +135,7 @@ const Page: React.FC = () => {
     const today = new Date().toLocaleDateString();
 
     const fetchAndSetImage = () => {
-        const imageUrl = getImageUrl();
+        const imageUrl = getImageUrl('background_images');
         if (imageUrl) {
             setBackgroundImage(imageUrl);
             localStorage.setItem('lastImageUpdate', today);
