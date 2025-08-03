@@ -15,9 +15,6 @@ const [isRecording, setIsRecording] = useState(false);
 const [recordingTime, setRecordingTime] = useState(0);
 const [showSendAnimation, setShowSendAnimation] = useState(false);
 const [characterCount, setCharacterCount] = useState(0);
-const [showTimer, setShowTimer] = useState(false);
-const [meditationTime, setMeditationTime] = useState(0);
-const [isTimerActive, setIsTimerActive] = useState(false);
 const [savedDrafts, setSavedDrafts] = useState<Array<{message: string; category: string; date: string}>>([]);
 const [selectedImage, setSelectedImage] = useState<string | null>(null);
 const [showShareSheet, setShowShareSheet] = useState(false);
@@ -38,15 +35,7 @@ setRecordingTime(prev => prev + 1);
 }
 return () => clearInterval(interval);
 }, [isRecording]);
-useEffect(() => {
-let interval: NodeJS.Timeout;
-if (isTimerActive) {
-interval = setInterval(() => {
-setMeditationTime(prev => prev + 1);
-}, 1000);
-}
-return () => clearInterval(interval);
-}, [isTimerActive]);
+
 const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
 const text = e.target.value;
 setMessage(text);
@@ -169,16 +158,6 @@ Continue Journey
     }, 3000);
 };
 
-const startMeditationTimer = () => {
-setShowTimer(true);
-setIsTimerActive(true);
-setMeditationTime(0);
-};
-const stopMeditationTimer = () => {
-setIsTimerActive(false);
-setShowTimer(false);
-};
-
 const handleShare = () => {
 setShowShareSheet(true);
 };
@@ -228,19 +207,6 @@ data-ai-hint="cosmic portal galaxy"
 <div className="bg-[#28384a] backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/10">
 <div className="flex items-center justify-between mb-4">
 <h3 className="text-white font-semibold text-lg">Your Message</h3>
-<div className="flex items-center gap-3">
-{showTimer && (
-<div className="bg-cyan-500/20 px-3 py-1 rounded-full">
-<span className="text-cyan-400 text-sm font-mono">{formatTime(meditationTime)}</span>
-</div>
-)}
-<button
-onClick={showTimer ? stopMeditationTimer : startMeditationTimer}
-className="text-white/60 hover:text-cyan-400 transition-colors"
->
-<i className={`fas ${showTimer ? 'fa-stop' : 'fa-clock'} text-lg`}></i>
-</button>
-</div>
 </div>
 <div className="relative">
 {selectedImage && (
