@@ -401,7 +401,7 @@ className="w-12 h-12 rounded-full flex items-center justify-center transition-al
 { name: 'Healing', icon: 'fa-leaf', color: 'from-green-500 to-emerald-400' },
 { name: 'Guidance', icon: 'fa-compass', color: 'from-blue-500 to-cyan-400' },
 { name: 'Peace', icon: 'fa-dove', color: 'from-sky-500 to-blue-400' },
-{ name: 'Love', icon: 'fa-heart-circle', color: 'from-red-500 to-pink-400' },
+{ name: 'Love', icon: 'fa-heart', color: 'from-red-500 to-pink-400' },
 { name: 'Success', icon: 'fa-trophy', color: 'from-yellow-500 to-amber-400' },
 { name: 'Health', icon: 'fa-heartbeat', color: 'from-emerald-500 to-green-400' },
 { name: 'Wisdom', icon: 'fa-brain', color: 'from-indigo-500 to-purple-400' }
