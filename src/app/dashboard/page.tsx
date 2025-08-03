@@ -3,6 +3,7 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
@@ -21,6 +22,15 @@ const [formattedDate, setFormattedDate] = useState('');
 const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
 const [dataUrl, setDataUrl] = useState<string | null>(null);
 const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
+
+const searchParams = useSearchParams();
+
+useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'deep') {
+        setActiveTab('deep');
+    }
+}, [searchParams]);
 
 const mirrorWorkSteps = [
 {
@@ -1773,4 +1783,11 @@ Set Timer
 </div>
 );
 };
-export default App;
+
+const DashboardPage = () => (
+    <React.Suspense fallback={<div>Loading...</div>}>
+        <App />
+    </React.Suspense>
+)
+
+export default DashboardPage;

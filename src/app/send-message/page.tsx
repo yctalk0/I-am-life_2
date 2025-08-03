@@ -4,6 +4,7 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
 import { getImageUrl } from '@/lib/getImageUrl';
+import Link from 'next/link';
 
 const App: React.FC = () => {
 const [message, setMessage] = useState('');
@@ -139,9 +140,9 @@ return (
 {/* Navigation Bar */}
 <div className="fixed w-full top-0 z-50 bg-black/20 backdrop-blur-md border-b border-white/10">
 <div className="flex justify-between items-center px-4 py-4 mt-8">
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/e3af30db-a725-4df1-9761-6abb6f1887af" data-readdy="true" className="text-white hover:text-purple-300 transition-colors no-underline">
+<Link href="/dashboard?tab=deep" className="text-white hover:text-purple-300 transition-colors no-underline">
 <i className="fas fa-arrow-left text-xl"></i>
-</a>
+</Link>
 <h1 className="text-lg font-semibold text-white">Send Message to Universe</h1>
 <button className="text-white/60 hover:text-white transition-colors">
 <i className="fas fa-ellipsis-v text-xl"></i>
