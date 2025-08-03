@@ -9,7 +9,7 @@ import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
-import { toDataURL } from '@/lib/toDataUrl';
+import { toDataURL } from '@/lib/toDataURL';
 
 const App: React.FC = () => {
 const [currentStep, setCurrentStep] = useState(0);

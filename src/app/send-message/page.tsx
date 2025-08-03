@@ -5,6 +5,8 @@
 import React, { useState, useEffect } from 'react';
 import { getImageUrl } from '@/lib/getImageUrl';
 import Link from 'next/link';
+import ShareSheet from '@/components/share-sheet';
+import { generateMessageFromImage } from '@/ai/flows/generate-message-from-image';
 
 const App: React.FC = () => {
 const [message, setMessage] = useState('');
@@ -18,6 +20,9 @@ const [meditationTime, setMeditationTime] = useState(0);
 const [isTimerActive, setIsTimerActive] = useState(false);
 const [savedDrafts, setSavedDrafts] = useState<Array<{message: string; category: string; date: string}>>([]);
 const [selectedImage, setSelectedImage] = useState<string | null>(null);
+const [showShareSheet, setShowShareSheet] = useState(false);
+const [aiLoading, setAiLoading] = useState(false);
+
 const categories = [
 { name: 'Gratitude', icon: 'fa-heart', color: 'from-pink-500 to-rose-400' },
 { name: 'Desires', icon: 'fa-star', color: 'from-purple-500 to-indigo-400' },
@@ -47,6 +52,46 @@ const text = e.target.value;
 setMessage(text);
 setCharacterCount(text.length);
 };
+
+const handleAiSuggestion = async () => {
+    if (!selectedImage) {
+      const toast = document.createElement('div');
+      toast.className =
+        'fixed top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+      toast.textContent = 'Please upload an Image first';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('opacity-100'), 100);
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+      return;
+    }
+
+    setAiLoading(true);
+    try {
+      const result = await generateMessageFromImage({
+        imageUrl: selectedImage,
+        intention: selectedCategory,
+        prompt: message,
+      });
+      setMessage(result.message);
+    } catch (error) {
+      console.error('Error generating AI message:', error);
+      const toast = document.createElement('div');
+      toast.className =
+        'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+      toast.textContent = 'Failed to generate AI message.';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('opacity-100'), 100);
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
 const file = e.target.files?.[0];
 if (file) {
@@ -83,6 +128,14 @@ return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(
 };
 const sendToUniverse = () => {
 if (!message.trim() && !isRecording) return;
+
+const newDraft = {
+message: message,
+category: selectedCategory,
+date: new Date().toISOString()
+};
+setSavedDrafts([...savedDrafts, newDraft]);
+
 setShowSendAnimation(true);
 setTimeout(() => {
 setShowSendAnimation(false);
@@ -124,6 +177,10 @@ const stopMeditationTimer = () => {
 setIsTimerActive(false);
 setShowTimer(false);
 };
+
+const handleShare = () => {
+setShowShareSheet(true);
+};
 return (
 <div className="relative bg-gradient-to-br from-[#0f0f23] via-[#1a1a3a] to-[#2d1b69] min-h-screen text-white overflow-hidden">
 {/* Cosmic Background Elements */}
@@ -143,9 +200,9 @@ return (
 <Link href="/dashboard?tab=deep" className="text-white hover:text-purple-300 transition-colors no-underline">
 <i className="fas fa-arrow-left text-xl"></i>
 </Link>
-<h1 className="text-lg font-semibold text-white">Send Message to Universe</h1>
-<button className="text-white/60 hover:text-white transition-colors">
-<i className="fas fa-ellipsis-v text-xl"></i>
+<div className="text-lg font-semibold text-white">Send Message to Universe</div>
+<button onClick={handleShare} className="text-white/60 hover:text-white transition-colors">
+<i className="fas fa-share-alt text-xl"></i>
 </button>
 </div>
 </div>
@@ -205,7 +262,7 @@ rows={6}
 {characterCount} characters
 </div>
 </div>
-{/* Voice Recording */}
+{/* Action Buttons */}
 <div className="mt-4 flex items-center justify-center">
 <div className="flex items-center gap-3">
 <input
@@ -218,6 +275,7 @@ id="imageUpload"
 <label
 htmlFor="imageUpload"
 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
+title="Upload Image"
 >
 <i className="fas fa-image text-white"></i>
 </label>
@@ -236,63 +294,17 @@ setTimeout(() => toast.remove(), 300);
 return;
 }
 const messages = {
-'Gratitude': [
-"I am deeply grateful for all the blessings that surround me. Each moment is a gift.",
-"Thank you, Universe, for the abundance that flows into my life effortlessly.",
-"My heart is full of gratitude for the love, joy, and peace that fills my days.",
-"I appreciate all the lessons and growth opportunities that come my way."
-],
-'Desires': [
-"I am attracting my deepest desires with perfect timing and divine grace.",
-"The Universe is orchestrating everything for my highest good.",
-"I am worthy of receiving all that I desire. Everything is aligning perfectly.",
-"My dreams are manifesting in ways beyond my imagination."
-],
-'Healing': [
-"Divine healing energy flows through every cell of my being.",
-"I release all that no longer serves me and welcome complete healing.",
-"My body, mind, and spirit are in perfect harmony and balance.",
-"I am surrounded by healing light that transforms everything."
-],
-'Guidance': [
-"I trust in the Universe's perfect guidance for my journey.",
-"Divine wisdom flows through me, guiding every step I take.",
-"I am open to receiving signs and synchronicities from the Universe.",
-"The path ahead is clear and divinely guided."
-],
-'Peace': [
-"Inner peace flows through me like a gentle stream.",
-"I choose peace in every moment and every situation.",
-"Tranquility surrounds me and fills my entire being.",
-"I am a beacon of peace in all circumstances."
-],
-'Love': [
-"I am a magnet for divine love and beautiful relationships.",
-"Love flows through me and touches everyone I meet.",
-"My heart is open to giving and receiving love.",
-"I am surrounded by loving energy in all forms."
-],
-'Success': [
-"I am aligned with the energy of success and abundance.",
-"Every step I take leads me closer to my goals.",
-"Success flows to me naturally and effortlessly.",
-"I am worthy of all the success that comes my way."
-],
-'Health': [
-"My body is a temple of vibrant health and vitality.",
-"Every breath fills me with renewed energy and strength.",
-"I am becoming healthier and stronger each day.",
-"Perfect health is my natural state of being."
-],
-'Wisdom': [
-"I am connected to infinite wisdom and knowledge.",
-"Divine insights flow to me at the perfect time.",
-"My intuition guides me to make wise choices.",
-"I access deep wisdom in every situation."
-]
+'Gratitude': "I am deeply grateful for all the blessings that surround me. Each moment is a gift.",
+'Desires': "I am attracting my deepest desires with perfect timing and divine grace.",
+'Healing': "Divine healing energy flows through every cell of my being.",
+'Guidance': "I trust in the Universe's perfect guidance for my journey.",
+'Peace': "Inner peace flows through me like a gentle stream.",
+'Love': "I am a magnet for divine love and beautiful relationships.",
+'Success': "I am aligned with the energy of success and abundance.",
+'Health': "My body is a temple of vibrant health and vitality.",
+'Wisdom': "I am connected to infinite wisdom and knowledge."
 };
-const categoryMessages = messages[selectedCategory as keyof typeof messages];
-const randomMessage = categoryMessages[Math.floor(Math.random() * categoryMessages.length)];
+const randomMessage = messages[selectedCategory as keyof typeof messages] || "I am open to the universe's guidance.";
 setMessage(randomMessage);
 const toast = document.createElement('div');
 toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -305,92 +317,24 @@ setTimeout(() => toast.remove(), 300);
 }, 2000);
 }}
 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
+title="Reload Message"
 >
 <i className="fas fa-sync-alt text-white"></i>
 </button>
 <button
-onClick={() => {
-if (!selectedCategory) {
-const toast = document.createElement('div');
-toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-toast.textContent = 'Please select an intention first';
-document.body.appendChild(toast);
-setTimeout(() => toast.classList.add('opacity-100'), 100);
-setTimeout(() => {
-toast.classList.remove('opacity-100');
-setTimeout(() => toast.remove(), 300);
-}, 2000);
-return;
-}
-let generatedMessage = '';
-switch (selectedCategory) {
-case 'Gratitude':
-generatedMessage = selectedImage
-? "I am deeply grateful for the beautiful manifestation of this in my life. Thank you, Universe, for bringing such abundance and joy through this blessing."
-: "I am filled with profound gratitude for all the blessings in my life. Thank you, Universe, for your constant support and guidance.";
-break;
-case 'Desires':
-generatedMessage = selectedImage
-? "I am manifesting this into my reality. I can feel the joy and excitement of having this in my life. The Universe is aligning all circumstances to bring this to me at the perfect time."
-: "I am open to receiving all the abundance the Universe has in store for me. My desires are manifesting in divine timing.";
-break;
-case 'Healing':
-generatedMessage = selectedImage
-? "I send healing energy to this situation. Divine light surrounds and transforms everything, bringing perfect harmony and balance."
-: "I am surrounded by healing energy. Every cell in my body is filled with divine light and vitality.";
-break;
-case 'Guidance':
-generatedMessage = selectedImage
-? "Universe, please guide me in this journey. Show me the signs and synchronicities that will lead me to the highest good."
-: "I trust in the Universe's guidance. Every step I take is divinely guided and protected.";
-break;
-case 'Peace':
-generatedMessage = selectedImage
-? "I choose peace in this situation. Divine tranquility flows through every aspect, bringing harmony and balance."
-: "Peace flows through me like a gentle river. I am calm, centered, and at peace with all that is.";
-break;
-case 'Love':
-generatedMessage = selectedImage
-? "I open my heart to give and receive love fully. This situation is blessed with pure, unconditional love."
-: "I am a magnet for love. Divine love flows through me and touches everything in my life.";
-break;
-case 'Success':
-generatedMessage = selectedImage
-? "I am successfully manifesting this goal. Every step I take brings me closer to this achievement."
-: "I am aligned with the energy of success. Everything I touch transforms into success.";
-break;
-case 'Health':
-generatedMessage = selectedImage
-? "I envision perfect health and vitality flowing through this situation. Divine healing energy transforms everything."
-: "My body is a temple of divine health and vitality. I am becoming healthier and stronger each day.";
-break;
-case 'Wisdom':
-generatedMessage = selectedImage
-? "I seek divine wisdom in understanding this situation. Universal intelligence guides me to the perfect solution."
-: "I am connected to infinite wisdom. Divine knowledge flows through me effortlessly.";
-break;
-default:
-generatedMessage = "I am aligned with the Universe's infinite wisdom and love.";
-}
-setMessage(generatedMessage);
-const toast = document.createElement('div');
-toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-toast.textContent = 'Message generated based on your intention';
-document.body.appendChild(toast);
-setTimeout(() => toast.classList.add('opacity-100'), 100);
-setTimeout(() => {
-toast.classList.remove('opacity-100');
-setTimeout(() => toast.remove(), 300);
-}, 2000);
-}}
-className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
+onClick={handleAiSuggestion}
+disabled={aiLoading}
+className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+title="AI Suggestion"
 >
+{aiLoading ? (
+<div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+) : (
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
 <path d="M12 2L9.40002 9.40002L2 12L9.40002 14.6L12 22L14.6 14.6L22 12L14.6 9.40002L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
 </svg>
+)}
 </button>
-</div>
-<div className="flex items-center gap-2">
 </div>
 </div>
 </div>
@@ -448,47 +392,20 @@ selectedCategory === category.name
 </div>
 <button
 onClick={() => {
-if (!message.trim()) {
-const toast = document.createElement('div');
-toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-toast.textContent = 'Please enter a message first';
-document.body.appendChild(toast);
-setTimeout(() => toast.classList.add('opacity-100'), 100);
-setTimeout(() => {
-toast.classList.remove('opacity-100');
-setTimeout(() => toast.remove(), 300);
-}, 2000);
-return;
-}
-const newDraft = {
-message: message,
-category: selectedCategory,
-date: new Date().toISOString()
-};
-setSavedDrafts([...savedDrafts, newDraft]);
-const toast = document.createElement('div');
-toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-toast.textContent = 'Message saved successfully';
-document.body.appendChild(toast);
-setTimeout(() => toast.classList.add('opacity-100'), 100);
-setTimeout(() => {
-toast.classList.remove('opacity-100');
-setTimeout(() => toast.remove(), 300);
-}, 2000);
 const modal = document.createElement('div');
 modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 modal.innerHTML = `
 <div class="bg-[#1a2634] rounded-2xl w-full max-w-md overflow-hidden">
 <div class="p-6">
 <div class="flex items-center justify-between mb-6">
-<h3 class="text-xl font-semibold text-white">Saved Drafts</h3>
+<h3 class="text-xl font-semibold text-white">Previous Messages</h3>
 <button id="closeDraftsModal" class="text-white/60 hover:text-white">
 <i class="fas fa-times text-xl"></i>
 </button>
 </div>
 <div class="space-y-4 max-h-[60vh] overflow-y-auto">
 ${savedDrafts.length === 0 ?
-'<p class="text-white/60 text-center py-8">No saved drafts yet</p>' :
+'<p class="text-white/60 text-center py-8">No sent messages yet</p>' :
 savedDrafts.map(draft => `
 <div class="bg-white/5 rounded-xl p-4 border border-white/10">
 <div class="flex items-center justify-between mb-2">
@@ -673,6 +590,14 @@ message.trim() || isRecording
 </div>
 </div>
 </div>
+)}
+{showShareSheet && (
+<ShareSheet
+isOpen={showShareSheet}
+onClose={() => setShowShareSheet(false)}
+imageUrl={selectedImage || getImageUrl('deep-affirm', '11_send_message_card.jpg')}
+affirmationText={message}
+/>
 )}
 </div>
 );
