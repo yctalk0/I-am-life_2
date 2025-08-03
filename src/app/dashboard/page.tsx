@@ -1133,7 +1133,7 @@ Health Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'manifesting-abundance.jpg')}
+src={getImageUrl('deep-affirm', '2_wealth.jpg')}
 alt="Wealth Flow"
 className="w-full h-full object-cover"
 data-ai-hint="golden coins"
