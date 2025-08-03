@@ -153,7 +153,7 @@ return (
 {/* Cosmic Header */}
 <div className="relative h-48 rounded-2xl overflow-hidden mb-8">
 <img
-src={getImageUrl('send-message')}
+src={getImageUrl('deep-affirm', '11_send_message_card.jpg')}
 alt="Cosmic Universe"
 className="w-full h-full object-cover"
 data-ai-hint="cosmic portal galaxy"
