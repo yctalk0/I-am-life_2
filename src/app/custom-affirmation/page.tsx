@@ -187,7 +187,7 @@ canAddMore
 <img
 src="/car.jpg"
 alt="Affirmation visual"
-className="w-full h-full object-contain"
+className="w-full h-full object-cover"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 </div>
