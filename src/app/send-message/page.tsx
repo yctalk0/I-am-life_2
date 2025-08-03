@@ -385,7 +385,75 @@ setTimeout(() => toast.remove(), 300);
 }}
 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
 >
-<i className="fas fa-magic text-white"></i>
+<svg
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  className="text-white"
+>
+  <path
+    d="M12 2C8.686 2 6 4.686 6 8C6 10.21 7.21 12.43 9 13.71L9 16C9 17.104 9.896 18 11 18H13C14.104 18 15 17.104 15 16V13.71C16.79 12.43 18 10.21 18 8C18 4.686 15.314 2 12 2Z"
+    fill="currentColor"
+  />
+  <path
+    d="M9 20C9 21.104 9.896 22 11 22H13C14.104 22 15 21.104 15 20H9Z"
+    fill="currentColor"
+  />
+  <path
+    d="M12 5.5L11.5 7L10 7.5L11.5 8L12 9.5L12.5 8L14 7.5L12.5 7L12 5.5Z"
+    fill="#1a1a3a"
+  >
+    <animate
+      attributeName="fill"
+      values="#1a1a3a; #fff; #1a1a3a"
+      dur="2s"
+      repeatCount="indefinite"
+    />
+  </path>
+  <text
+    x="12"
+    y="11.5"
+    fontFamily="Arial, Helvetica, sans-serif"
+    fontSize="3.5"
+    fontWeight="bold"
+    textAnchor="middle"
+    fill="#1a1a3a"
+  >
+    AI
+  </text>
+  <path
+    d="M4 8L2 8"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+  />
+  <path
+    d="M20 8L22 8"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+  />
+  <path
+    d="M12 1L12 3"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+  />
+  <path
+    d="M6.34281 3.65689L7.75702 5.0711"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+  />
+  <path
+    d="M17.6569 5.0711L16.2427 3.65689"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+  />
+</svg>
 </button>
 </div>
 <div className="flex items-center gap-2">
