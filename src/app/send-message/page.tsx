@@ -305,7 +305,7 @@ setTimeout(() => toast.remove(), 300);
 }}
 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
 >
-<i className="fas fa-sync-alt text-white"></i>
+<i className="fas fa-magic text-white"></i>
 </button>
 <button
 onClick={() => {
