@@ -385,38 +385,8 @@ setTimeout(() => toast.remove(), 300);
 }}
 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 !rounded-button bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
 >
-<svg
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  xmlns="http://www.w3.org/2000/svg"
-  className="text-white"
->
-  <path
-    d="M19.5 12.5C19.5 13.6 19.3 14.7 18.8 15.6C18.4 16.5 17.7 17.3 16.9 17.9L16.5 18.1L16.4 18.6C16.3 19.1 16.2 19.6 16 20C15.8 20.4 15.5 20.8 15.2 21.1C14.9 21.4 14.5 21.7 14.1 21.9C13.7 22.1 13.2 22.2 12.7 22.3L12 22.5L11.3 22.3C10.8 22.2 10.3 22.1 9.9 21.9C9.5 21.7 9.1 21.4 8.8 21.1C8.5 20.8 8.2 20.4 8 20C7.8 19.6 7.7 19.1 7.6 18.6L7.5 18.1L7.1 17.9C6.3 17.3 5.6 16.5 5.2 15.6C4.7 14.7 4.5 13.6 4.5 12.5C4.5 10.2 5.4 8.1 7.1 6.4C8.8 4.7 10.9 3.8 13.2 3.8L13.5 3.8C14.3 2.8 15.3 2 16.5 1.5C16.8 1.4 17.1 1.3 17.4 1.3C17.7 1.3 18 1.4 18.2 1.5C18.5 1.7 18.7 1.8 18.9 2.1C19.1 2.3 19.2 2.6 19.2 2.9C19.2 3.3 19.1 3.8 18.9 4.2C18.7 4.6 18.4 5 18.1 5.3C18.5 5.3 18.8 5.4 19.1 5.6C19.4 5.8 19.7 6.1 19.9 6.4C20.1 6.7 20.3 7.1 20.4 7.5C20.5 7.9 20.5 8.3 20.5 8.7L20.4 9.1C20.2 10.3 19.8 11.5 19.1 12.4L19.5 12.5Z"
-    fill="currentColor"
-    stroke="currentColor"
-    strokeWidth="1.5"
-  />
-  <path
-    d="M17 4.5L16 4.5"
-    stroke="#a78bfa"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-  />
-  <path
-    d="M15 2.5L14 2.5"
-    stroke="#a78bfa"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-  />
-  <path
-    d="M20 7.5L21 7.5"
-    stroke="#a78bfa"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-  />
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
+<path d="M12 2L9.40002 9.40002L2 12L9.40002 14.6L12 22L14.6 14.6L22 12L14.6 9.40002L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
 </svg>
 </button>
 </div>
