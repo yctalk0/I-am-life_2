@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
+import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, getAffirmation } from '@/lib/notifications';
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
@@ -101,39 +101,8 @@ const Page: React.FC = () => {
   };
 
   const getNewAffirmation = () => {
-    let affirmations: string[] = [];
-    let currentCategoryKey: string | null = null;
-  
-    if (selectedTopic) {
-      const topicData = allTopics.find(t => t.name === selectedTopic);
-      if (topicData?.affirmations) {
-        affirmations = topicData.affirmations;
-        currentCategoryKey = `used_${selectedTopic}_affirmations`;
-      }
-    } else if (selectedMood !== -1) {
-      const moodLabel = moods[selectedMood]?.label;
-      if (moodLabel) {
-        affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations] || [];
-        currentCategoryKey = `used_${moodLabel}_affirmations`;
-      }
-    }
-  
-    if (!affirmations || affirmations.length === 0 || !currentCategoryKey) {
-      updateAffirmation("Select a mood or topic to receive your daily affirmation.");
-      return;
-    }
-  
-    const usedAffirmations = JSON.parse(localStorage.getItem(currentCategoryKey) || '[]');
-    let availableAffirmations = affirmations.filter(aff => !usedAffirmations.includes(aff));
-  
-    if (availableAffirmations.length === 0) {
-      localStorage.setItem(currentCategoryKey, '[]');
-      availableAffirmations = affirmations;
-    }
-  
-    const newAffirmation = availableAffirmations[Math.floor(Math.random() * availableAffirmations.length)];
-    const updatedUsedAffirmations = [...usedAffirmations, newAffirmation];
-    localStorage.setItem(currentCategoryKey, JSON.stringify(updatedUsedAffirmations));
+    const currentMoodLabel = selectedMood !== -1 ? moods[selectedMood]?.label : null;
+    const newAffirmation = getAffirmation(selectedTopic, currentMoodLabel);
     updateAffirmation(newAffirmation);
   };
   
@@ -149,7 +118,7 @@ const Page: React.FC = () => {
   useEffect(() => {
     const notificationSentKey = `notification_sent_initial`;
     if (sessionStorage.getItem(notificationSentKey)) {
-      return;
+      // return;
     }
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -189,34 +158,43 @@ const Page: React.FC = () => {
     if (storedScheduleType) {
       setScheduleType(storedScheduleType);
     }
-    const storedAffirmation = localStorage.getItem('dailyAffirmation');
-    if (storedAffirmation) {
-      setCurrentAffirmation(storedAffirmation);
-    } else {
-      const happyAffirmations = moodAffirmations['Happy'];
-      const randomAffirmation = happyAffirmations[Math.floor(Math.random() * happyAffirmations.length)];
-      updateAffirmation(randomAffirmation);
-    }
-
-    const storedMood = localStorage.getItem('currentMood');
+    
     const storedTopic = localStorage.getItem('selectedTopic');
+    const storedMood = localStorage.getItem('currentMood');
+
+    let affirmationToSet = localStorage.getItem('dailyAffirmation');
 
     if (storedTopic) {
         setSelectedTopic(storedTopic);
         setSelectedMood(-1);
+        if (!affirmationToSet) {
+          affirmationToSet = getAffirmation(storedTopic, null);
+        }
     } else if (storedMood) {
         const moodIndex = moods.findIndex(m => m.label === storedMood);
         if (moodIndex !== -1) {
             setSelectedMood(moodIndex);
         }
+        if (!affirmationToSet) {
+          affirmationToSet = getAffirmation(null, storedMood);
+        }
     } else {
         // Default to happy if nothing is set
         setSelectedMood(0);
         localStorage.setItem('currentMood', 'Happy');
+        if (!affirmationToSet) {
+          affirmationToSet = getAffirmation(null, 'Happy');
+        }
     }
 
-    if (storedAffirmation) {
-      applyNotificationSchedule(storedAffirmation, storedScheduleType || 'random', updateAffirmation, storedTopic, storedMood, true);
+    if (affirmationToSet) {
+        updateAffirmation(affirmationToSet);
+    } else {
+        updateAffirmation("Select a mood to receive your daily affirmation.");
+    }
+    
+    if (affirmationToSet) {
+      applyNotificationSchedule(affirmationToSet, storedScheduleType || 'random', updateAffirmation, storedTopic, storedMood, true);
       sessionStorage.setItem(notificationSentKey, 'true');
     }
 
@@ -279,7 +257,7 @@ const Page: React.FC = () => {
       const moodLabel = moods[index].label;
       const notificationSentKey = `notification_sent_${moodLabel}`;
       if (sessionStorage.getItem(notificationSentKey)) {
-        return;
+        // return;
       }
 
       setSelectedMood(index);
@@ -287,19 +265,16 @@ const Page: React.FC = () => {
       localStorage.setItem('currentMood', moodLabel);
       localStorage.removeItem('selectedTopic');
       
-      const affirmations = moodAffirmations[moodLabel as keyof typeof moodAffirmations] || [];
-      if (affirmations.length > 0) {
-        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-        updateAffirmation(newAffirmation);
+      const newAffirmation = getAffirmation(null, moodLabel);
+      updateAffirmation(newAffirmation);
 
-        if (debounceTimeoutRef.current) {
-            clearTimeout(debounceTimeoutRef.current);
-        }
-        debounceTimeoutRef.current = setTimeout(() => {
-            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
-            sessionStorage.setItem(notificationSentKey, 'true');
-        }, 15000);
+      if (debounceTimeoutRef.current) {
+          clearTimeout(debounceTimeoutRef.current);
       }
+      debounceTimeoutRef.current = setTimeout(() => {
+          applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
+          sessionStorage.setItem(notificationSentKey, 'true');
+      }, 15000);
     }
   };
 
@@ -499,7 +474,7 @@ const Page: React.FC = () => {
                   textShadow: 'rgb(0, 0, 0) 1px 1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px -1px 0px'
                 }}
               >
-                {currentAffirmation || "Select a mood to receive your daily affirmation"}
+                {currentAffirmation}
               </p>
             <button
               onClick={handleNewAffirmationClick}
