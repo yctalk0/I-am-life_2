@@ -1157,7 +1157,7 @@ Wealth Affirmation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'mindful-breathing.jpg')}
+src={getImageUrl('deep-affirm', '3_breathing.jpg')}
 alt="Breathing Flow"
 className="w-full h-full object-cover"
 data-ai-hint="breathing visualization"
@@ -1181,7 +1181,7 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'peaceful-night.jpg')}
+src={getImageUrl('deep-affirm', '4_night.jpg')}
 alt="Night Sound Flow"
 className="w-full h-full object-cover"
 data-ai-hint="night sky"
@@ -1205,7 +1205,7 @@ Browse Tracks
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'self-love-mirror.jpg')}
+src={getImageUrl('deep-affirm', '5_mirror.jpg')}
 alt="Mirror Work Flow"
 className="w-full h-full object-cover"
 data-ai-hint="mirror reflection"
@@ -1229,7 +1229,7 @@ Start Exercise
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'vibrational-healing.jpg')}
+src={getImageUrl('deep-affirm', '6_sound.jpg')}
 alt="Sound Healing Flow"
 className="w-full h-full object-cover"
 data-ai-hint="sound waves"
@@ -1253,7 +1253,7 @@ Browse Tracks
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'chakra-alignment.jpg')}
+src={getImageUrl('deep-affirm', '7_chakra.jpg')}
 alt="Chakra Meditation"
 className="w-full h-full object-cover"
 data-ai-hint="chakra meditation"
@@ -1277,7 +1277,7 @@ Start Meditation
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'cosmic-energy.jpg')}
+src={getImageUrl('deep-affirm', '8_planetory.jpg')}
 alt="Planetary Tracks"
 className="w-full h-full object-cover"
 data-ai-hint="planetary space"
@@ -1301,7 +1301,7 @@ Explore Frequencies
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'universal-message.jpg')}
+src={getImageUrl('deep-affirm', '10_send_message.jpg')}
 alt="Send Message to Universe"
 className="w-full h-full object-cover"
 data-ai-hint="galaxy nebula"
@@ -1325,7 +1325,7 @@ Write Message
 <div className="bg-[#2a3844] rounded-xl overflow-hidden">
 <div className="relative h-40">
 <img
-src={getImageUrl('deep-affirm', 'creative-journaling.jpg')}
+src={getImageUrl('deep-affirm', '9_custom.jpg')}
 alt="Custom Affirmation"
 className="w-full h-full object-cover"
 data-ai-hint="pen writing"
