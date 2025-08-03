@@ -1107,7 +1107,7 @@ Get Detailed Analysis
 <div className="grid grid-cols-2 gap-4">
 {/* Health Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '1_health.jpg')}
 alt="Health Flow"
@@ -1131,7 +1131,7 @@ Health Affirmation
 </div>
 {/* Wealth Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '2_wealth.jpg')}
 alt="Wealth Flow"
@@ -1155,7 +1155,7 @@ Wealth Affirmation
 </div>
 {/* Breathing Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '3_breathing.jpg')}
 alt="Breathing Flow"
@@ -1179,7 +1179,7 @@ Start Exercise
 </div>
 {/* Night Sound Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '4_night.jpg')}
 alt="Night Sound Flow"
@@ -1203,7 +1203,7 @@ Browse Tracks
 </div>
 {/* Mirror Work Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '5_mirror.jpg')}
 alt="Mirror Work Flow"
@@ -1227,7 +1227,7 @@ Start Exercise
 </div>
 {/* Sound Healing Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '6_sound.jpg')}
 alt="Sound Healing Flow"
@@ -1251,7 +1251,7 @@ Browse Tracks
 </div>
 {/* Chakra Meditation Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '7_chakra.jpg')}
 alt="Chakra Meditation"
@@ -1275,7 +1275,7 @@ Start Meditation
 </div>
 {/* Planetary Tracks Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '8_planetory.jpg')}
 alt="Planetary Tracks"
@@ -1299,7 +1299,7 @@ Explore Frequencies
 </div>
 {/* Send Message to Universe Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '10_send_message.jpg')}
 alt="Send Message to Universe"
@@ -1323,7 +1323,7 @@ Write Message
 </div>
 {/* Custom Affirmation Card */}
 <div className="bg-[#2a3844] rounded-lg overflow-hidden">
-<div className="relative h-40">
+<div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '9_custom.jpg')}
 alt="Custom Affirmation"
