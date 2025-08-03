@@ -118,7 +118,7 @@ clearInterval(sessionTimer);
 setIsSessionActive(false);
 // Show completion message
 const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50 opacity-0 transition-opacity duration-300';
+messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
 messageElement.textContent = 'Mirror work session completed! Great job!';
 document.body.appendChild(messageElement);
 window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -377,7 +377,7 @@ const handleSelection = (type: 'mood' | 'topic', value: string) => {
         updateAffirmation(newAffirmation);
 
         const messageElement = document.createElement('div');
-        messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50 opacity-0 transition-opacity duration-300';
+        messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
         messageElement.textContent = `New ${value} affirmation generated!`;
         document.body.appendChild(messageElement);
         window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -443,7 +443,7 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 const handleSaveSettings = () => {
     applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood, false);
     const messageElement = document.createElement('div');
-    messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50 opacity-0 transition-opacity duration-300';
+    messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Your setting has been successfully saved';
     document.body.appendChild(messageElement);
     window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -578,7 +578,7 @@ style={{width: `${(currentStep / (mirrorWorkSteps.length - 1)) * 100}%`}}
 </div>
 {/* Step Content */}
 <div id="step-content" className="mb-8">
-<div className="bg-[#2a3844] rounded-lg p-4 mb-4">
+<div className="bg-[#2a3844] rounded-md p-4 mb-4">
 <div className="flex items-center gap-3 mb-3">
 <div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
 <i className={`fas ${mirrorWorkSteps[currentStep].icon} text-[#00ffcc]`}></i>
@@ -600,7 +600,7 @@ style={{width: `${(currentStep / (mirrorWorkSteps.length - 1)) * 100}%`}}
 <button
 id="prev-step-btn"
 onClick={() => navigateStep('prev')}
-className={`flex-1 py-3 bg-[#2a3844] text-white rounded-lg font-medium hover:bg-[#2a3844]/80 !rounded-button ${
+className={`flex-1 py-3 bg-[#2a3844] text-white rounded-md font-medium hover:bg-[#2a3844]/80 !rounded-button ${
 currentStep === 0 ? 'invisible' : ''
 }`}
 >
@@ -616,7 +616,7 @@ endSession();
 navigateStep('next');
 }
 }}
-className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button"
+className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button"
 >
 {currentStep === mirrorWorkSteps.length - 1 ? 'Complete' : 'Next'}
 </button>
@@ -630,7 +630,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:
 <p className="text-sm text-white">{formattedDate}</p>
 </div>
 {/* Daily Affirmation Card */}
-<div className="bg-[#2a3844] rounded-lg shadow-sm overflow-hidden mb-6 flex flex-col">
+<div className="bg-[#2a3844] rounded-md shadow-sm overflow-hidden mb-6 flex flex-col">
     <div className="relative h-48 overflow-hidden">
         {backgroundImage && (
             <img
@@ -658,7 +658,7 @@ className="flex-1 py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:
                     onClick={() => {
                         setIsBookmarked(!isBookmarked);
                         const messageElement = document.createElement('div');
-                        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50 opacity-0 transition-opacity duration-300';
+                        messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
                         messageElement.textContent = isBookmarked ? 'Bookmark removed' : 'Affirmation bookmarked';
                         document.body.appendChild(messageElement);
                         window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -713,7 +713,7 @@ Deep Affirm
 {activeTab === 'auto' ? (
 <>
 {/* Active Notification Theme */}
-<div className="bg-[#2a3844] rounded-lg p-4 shadow-sm mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 shadow-sm mb-6">
 <div className="flex items-center justify-between mb-3">
 <h3 className="text-white font-medium">Active Notification Theme</h3>
 <span className="text-[#00ffcc] text-sm px-2 py-0.5 rounded-full bg-[#00ffcc]/10">Active</span>
@@ -795,7 +795,7 @@ selectedTopic === topic.name
 </div>
 )}
 {/* Schedule Settings */}
-<div className="bg-[#2a3844] rounded-lg p-4 shadow-sm mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 shadow-sm mb-6">
 <h3 className="text-white font-medium mb-3">Schedule Settings</h3>
 <div className="mb-4">
 <label className="block text-sm text-white font-bold mb-1">Frequency</label>
@@ -841,7 +841,7 @@ Save Settings
 </button>
 </div>
 {/* Numerology Prediction Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden shadow-sm mb-6">
+<div className="bg-[#2a3844] rounded-md overflow-hidden shadow-sm mb-6">
 <div className="relative h-40">
 <img
 src={getImageUrl('daily-numerology', '1_daily_numerology.jpg')}
@@ -908,7 +908,7 @@ onClick={() => {
 const numerologyModal = document.createElement('div');
 numerologyModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 numerologyModal.innerHTML = `
-<div class="bg-[#1a2634] rounded-lg w-full max-w-md max-h-[90vh] overflow-hidden">
+<div class="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
 <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 className="text-xl font-medium text-white">Your Numerology Report</h3>
 <button id="close-numerology-modal" class="text-white/60 hover:text-white">
@@ -917,7 +917,7 @@ numerologyModal.innerHTML = `
 </div>
 <div className="p-4 overflow-y-auto max-h-[70vh]">
 <!-- Birth Date Analysis -->
-<div class="bg-[#2a3844] rounded-lg p-4 mb-6">
+<div class="bg-[#2a3844] rounded-md p-4 mb-6">
 <div class="flex items-center gap-3 mb-4">
 <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
 <i className="fas fa-calendar-alt text-purple-500"></i>
@@ -947,7 +947,7 @@ numerologyModal.innerHTML = `
 </div>
 </div>
 <!-- Life Path Number -->
-<div className="bg-[#2a3844] rounded-lg p-4 mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 mb-6">
 <h4 className="text-white font-medium mb-3">Life Path Number 7</h4>
 <p className="text-white/70 text-sm mb-4">
 As a Life Path 7, you are the seeker of truth and wisdom. Your analytical mind and spiritual inclination make you an excellent researcher and philosopher.
@@ -973,7 +973,7 @@ As a Life Path 7, you are the seeker of truth and wisdom. Your analytical mind a
 </div>
 </div>
 <!-- Expression Number -->
-<div className="bg-[#2a3844] rounded-lg p-4 mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 mb-6">
 <h4 className="text-white font-medium mb-3">Expression Number 4</h4>
 <p className="text-white/70 text-sm mb-4">
 Your Expression Number 4 reveals your natural abilities in organization and building solid foundations. You are practical, reliable, and have a strong work ethic.
@@ -991,7 +991,7 @@ Your Expression Number 4 reveals your natural abilities in organization and buil
 </div>
 </div>
 <!-- Soul Urge Number -->
-<div className="bg-[#2a3844] rounded-lg p-4 mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 mb-6">
 <h4 className="text-white font-medium mb-3">Soul Urge Number 9</h4>
 <p className="text-white/70 text-sm mb-4">
 With Soul Urge Number 9, you have a deep desire to serve humanity. You are compassionate, selfless, and naturally drawn to humanitarian causes.
@@ -1007,7 +1007,7 @@ With Soul Urge Number 9, you have a deep desire to serve humanity. You are compa
 </div>
 </div>
 <!-- Personality Number -->
-<div className="bg-[#2a3844] rounded-lg p-4 mb-6">
+<div className="bg-[#2a3844] rounded-md p-4 mb-6">
 <h4 className="text-white font-medium mb-3">Personality Number 5</h4>
 <p className="text-white/70 text-sm mb-4">
 Your Personality Number 5 shows that you appear adventurous and adaptable to others. You have a magnetic personality that attracts diverse experiences and people.
@@ -1025,7 +1025,7 @@ Your Personality Number 5 shows that you appear adventurous and adaptable to oth
 </div>
 </div>
 <!-- Recommendations -->
-<div className="bg-[#2a3844] rounded-lg p-4">
+<div className="bg-[#2a3844] rounded-md p-4">
 <h4 className="text-white font-medium mb-3">Personal Recommendations</h4>
 <div className="space-y-3">
 <div className="bg-[#1a2634] rounded-md p-3">
@@ -1106,7 +1106,7 @@ Get Detailed Analysis
 {/* Custom Flows */}
 <div className="grid grid-cols-2 gap-4">
 {/* Health Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '1_health.jpg')}
@@ -1124,13 +1124,13 @@ data-ai-hint="healing energy"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Health Affirmation
 </button>
 </div>
 </div>
 {/* Wealth Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '2_wealth.jpg')}
@@ -1148,13 +1148,13 @@ data-ai-hint="golden coins"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Wealth Affirmation
 </button>
 </div>
 </div>
 {/* Breathing Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '3_breathing.jpg')}
@@ -1172,13 +1172,13 @@ data-ai-hint="breathing visualization"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Exercise
 </button>
 </div>
 </div>
 {/* Night Sound Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '4_night.jpg')}
@@ -1196,13 +1196,13 @@ data-ai-hint="night sky"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Browse Tracks
 </button>
 </div>
 </div>
 {/* Mirror Work Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '5_mirror.jpg')}
@@ -1220,13 +1220,13 @@ data-ai-hint="mirror reflection"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Exercise
 </button>
 </div>
 </div>
 {/* Sound Healing Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '6_sound.jpg')}
@@ -1244,13 +1244,13 @@ data-ai-hint="sound waves"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Browse Tracks
 </button>
 </div>
 </div>
 {/* Chakra Meditation Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '7_chakra.jpg')}
@@ -1268,13 +1268,13 @@ data-ai-hint="chakra meditation"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Meditation
 </button>
 </div>
 </div>
 {/* Planetary Tracks Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '8_planetory.jpg')}
@@ -1292,13 +1292,13 @@ data-ai-hint="planetary space"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Explore Frequencies
 </button>
 </div>
 </div>
 {/* Send Message to Universe Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '10_send_message.jpg')}
@@ -1316,13 +1316,15 @@ data-ai-hint="galaxy nebula"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<Link href="/send-message" className="w-full no-underline">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Write Message
 </button>
+</Link>
 </div>
 </div>
 {/* Custom Affirmation Card */}
-<div className="bg-[#2a3844] rounded-lg overflow-hidden">
+<div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
 src={getImageUrl('deep-affirm', '9_custom.jpg')}
@@ -1340,7 +1342,7 @@ data-ai-hint="pen writing"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+<button className="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Create New
 </button>
 </div>
@@ -1361,7 +1363,7 @@ affirmationText={dailyAffirmation}
 {/* Sound Healing Modal */}
 {showSoundModal && (
 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-lg w-full max-w-md max-h-[90vh] overflow-hidden">
+<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
 <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 className="text-xl font-medium text-white">Sound Healing</h3>
 <button
@@ -1400,7 +1402,7 @@ selectedCategory === category
 {category.tracks.map((track: any) => (
 <div
 key={track.id}
-className="bg-[#2a3844] rounded-lg p-4 cursor-pointer hover:bg-[#2a3844]/80"
+className="bg-[#2a3844] rounded-md p-4 cursor-pointer hover:bg-[#2a3844]/80"
 onClick={() => {
 setCurrentTrack(track);
 setShowPlayer(true);
@@ -1436,7 +1438,7 @@ className="w-16 h-16 rounded-md object-cover"
 {/* Message Templates Modal */}
 {showTemplatesModal && (
 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-lg w-full max-w-md max-h-[90vh] overflow-hidden">
+<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
 <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 className="text-xl font-medium text-white">Message Templates</h3>
 <button
@@ -1454,7 +1456,7 @@ type="text"
 value={templateSearchQuery}
 onChange={(e) => setTemplateSearchQuery(e.target.value)}
 placeholder="Search templates..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-lg py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
+className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-md py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
 />
 <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40"></i>
 </div>
@@ -1483,7 +1485,7 @@ templateCategory === category
 {category.templates.map((template) => (
 <div
 key={template.id}
-className="bg-[#2a3844] rounded-lg p-4 cursor-pointer hover:bg-[#2a3844]/80"
+className="bg-[#2a3844] rounded-md p-4 cursor-pointer hover:bg-[#2a3844]/80"
 onClick={() => {
 setShowTemplatesModal(false);
 setShowRecipientDialog(true);
@@ -1513,7 +1515,7 @@ className="w-12 h-12 rounded-md object-cover"
 {/* Recipient Dialog */}
 {showRecipientDialog && (
 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-lg w-full max-w-md max-h-[90vh] overflow-hidden">
+<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
 <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 className="text-xl font-medium text-white">Send Message</h3>
 <button
@@ -1531,7 +1533,7 @@ type="text"
 value={contactSearchQuery}
 onChange={(e) => setContactSearchQuery(e.target.value)}
 placeholder="Search contacts..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-lg py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
+className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-md py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
 />
 <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40"></i>
 </div>
@@ -1564,7 +1566,7 @@ className="text-[#00ffcc] hover:text-[#00ffcc]/80"
 {filteredContacts.map((contact) => (
 <div
 key={contact.id}
-className={`p-3 rounded-lg cursor-pointer hover:bg-[#2a3844]/80 ${
+className={`p-3 rounded-md cursor-pointer hover:bg-[#2a3844]/80 ${
 selectedContacts.includes(contact.id) ? 'bg-[#00ffcc]/10' : 'bg-[#2a3844]'
 }`}
 onClick={() => toggleContactSelection(contact.id)}
@@ -1594,7 +1596,7 @@ setShowRecipientDialog(false);
 setSelectedContacts([]);
 // Show success message
 const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50 opacity-0 transition-opacity duration-300';
+messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
 messageElement.textContent = `Message sent to ${selectedContacts.length} contact${selectedContacts.length > 1 ? 's' : ''}!`;
 document.body.appendChild(messageElement);
 window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
@@ -1605,7 +1607,7 @@ window.setTimeout(() => document.body.removeChild(messageElement), 300);
 }
 }}
 disabled={selectedContacts.length === 0}
-className={`w-full py-3 rounded-lg font-medium cursor-pointer !rounded-button ${
+className={`w-full py-3 rounded-md font-medium cursor-pointer !rounded-button ${
 selectedContacts.length > 0
 ? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
 : 'bg-[#2a3844] text-white/40 cursor-not-allowed'
@@ -1620,7 +1622,7 @@ Send Message ({selectedContacts.length})
 {/* Audio Player Modal */}
 {showPlayer && currentTrack && (
 <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-lg w-full max-w-md overflow-hidden">
+<div className="bg-[#1a2634] rounded-md w-full max-w-md overflow-hidden">
 {/* Header */}
 <div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
 <h3 className="text-white font-medium">{currentTrack.name}</h3>
@@ -1640,7 +1642,7 @@ className="text-white/60 hover:text-white"
 <img
 src={currentTrack.image}
 alt={currentTrack.name}
-className="w-32 h-32 rounded-lg mx-auto mb-4 object-cover"
+className="w-32 h-32 rounded-md mx-auto mb-4 object-cover"
 />
 <h4 className="text-white text-xl font-medium mb-2">{currentTrack.name}</h4>
 <p className="text-white/60 text-sm mb-4">{currentTrack.benefits || currentTrack.duration}</p>
@@ -1704,7 +1706,7 @@ onClick={() => {
 const timerModal = document.createElement('div');
 timerModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 timerModal.innerHTML = `
-<div class="bg-[#1a2634] rounded-lg w-full max-w-sm overflow-hidden">
+<div class="bg-[#1a2634] rounded-md w-full max-w-sm overflow-hidden">
 <div className="p-6 text-center">
 <h4 className="text-white text-lg font-medium mb-4">Set Timer</h4>
 <div className="grid grid-cols-3 gap-3 mb-6">
@@ -1714,18 +1716,18 @@ this.closest('.fixed').remove();
 // Set timer logic here
 window.setTimeout(() => {
 const notification = document.createElement('div');
-notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-lg font-medium z-50';
+notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50';
 notification.textContent = 'Timer finished!';
 document.body.appendChild(notification);
 window.setTimeout(() => document.body.removeChild(notification), 3000);
 }, ${minutes * 1000});
 "
-class="bg-[#2a3844] text-white py-3 rounded-lg hover:bg-[#2a3844]/80 cursor-pointer">
+class="bg-[#2a3844] text-white py-3 rounded-md hover:bg-[#2a3844]/80 cursor-pointer">
 ${minutes}min
 </button>
 `).join('')}
 </div>
-<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium">
+<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium">
 Cancel
 </button>
 </div>
