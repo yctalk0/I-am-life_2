@@ -1,5 +1,6 @@
 
 
+
 export const moodAffirmations: { [key: string]: string[] } = {
     'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."],
     'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."],
@@ -296,7 +297,9 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                                 immediate,
                                 imageUrl,
                                 options: {
-                                  icon: '/notification-logo.png'
+                                  icon: '/notification-logo.png',
+                                  badge: '/notification-logo.png',
+                                  tag: 'affirmation-notification'
                                 }
                             },
                         });
@@ -306,3 +309,4 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
         }
     }, 15000);
 };
+
