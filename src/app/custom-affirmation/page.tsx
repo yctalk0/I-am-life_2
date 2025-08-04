@@ -2,14 +2,13 @@
 "use client";
 
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
-import React, { useState, useEffect, useRef } from 'react';
-import { applyNotificationSchedule } from '@/lib/notifications';
+import React, { useState } from 'react';
 const App: React.FC = () => {
 const [affirmations, setAffirmations] = useState([
 {
 id: 1,
 text: 'I am worthy of love and success in all areas of my life',
-image: '/car.jpg',
+image: 'https://readdy.ai/api/search-image?query=Peaceful%20sunrise%20over%20calm%20lake%20with%20golden%20light%20reflection%2C%20serene%20nature%20scene%2C%20inspirational%20landscape%2C%20soft%20warm%20colors%2C%20centered%20composition%2C%20isolated%20on%20white%20background&width=300&height=200&seq=100&orientation=landscape',
 topic: 'Self Worth',
 frequency: 'Daily',
 active: true
@@ -18,59 +17,37 @@ active: true
 const [isPlaying, setIsPlaying] = useState<number | null>(null);
 const [audioProgress, setAudioProgress] = useState(0);
 const [volume, setVolume] = useState(1);
-const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-
-useEffect(() => {
-    const handleEnd = () => {
-        setIsPlaying(null);
-        setAudioProgress(0);
-    };
-
-    const handleBoundary = (event: SpeechSynthesisEvent) => {
-        if (utteranceRef.current) {
-            const progress = (event.charIndex / (utteranceRef.current.text.length || 1)) * 100;
-            setAudioProgress(progress);
-        }
-    };
-    
-    if (utteranceRef.current) {
-        utteranceRef.current.addEventListener('end', handleEnd);
-        utteranceRef.current.addEventListener('boundary', handleBoundary);
-    }
-
-    return () => {
-        if (utteranceRef.current) {
-            utteranceRef.current.removeEventListener('end', handleEnd);
-            utteranceRef.current.removeEventListener('boundary', handleBoundary);
-        }
-    };
-}, [isPlaying]);
-
-
+const speechSynthesis = window.speechSynthesis;
+let utterance: SpeechSynthesisUtterance | null = null;
 const handlePlayPause = (id: number) => {
-if (typeof window === 'undefined' || !window.speechSynthesis) return;
-
 if (isPlaying === id) {
-    window.speechSynthesis.pause();
-    setIsPlaying(null);
+speechSynthesis.pause();
+setIsPlaying(null);
 } else {
-    if (isPlaying !== null) {
-        window.speechSynthesis.cancel();
-    }
-    const affirmation = affirmations.find(a => a.id === id);
-    if (affirmation) {
-        const utterance = new SpeechSynthesisUtterance(affirmation.text);
-        utterance.volume = volume;
-        utteranceRef.current = utterance;
-        window.speechSynthesis.speak(utterance);
-        setIsPlaying(id);
-    }
+if (isPlaying !== null) {
+speechSynthesis.cancel();
+}
+const affirmation = affirmations.find(a => a.id === id);
+if (affirmation) {
+utterance = new SpeechSynthesisUtterance(affirmation.text);
+utterance.volume = volume;
+utterance.onend = () => {
+setIsPlaying(null);
+setAudioProgress(0);
+};
+utterance.onboundary = (event) => {
+const progress = (event.charIndex / affirmation.text.length) * 100;
+setAudioProgress(progress);
+};
+speechSynthesis.speak(utterance);
+setIsPlaying(id);
+}
 }
 };
 const handleVolumeChange = (newVolume: number) => {
 setVolume(newVolume);
-if (utteranceRef.current) {
-    utteranceRef.current.volume = newVolume;
+if (utterance) {
+utterance.volume = newVolume;
 }
 };
 const [showAddModal, setShowAddModal] = useState(false);
@@ -81,19 +58,22 @@ image: '',
 frequency: 'Daily'
 });
 const [showImageOptions, setShowImageOptions] = useState(false);
-const [currentPlan] = useState('Free'); // Free, Empowered, Infinite
+const [currentPlan] = useState<'Free' | 'Empowered' | 'Infinite'>('Free'); // Free, Empowered, Infinite
 const planLimits = {
 Free: 2,
 Empowered: 5,
 Infinite: 10
 };
 const handleAddAffirmation = () => {
-if (affirmations.length >= planLimits[currentPlan as keyof typeof planLimits]) {
+if (affirmations.length >= planLimits[currentPlan]) {
 return;
 }
 if (newAffirmation.text.trim()) {
 const newId = Math.max(...affirmations.map(a => a.id), 0) + 1;
-setAffirmations([...affirmations, { ...newAffirmation, id: newId, topic: 'Custom', active: false }]);
+setAffirmations([
+...affirmations,
+{ ...newAffirmation, id: newId, topic: 'General', active: true }
+]);
 setNewAffirmation({ text: '', image: '', frequency: 'Daily' });
 setShowAddModal(false);
 }
@@ -101,16 +81,20 @@ setShowAddModal(false);
 const handleEditAffirmation = (id: number) => {
 const affirmation = affirmations.find(a => a.id === id);
 if (affirmation) {
-setNewAffirmation({text: affirmation.text, image: affirmation.image, frequency: affirmation.frequency});
+setNewAffirmation(affirmation);
 setEditingId(id);
 setShowAddModal(true);
 }
 };
 const handleUpdateAffirmation = () => {
 if (editingId && newAffirmation.text.trim()) {
-setAffirmations(affirmations.map(a =>
-a.id === editingId ? { ...a, ...newAffirmation } : a
-));
+setAffirmations(
+affirmations.map(a =>
+a.id === editingId
+? { ...a, ...newAffirmation, id: editingId }
+: a
+)
+);
 setNewAffirmation({ text: '', image: '', frequency: 'Daily' });
 setEditingId(null);
 setShowAddModal(false);
@@ -135,30 +119,7 @@ image: 'https://readdy.ai/api/search-image?query=Serene%20forest%20path%20with%2
 }
 setShowImageOptions(false);
 };
-const canAddMore = affirmations.length < planLimits[currentPlan as keyof typeof planLimits];
-
-const startNotifications = (affirmation: (typeof affirmations)[0]) => {
-    applyNotificationSchedule(
-        affirmation.text,
-        'random',
-        () => {},
-        affirmation.topic,
-        null,
-        true,
-        affirmation.image
-    );
-
-    const messageElement = document.createElement('div');
-    messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
-    messageElement.textContent = 'Notifications started for this affirmation!';
-    document.body.appendChild(messageElement);
-    window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-    window.setTimeout(() => {
-        messageElement.classList.remove('opacity-100');
-        window.setTimeout(() => document.body.removeChild(messageElement), 300);
-    }, 3000);
-};
-
+const canAddMore = affirmations.length < planLimits[currentPlan];
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
 {/* Navigation Header */}
@@ -194,17 +155,17 @@ Upgrade
 <div className="flex items-center justify-between">
 <div>
 <p className="text-white/70 text-sm">
-{affirmations.length} of {planLimits[currentPlan as keyof typeof planLimits]} affirmations used
+{affirmations.length} of {planLimits[currentPlan]} affirmations used
 </p>
 <div className="w-48 h-2 bg-[#1a2634] rounded-full mt-2 overflow-hidden">
 <div
-className={`h-full rounded-full transition-all duration-300 ${affirmations.length >= planLimits[currentPlan as keyof typeof planLimits] ? 'bg-red-500' : 'bg-[#00ffcc]'}`}
-style={{ width: `${(affirmations.length / planLimits[currentPlan as keyof typeof planLimits]) * 100}%` }}
+className={`h-full rounded-full transition-all duration-300 ${affirmations.length >= planLimits[currentPlan] ? 'bg-red-500' : 'bg-[#00ffcc]'}`}
+style={{ width: `${(affirmations.length / planLimits[currentPlan]) * 100}%` }}
 ></div>
 </div>
 </div>
 <div className="text-right">
-<p className="text-[#00ffcc] text-2xl font-bold">{planLimits[currentPlan as keyof typeof planLimits] - affirmations.length}</p>
+<p className="text-[#00ffcc] text-2xl font-bold">{planLimits[currentPlan] - affirmations.length}</p>
 <p className="text-white/60 text-xs">remaining</p>
 </div>
 </div>
@@ -234,9 +195,9 @@ canAddMore
 {affirmation.image && (
 <div className="relative h-48 overflow-hidden">
 <img
-src="/car.jpg"
+src="https://readdy.ai/api/search-image?query=Luxurious%20Rolls%20Royce%20Phantom%20in%20elegant%20black%20color%2C%20parked%20in%20front%20of%20modern%20luxury%20mansion%2C%20professional%20automotive%20photography%2C%20dramatic%20lighting%2C%20high%20end%20luxury%20car%2C%20cinematic%20composition%2C%20centered%20composition%2C%20high%20detail%20quality%2C%20clean%20and%20modern%20look&width=600&height=400&seq=103&orientation=landscape"
 alt="Affirmation visual"
-className="w-full h-full object-cover object-center"
+className="w-full h-full object-cover object-top"
 />
 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 </div>
@@ -309,14 +270,6 @@ className="w-24 accent-[#00ffcc]"
 <i className="fas fa-share-alt text-sm"></i>
 </button>
 </div>
-</div>
-<div className="px-4 pb-4">
-    <button
-        onClick={() => startNotifications(affirmation)}
-        className="w-full py-2.5 rounded-lg bg-[#00ffcc] text-[#1a2634] font-medium hover:bg-[#00ffcc]/80 transition-all duration-200 !rounded-button cursor-pointer"
-    >
-        Start Now
-    </button>
 </div>
 </div>
 </div>
