@@ -122,6 +122,14 @@ const Page: React.FC = () => {
     }
 
     const handleClickOutside = (event: MouseEvent) => {
+        const notificationDropdown = document.getElementById('notification-dropdown');
+        const notificationBell = document.getElementById('notification-bell');
+        if (notificationDropdown && notificationBell &&
+            !notificationDropdown.contains(event.target as Node) &&
+            !notificationBell.contains(event.target as Node)) {
+            notificationDropdown.classList.add('hidden');
+        }
+
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
           if (shareButton && !shareButton.contains(event.target as Node)) {
