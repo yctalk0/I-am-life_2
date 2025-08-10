@@ -309,6 +309,8 @@ const sendNotification = (affirmation, imageUrl) => {
     const options = {
         body: affirmation,
         icon: '/notification-logo.png',
+        badge: '/notification-logo.png',
+        tag: 'affirmation-notification'
     };
     if (imageUrl) {
         options.image = imageUrl;
@@ -421,6 +423,29 @@ self.addEventListener('message', (event) => {
     }
 });
 
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const urlToOpen = event.notification.data.url || '/';
+    event.waitUntil(
+        clients.openWindow(urlToOpen)
+    );
+});
+
+self.addEventListener('push', (event) => {
+    const payload = event.data.json();
+    const notificationTitle = payload.notification.title;
+    const notificationOptions = {
+        body: payload.notification.body,
+        icon: payload.notification.icon || '/notification-logo.png',
+        badge: '/notification-logo.png',
+        tag: 'affirmation-notification',
+        data: {
+            url: payload.fcmOptions.link
+        }
+    };
+    event.waitUntil(self.registration.showNotification(notificationTitle, notificationOptions));
+});
+
 messaging.onBackgroundMessage((payload) => {
   console.log(
     '[firebase-messaging-sw.js] Received background message ',
@@ -431,6 +456,11 @@ messaging.onBackgroundMessage((payload) => {
   const notificationOptions = {
     body: payload.notification.body,
     icon: payload.notification.icon || '/firebase-logo.png',
+    badge: '/notification-logo.png',
+    tag: 'affirmation-notification',
+    data: {
+        url: payload.fcmOptions.link
+    }
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);

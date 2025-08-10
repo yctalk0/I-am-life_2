@@ -4,7 +4,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
@@ -516,8 +515,8 @@ const getNewAffirmation = async () => {
         if (topicData && topicData.affirmations) {
             newAffirmation = topicData.affirmations[Math.floor(Math.random() * topicData.affirmations.length)];
         } else {
-             const result = await generateAffirmation({topic: selectedTopic});
-             newAffirmation = result.affirmation;
+            // Fallback if no affirmations are found for the topic
+            newAffirmation = "A new affirmation is coming your way.";
         }
     } else if (currentMood) {
         const affirmations = moodAffirmations[currentMood as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];

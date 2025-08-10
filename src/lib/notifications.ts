@@ -296,6 +296,9 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                                 currentMood,
                                 immediate,
                                 imageUrl,
+                                fcmOptions: {
+                                    link: '/'
+                                },
                                 options: {
                                   icon: '/notification-logo.png',
                                   badge: '/notification-logo.png',
@@ -309,4 +312,3 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
         }
     }, 15000);
 };
-
