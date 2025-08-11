@@ -279,14 +279,13 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
         clearTimeout(notificationTimer);
     }
 
-    const newAffirmation = getAffirmation(selectedTopic, currentMood);
-
-    notificationTimer = setTimeout(async () => {
+    const sendNotification = async () => {
         const permissionGranted = await setupNotifications();
         if (permissionGranted) {
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.ready.then(registration => {
                     if (registration.active) {
+                        const newAffirmation = getAffirmation(selectedTopic, currentMood);
                         registration.active.postMessage({
                             type: 'SCHEDULE_NOTIFICATIONS',
                             payload: {
@@ -307,6 +306,11 @@ export const applyNotificationSchedule = async (affirmation: string, scheduleTyp
                 });
             }
         }
-    }, 15000);
-};
+    };
 
+    if (immediate) {
+        notificationTimer = setTimeout(sendNotification, 15000);
+    } else {
+        sendNotification();
+    }
+};

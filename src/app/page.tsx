@@ -93,10 +93,8 @@ const Page: React.FC = () => {
         if (debounceTimeoutRef.current) {
             clearTimeout(debounceTimeoutRef.current);
         }
-        debounceTimeoutRef.current = setTimeout(() => {
-            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null, true);
-            sessionStorage.setItem(notificationSentKey, 'true');
-        }, 15000);
+        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null, true);
+        sessionStorage.setItem(notificationSentKey, 'true');
     }
   };
 
@@ -279,10 +277,8 @@ const Page: React.FC = () => {
       if (debounceTimeoutRef.current) {
           clearTimeout(debounceTimeoutRef.current);
       }
-      debounceTimeoutRef.current = setTimeout(() => {
-          applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
-          sessionStorage.setItem(notificationSentKey, 'true');
-      }, 15000);
+      applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
+      sessionStorage.setItem(notificationSentKey, 'true');
     }
   };
 

@@ -249,7 +249,7 @@ const moodAffirmations = {
     ]}
 ];
 
-let notificationIntervalId = [];
+let notificationTimerIds = [];
 
 const getDb = () => {
     return new Promise((resolve, reject) => {
@@ -280,24 +280,18 @@ const getAffirmation = (selectedTopic, currentMood) => {
     let affirmations = [];
     if (selectedTopic) {
         const topicData = allTopics.find(t => t.name === selectedTopic);
-        if (topicData && topicData.affirmations) {
+        if (topicData && topicData.affirmations && topicData.affirmations.length > 0) {
             affirmations = topicData.affirmations;
         }
-    } else if (currentMood) {
-        affirmations = moodAffirmations[currentMood] || [];
     }
     
-    if (affirmations.length === 0) {
-        if (selectedTopic) {
-             const topicData = allTopics.find(t => t.name === selectedTopic);
-             if (topicData && topicData.affirmations) {
-                affirmations = topicData.affirmations;
-             }
-        } else if (currentMood) {
-            affirmations = moodAffirmations[currentMood] || moodAffirmations['Neutral'];
-        }
+    if (affirmations.length === 0 && currentMood) {
+        affirmations = moodAffirmations[currentMood] || [];
     }
 
+    if (affirmations.length === 0) {
+        affirmations = moodAffirmations['Neutral'];
+    }
 
     if (affirmations.length === 0) {
         return "Have a wonderful day!";
@@ -316,36 +310,46 @@ const sendNotification = (affirmation, imageUrl) => {
     self.registration.showNotification('Daily Affirmation', options);
 };
 
-const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate, imageUrl) => {
-    notificationIntervalId.forEach(id => clearTimeout(id));
-    notificationIntervalId.forEach(id => clearInterval(id));
-    notificationIntervalId = [];
+const clearAllTimers = () => {
+    notificationTimerIds.forEach(clearTimeout);
+    notificationTimerIds = [];
+};
 
-    const newTimeoutIds = [];
-  
+const scheduleNextNotification = (frequency, selectedTopic, currentMood, imageUrl) => {
     const recurringTask = () => {
         const newAffirmation = getAffirmation(selectedTopic, currentMood);
         sendNotification(newAffirmation, imageUrl);
+        scheduleNextNotification(frequency, selectedTopic, currentMood, imageUrl);
     };
 
-    const schedule = (task, delay) => {
-        const timeoutId = setTimeout(task, delay);
-        newTimeoutIds.push(timeoutId);
-    };
-
-    const scheduleRecurring = (task, interval) => {
-        const intervalId = setInterval(task, interval);
-        newTimeoutIds.push(intervalId);
-    }
-  
-    if (immediate) {
-        schedule(() => sendNotification(firstAffirmation, imageUrl), 15 * 1000);
-    } else {
-        sendNotification(firstAffirmation, imageUrl);
-    }
-  
-    if (frequency === 'random') {
-        const startTime = 4 * 60 * 60 * 1000; 
+    let delay = 0;
+    if (frequency === 'hourly') {
+        delay = 60 * 60 * 1000;
+    } else if (frequency === 'half') {
+        delay = 30 * 60 * 1000;
+    } else if (frequency === 'morning') {
+        const now = new Date();
+        const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 5, 0, 0, 0);
+        delay = morning.getTime() - now.getTime();
+    } else if (frequency === 'three') {
+        const now = new Date();
+        const scheduleTimes = [5, 8, 11, 14, 17, 20, 23];
+        let nextScheduleTime = null;
+        for (const hour of scheduleTimes) {
+            const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+            if (scheduleTime.getTime() > now.getTime()) {
+                nextScheduleTime = scheduleTime;
+                break;
+            }
+        }
+        if (nextScheduleTime) {
+            delay = nextScheduleTime.getTime() - now.getTime();
+        } else {
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 5, 0, 0, 0);
+            delay = tomorrow.getTime() - now.getTime();
+        }
+    } else if (frequency === 'random') {
+        const startTime = 4 * 60 * 60 * 1000;
         const endTime = 23 * 60 * 60 * 1000 + 59 * 60 * 1000;
         const timeRange = endTime - startTime;
         const count = Math.floor(Math.random() * 6) + 15;
@@ -353,66 +357,37 @@ const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, curre
         for (let i = 0; i < count; i++) {
             const randomDelay = Math.random() * timeRange;
             if (randomDelay > 15 * 1000) {
-                schedule(recurringTask, randomDelay);
+                 const timerId = setTimeout(() => {
+                    const newAffirmation = getAffirmation(selectedTopic, currentMood);
+                    sendNotification(newAffirmation, imageUrl);
+                 }, randomDelay);
+                 notificationTimerIds.push(timerId);
             }
         }
-    } else if (frequency === 'morning') {
-        const scheduleMorning = () => {
-            const now = new Date();
-            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
-            let delay = morning.getTime() - now.getTime();
-            if (delay < 0) { 
-                morning.setDate(morning.getDate() + 1);
-                delay = morning.getTime() - now.getTime();
-            }
-            if (delay > 15 * 1000) {
-                const timeoutId = setTimeout(() => {
-                    recurringTask();
-                    scheduleRecurring(recurringTask, 24 * 60 * 60 * 1000);
-                }, delay);
-                newTimeoutIds.push(timeoutId);
-            }
-        };
-        scheduleMorning();
-    } else {
-        let interval = 0;
-        if (frequency === 'three') {
-            const scheduleThreeHours = () => {
-                const now = new Date();
-                const scheduleTimes = [5, 8, 11, 14, 17, 20, 23]; 
-                scheduleTimes.forEach(hour => {
-                    const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
-                    if (scheduleTime.getTime() > now.getTime()) {
-                        const delay = scheduleTime.getTime() - now.getTime();
-                        if (delay > 15 * 1000) {
-                            const timeoutId = setTimeout(() => {
-                                recurringTask();
-                                const intervalId = setInterval(recurringTask, 24 * 60 * 60 * 1000);
-                                newTimeoutIds.push(intervalId);
-                            }, delay);
-                            newTimeoutIds.push(timeoutId);
-                        }
-                    }
-                });
-            }
-            scheduleThreeHours();
-
-        } else if (frequency === 'hourly') {
-            interval = 60 * 60 * 1000;
-        } else if (frequency === 'half') {
-            interval = 30 * 60 * 1000;
-        }
-
-        if (interval > 0) {
-            setTimeout(() => {
-                recurringTask();
-                scheduleRecurring(recurringTask, interval);
-            }, interval);
-        }
+        return;
     }
-  
-    notificationIntervalId = newTimeoutIds;
-  };
+
+    if (delay > 0) {
+        const timerId = setTimeout(recurringTask, delay);
+        notificationTimerIds.push(timerId);
+    }
+};
+
+const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate, imageUrl) => {
+    clearAllTimers();
+
+    const firstTask = () => {
+        sendNotification(firstAffirmation, imageUrl);
+        scheduleNextNotification(frequency, selectedTopic, currentMood, imageUrl);
+    };
+
+    if (immediate) {
+        const timerId = setTimeout(firstTask, 15 * 1000);
+        notificationTimerIds.push(timerId);
+    } else {
+        firstTask();
+    }
+};
 
 self.addEventListener('message', (event) => {
     if (event.data.type === 'SCHEDULE_NOTIFICATIONS') {
