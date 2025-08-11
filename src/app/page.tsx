@@ -125,7 +125,7 @@ const Page: React.FC = () => {
         if (notificationDropdown && notificationBell &&
             !notificationDropdown.contains(event.target as Node) &&
             !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.add('hidden');
+            notificationDropdown.classList.toggle('hidden');
         }
 
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
@@ -283,7 +283,7 @@ const Page: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
+    <div className="min-h-screen bg-slate-800 text-white">
       {/* Header */}
       <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between" style={{ top: '5px' }}>
         <div className="flex items-center">
@@ -407,7 +407,7 @@ const Page: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-24 pb-20 px-4">
+      <div className="h-screen pt-24 pb-20 px-4 overflow-y-auto">
         {/* Greeting Section */}
         <div className="mb-2">
           <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
