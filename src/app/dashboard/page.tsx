@@ -1,8 +1,9 @@
 
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
@@ -186,11 +187,8 @@ const soundHealingTracks = [
         ]
     },
 ];
-const [notificationIntervalId, setNotificationIntervalId] = useState<number[]>([]);
 const [topicAffirmations, setTopicAffirmations] = useState<string[]>([]);
 const allTopics = allTopicsFromNotifications;
-
-  const debounceTimeoutRef = useRef<number | null>(null);
 
 useEffect(() => {
     const loadSettings = async () => {
@@ -350,64 +348,60 @@ const updateAffirmation = (affirmation: string) => {
     localStorage.setItem('dailyAffirmation', affirmation);
 };
 
+const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
 const handleSelection = (type: 'mood' | 'topic', value: string) => {
-    const notificationSentKey = `notification_sent_${value}`;
-    if (sessionStorage.getItem(notificationSentKey)) {
-      return;
+    if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
     }
 
-    let newAffirmation = '';
-    let topicName: string | null = null;
-    let mood: string | null = null;
+    debounceTimeoutRef.current = setTimeout(() => {
+        let newAffirmation = '';
+        let topicName: string | null = null;
+        let mood: string | null = null;
 
-    if (type === 'mood') {
-        setCurrentMood(value);
-        setSelectedTopic('');
-        localStorage.setItem('currentMood', value);
-        localStorage.removeItem('selectedTopic');
-        mood = value;
-        const affirmations = moodAffirmations[value as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
-        newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-        setTopicAffirmations([]);
-    } else {
-        setSelectedTopic(value);
-        setCurrentMood('');
-        localStorage.setItem('selectedTopic', value);
-        localStorage.removeItem('currentMood');
-        topicName = value;
-        const topicData = allTopics.find(t => t.name === value);
-        const affirmations = topicData?.affirmations;
-        if (affirmations && affirmations.length > 0) {
+        if (type === 'mood') {
+            setCurrentMood(value);
+            setSelectedTopic('');
+            localStorage.setItem('currentMood', value);
+            localStorage.removeItem('selectedTopic');
+            mood = value;
+            const affirmations = moodAffirmations[value as keyof typeof moodAffirmations] || moodAffirmations['Neutral'];
             newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-            setTopicAffirmations(affirmations);
+            setTopicAffirmations([]);
+        } else {
+            setSelectedTopic(value);
+            setCurrentMood('');
+            localStorage.setItem('selectedTopic', value);
+            localStorage.removeItem('currentMood');
+            topicName = value;
+            const topicData = allTopics.find(t => t.name === value);
+            const affirmations = topicData?.affirmations;
+            if (affirmations && affirmations.length > 0) {
+                newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
+                setTopicAffirmations(affirmations);
+            }
         }
-    }
 
-    if (newAffirmation) {
-        updateAffirmation(newAffirmation);
+        if (newAffirmation) {
+            updateAffirmation(newAffirmation);
 
-        const messageElement = document.createElement('div');
-        messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
-        messageElement.textContent = `New ${value} affirmation generated!`;
-        document.body.appendChild(messageElement);
-        window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-        window.setTimeout(() => {
-            messageElement.classList.remove('opacity-100');
-            window.setTimeout(() => document.body.removeChild(messageElement), 300);
-        }, 2000);
+            const messageElement = document.createElement('div');
+            messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
+            messageElement.textContent = `New ${value} affirmation generated!`;
+            document.body.appendChild(messageElement);
+            window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
+            window.setTimeout(() => {
+                messageElement.classList.remove('opacity-100');
+                window.setTimeout(() => document.body.removeChild(messageElement), 300);
+            }, 2000);
 
-        if (debounceTimeoutRef.current) {
-            clearTimeout(debounceTimeoutRef.current);
-        }
-        
-        debounceTimeoutRef.current = window.setTimeout(() => {
-            scheduleNotifications(scheduleType, topicName, mood);
-            sessionStorage.setItem(notificationSentKey, 'true');
+            scheduleNotifications(scheduleType, topicName, mood, newAffirmation);
             if (isFirstAffirmation) {
                 setIsFirstAffirmation(false);
             }
-        }, 100);
-    }
+        }
+    }, 500); // 500ms debounce delay
 };
 
 const handleMoodSelect = (mood: string) => {
@@ -451,7 +445,7 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Handle schedule settings save
 const handleSaveSettings = () => {
-    scheduleNotifications(scheduleType, selectedTopic, currentMood);
+    scheduleNotifications(scheduleType, selectedTopic, currentMood, dailyAffirmation);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Your setting has been successfully saved';
@@ -465,11 +459,6 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const initializeApp = async () => {
-        const notificationSentKey = `notification_sent_initial_dashboard`;
-        if (sessionStorage.getItem(notificationSentKey)) {
-          return;
-        }
-
         const imageUrl = getImageUrl('background_images');
         setBackgroundImage(imageUrl);
         const dataUrl = await toDataURL(imageUrl);
@@ -499,8 +488,7 @@ useEffect(() => {
         }
 
         if (storedAffirmation) {
-          scheduleNotifications(storedScheduleType, storedTopic, storedMood);
-          sessionStorage.setItem(notificationSentKey, 'true');
+          scheduleNotifications(storedScheduleType, storedTopic, storedMood, storedAffirmation);
         }
     };
 
@@ -1786,14 +1774,19 @@ Set Timer
 );
 };
 
-const DashboardPage = ({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined }
-}) => {
-  const { tab } = searchParams;
+const DashboardClient = () => {
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab');
   const initialTab = typeof tab === 'string' ? tab : undefined;
   return <App initialTab={initialTab} />;
+}
+
+const DashboardPage = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <DashboardClient />
+    </Suspense>
+  );
 }
 
 export default DashboardPage;

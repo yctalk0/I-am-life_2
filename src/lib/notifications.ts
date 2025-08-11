@@ -231,14 +231,19 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
-// --- State ---
-let activeTimers: number[] = [];
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
+import { LocalNotifications, Schedule, ScheduleOptions } from '@capacitor/local-notifications';
 
 // --- Private Helper Functions ---
 
-const clearAllNotifications = () => {
-    activeTimers.forEach(timer => clearTimeout(timer));
-    activeTimers = [];
+const clearAllNotifications = async () => {
+    if (Capacitor.isNativePlatform()) {
+        const pending = await LocalNotifications.getPending();
+        if (pending.notifications.length > 0) {
+            await LocalNotifications.cancel(pending);
+        }
+    }
 };
 
 export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
@@ -258,125 +263,146 @@ export const getAffirmation = (selectedTopic: string | null, currentMood: string
     return "Have a wonderful and positive day!";
 };
 
-const sendNotification = async (selectedTopic: string | null, currentMood: string | null) => {
-    const permissionGranted = await setupNotifications();
-    if (!permissionGranted) return;
-
-    if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
-        const registration = await navigator.serviceWorker.ready;
-        if (registration.active) {
-            const affirmation = getAffirmation(selectedTopic, currentMood);
-            registration.showNotification("Your Daily Affirmation", {
-                body: affirmation,
-                icon: '/notification-logo.png',
-                badge: '/notification-logo.png',
-                tag: 'affirmation-notification'
-            });
+const scheduleNotification = async (schedule: Schedule, affirmation: string) => {
+    if (Capacitor.isNativePlatform()) {
+        const options: ScheduleOptions = {
+            notifications: [
+                {
+                    id: Math.floor(Math.random() * 10000),
+                    title: "Your Daily Affirmation",
+                    body: affirmation,
+                    schedule,
+                },
+            ],
+        };
+        await LocalNotifications.schedule(options);
+    } else {
+        const timeUntilNotification = (schedule.at?.getTime() ?? 0) - Date.now();
+        if (timeUntilNotification > 0) {
+            setTimeout(() => {
+                new Notification("Your Daily Affirmation", {
+                    body: affirmation,
+                    icon: '/notification-logo.png',
+                });
+            }, timeUntilNotification);
         }
     }
 };
+
 
 // --- Public API ---
 
 export const setupNotifications = async () => {
-    if (typeof window !== 'undefined' && 'Notification' in window && 'serviceWorker' in navigator) {
-        if (Notification.permission === 'granted') {
-            return true;
+    if (Capacitor.isNativePlatform()) {
+        let permission = await PushNotifications.checkPermissions();
+        if (permission.receive === 'prompt') {
+            permission = await PushNotifications.requestPermissions();
         }
-        if (Notification.permission !== 'denied') {
-            const permission = await Notification.requestPermission();
-            return permission === 'granted';
+        if (permission.receive !== 'granted') {
+            return false;
         }
+        await PushNotifications.register();
+
+        let localPermission = await LocalNotifications.checkPermissions();
+        if (localPermission.display === 'prompt') {
+            localPermission = await LocalNotifications.requestPermissions();
+        }
+        return localPermission.display === 'granted';
+    } else {
+        if (typeof window !== 'undefined' && 'Notification' in window) {
+            if (Notification.permission === 'granted') {
+                return true;
+            }
+            if (Notification.permission !== 'denied') {
+                const permission = await Notification.requestPermission();
+                return permission === 'granted';
+            }
+        }
+        return false;
     }
-    return false;
 };
 
-export const scheduleNotifications = (scheduleType: string, selectedTopic: string | null, currentMood: string | null) => {
-    clearAllNotifications();
+export const scheduleNotifications = async (scheduleType: string, selectedTopic: string | null, currentMood: string | null, affirmation: string) => {
+    await clearAllNotifications();
+    const permissionGranted = await setupNotifications();
+    if (!permissionGranted) return;
 
-    // 1. Send immediate notification after 15 seconds
-    const immediateTimer = window.setTimeout(() => sendNotification(selectedTopic, currentMood), 15000);
-    activeTimers.push(immediateTimer);
+    const affirmationToSend = affirmation || getAffirmation(selectedTopic, currentMood);
 
-    // 2. Set up recurring schedule
+    // Set up recurring schedule
     const now = new Date();
     switch (scheduleType) {
         case 'random':
-            const startTime = new Date(now);
-            startTime.setHours(4, 0, 0, 0);
-            const endTime = new Date(now);
-            endTime.setHours(23, 59, 59, 999);
             const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
 
             for (let i = 0; i < notificationCount; i++) {
-                const randomTime = new Date(startTime.getTime() + Math.random() * (endTime.getTime() - startTime.getTime()));
-                if (randomTime > now) {
-                    const delay = randomTime.getTime() - now.getTime();
-                    const timer = window.setTimeout(() => sendNotification(selectedTopic, currentMood), delay);
-                    activeTimers.push(timer);
-                }
+                const schedule: Schedule = {
+                    on: {
+                        hour: Math.floor(Math.random() * 24),
+                        minute: Math.floor(Math.random() * 60)
+                    },
+                    repeats: true,
+                    allowWhileIdle: true
+                };
+                await scheduleNotification(schedule, affirmationToSend);
             }
             break;
 
         case 'morning':
-            const morningTime = new Date(now);
-            morningTime.setHours(5, 0, 0, 0);
-            if (morningTime <= now) {
-                morningTime.setDate(morningTime.getDate() + 1);
-            }
-            const morningDelay = morningTime.getTime() - now.getTime();
-            const morningTimer = window.setTimeout(() => {
-                sendNotification(selectedTopic, currentMood);
-                const dailyInterval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 24 * 60 * 60 * 1000);
-                activeTimers.push(dailyInterval);
-            }, morningDelay);
-            activeTimers.push(morningTimer);
+            const morningSchedule: Schedule = {
+                on: {
+                    hour: 5,
+                    minute: 0
+                },
+                repeats: true,
+                allowWhileIdle: true
+            };
+            await scheduleNotification(morningSchedule, affirmationToSend);
             break;
 
         case 'three':
             const threeHours = [5, 8, 11, 14, 17, 20, 23];
-            threeHours.forEach(hour => {
-                const scheduleTime = new Date(now);
-                scheduleTime.setHours(hour, 0, 0, 0);
-                if (scheduleTime <= now) {
-                    scheduleTime.setDate(scheduleTime.getDate() + 1);
-                }
-                const delay = scheduleTime.getTime() - now.getTime();
-                const timer = window.setTimeout(() => {
-                     sendNotification(selectedTopic, currentMood);
-                     const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 24 * 60 * 60 * 1000);
-                     activeTimers.push(interval);
-                }, delay);
-                activeTimers.push(timer);
-            });
+            for (const hour of threeHours) {
+                const schedule: Schedule = {
+                    on: {
+                        hour: hour,
+                        minute: 0
+                    },
+                    repeats: true,
+                    allowWhileIdle: true
+                };
+                await scheduleNotification(schedule, affirmationToSend);
+            }
             break;
-            
+
         case 'hourly':
-            const nextHour = new Date(now);
-            nextHour.setHours(now.getHours() + 1, 0, 0, 0);
-            const hourlyDelay = nextHour.getTime() - now.getTime();
-            const hourlyTimer = window.setTimeout(() => {
-                sendNotification(selectedTopic, currentMood);
-                const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 60 * 60 * 1000);
-                activeTimers.push(interval);
-            }, hourlyDelay);
-            activeTimers.push(hourlyTimer);
+            const hourlySchedule: Schedule = {
+                on: {
+                    minute: 0
+                },
+                repeats: true,
+                allowWhileIdle: true
+            };
+            await scheduleNotification(hourlySchedule, affirmationToSend);
             break;
 
         case 'half':
-            const nextHalfHour = new Date(now);
-            if (now.getMinutes() < 30) {
-                nextHalfHour.setMinutes(30, 0, 0);
-            } else {
-                nextHalfHour.setHours(now.getHours() + 1, 0, 0, 0);
-            }
-            const halfHourDelay = nextHalfHour.getTime() - now.getTime();
-            const halfHourTimer = window.setTimeout(() => {
-                sendNotification(selectedTopic, currentMood);
-                const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 30 * 60 * 1000);
-                activeTimers.push(interval);
-            }, halfHourDelay);
-            activeTimers.push(halfHourTimer);
+            const halfHourSchedule1: Schedule = {
+                on: {
+                    minute: 0
+                },
+                repeats: true,
+                allowWhileIdle: true
+            };
+            await scheduleNotification(halfHourSchedule1, affirmationToSend);
+            const halfHourSchedule2: Schedule = {
+                on: {
+                    minute: 30
+                },
+                repeats: true,
+                allowWhileIdle: true
+            };
+            await scheduleNotification(halfHourSchedule2, affirmationToSend);
             break;
     }
 };

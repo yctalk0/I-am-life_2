@@ -20,6 +20,7 @@ const Page: React.FC = () => {
   const affirmationCardRef = useRef<HTMLDivElement>(null);
   const [showMoodGraph, setShowMoodGraph] = useState(false);
   const moodGraphRef = useRef<HTMLDivElement>(null);
+  const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
 
@@ -80,7 +81,7 @@ const Page: React.FC = () => {
   const handleNewAffirmationClick = () => {
     setIsRefreshing(true);
     setTimeout(() => {
-      getNewAffirmation();
+      // New affirmation is now provided on a daily basis.
       setIsRefreshing(false);
     }, 800);
   };
@@ -106,26 +107,46 @@ const Page: React.FC = () => {
     };
 
     document.addEventListener('mousedown', handleClickOutside);
-    const lastUpdatedDate = localStorage.getItem('lastImageUpdate');
+    
+    const lastUpdatedDate = localStorage.getItem('lastUpdateDate');
     const today = new Date().toLocaleDateString();
 
-    const fetchAndSetImage = () => {
+    const fetchAndSetDailyData = () => {
         const imageUrl = getImageUrl('background_images');
+        const storedTopic = localStorage.getItem('selectedTopic');
+        const storedMood = localStorage.getItem('currentMood') || 'Happy';
+        const newAffirmation = getAffirmation(storedTopic, storedMood);
+
         if (imageUrl) {
             setBackgroundImage(imageUrl);
-            localStorage.setItem('lastImageUpdate', today);
             localStorage.setItem('backgroundImageUrl', imageUrl);
         }
+        updateAffirmation(newAffirmation);
+        localStorage.setItem('lastUpdateDate', today);
     };
 
     if (lastUpdatedDate !== today) {
-        fetchAndSetImage();
+        fetchAndSetDailyData();
     } else {
         const storedImageUrl = localStorage.getItem('backgroundImageUrl');
         if (storedImageUrl) {
             setBackgroundImage(storedImageUrl);
         } else {
-            fetchAndSetImage();
+            const imageUrl = getImageUrl('background_images');
+            if (imageUrl) {
+                setBackgroundImage(imageUrl);
+                localStorage.setItem('backgroundImageUrl', imageUrl);
+            }
+        }
+
+        const storedAffirmation = localStorage.getItem('dailyAffirmation');
+        if (storedAffirmation) {
+            setCurrentAffirmation(storedAffirmation);
+        } else {
+            const storedTopic = localStorage.getItem('selectedTopic');
+            const storedMood = localStorage.getItem('currentMood') || 'Happy';
+            const newAffirmation = getAffirmation(storedTopic, storedMood);
+            updateAffirmation(newAffirmation);
         }
     }
 
@@ -134,42 +155,21 @@ const Page: React.FC = () => {
     
     const storedTopic = localStorage.getItem('selectedTopic');
     const storedMood = localStorage.getItem('currentMood');
-    let currentTopic = storedTopic;
-    let currentMoodLabel = storedMood;
-
-    let affirmationToSet = localStorage.getItem('dailyAffirmation');
 
     if (storedTopic) {
         setSelectedTopic(storedTopic);
         setSelectedMood(-1);
-        if (!affirmationToSet) {
-          affirmationToSet = getAffirmation(storedTopic, null);
-        }
     } else if (storedMood) {
         const moodIndex = moods.findIndex(m => m.label === storedMood);
         if (moodIndex !== -1) {
             setSelectedMood(moodIndex);
         }
-        if (!affirmationToSet) {
-          affirmationToSet = getAffirmation(null, storedMood);
-        }
     } else {
-        // Default to happy if nothing is set
         setSelectedMood(0);
-        currentMoodLabel = 'Happy';
         localStorage.setItem('currentMood', 'Happy');
-        if (!affirmationToSet) {
-          affirmationToSet = getAffirmation(null, 'Happy');
-        }
-    }
-
-    if (affirmationToSet) {
-        updateAffirmation(affirmationToSet);
-    } else {
-        updateAffirmation("Select a mood to receive your daily affirmation.");
     }
     
-    scheduleNotifications(storedScheduleType, currentTopic, currentMoodLabel);
+    scheduleNotifications(storedScheduleType, storedTopic, storedMood, localStorage.getItem('dailyAffirmation') || '');
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'dailyAffirmation' && event.newValue) {
@@ -227,16 +227,20 @@ const Page: React.FC = () => {
 
   const handleMoodClick = (index: number) => {
     if (selectedMood !== index) {
+      if (notificationTimeoutRef.current) {
+        clearTimeout(notificationTimeoutRef.current);
+      }
       const moodLabel = moods[index].label;
       setSelectedMood(index);
-      setSelectedTopic(''); 
+      setSelectedTopic('');
       localStorage.setItem('currentMood', moodLabel);
       localStorage.removeItem('selectedTopic');
-      
-      const newAffirmation = getAffirmation(null, moodLabel);
-      updateAffirmation(newAffirmation);
 
-      scheduleNotifications(scheduleType, null, moodLabel);
+      // The daily affirmation does not change with mood selection.
+      const dailyAffirmation = localStorage.getItem('dailyAffirmation') || '';
+      notificationTimeoutRef.current = setTimeout(() => {
+        scheduleNotifications(scheduleType, null, moodLabel, dailyAffirmation);
+      }, 500);
     }
   };
 
@@ -638,3 +642,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
