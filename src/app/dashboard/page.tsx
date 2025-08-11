@@ -1791,8 +1791,9 @@ const DashboardPage = ({
 }: {
   searchParams: { [key: string]: string | string[] | undefined }
 }) => {
-  const tab = typeof searchParams?.tab === 'string' ? searchParams.tab : undefined;
-  return <App initialTab={tab} />;
+  const { tab } = searchParams;
+  const initialTab = typeof tab === 'string' ? tab : undefined;
+  return <App initialTab={initialTab} />;
 }
 
 export default DashboardPage;
