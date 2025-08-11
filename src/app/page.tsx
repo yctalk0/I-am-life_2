@@ -125,7 +125,7 @@ const Page: React.FC = () => {
         if (notificationDropdown && notificationBell &&
             !notificationDropdown.contains(event.target as Node) &&
             !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.add('hidden');
+            notificationDropdown.classList.toggle('hidden');
         }
 
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
@@ -548,7 +548,7 @@ const Page: React.FC = () => {
           <div
             ref={moodGraphRef}
             className="w-full bg-slate-950/50 backdrop-blur-sm p-4 rounded-t-xl transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(60vh + 250px)", overflowY: "auto", maxWidth: '440px' }}
+            style={{ height: "calc(100vh - 140px)", maxHeight: '650px', overflowY: "auto", maxWidth: '440px' }}
           >
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-base font-medium text-white">
