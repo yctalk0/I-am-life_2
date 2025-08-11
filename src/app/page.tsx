@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { applyNotificationSchedule, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, getAffirmation } from '@/lib/notifications';
+import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
@@ -16,15 +16,12 @@ const Page: React.FC = () => {
   const [backgroundImage, setBackgroundImage] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState('');
-  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [scheduleType, setScheduleType] = useState('random');
   const affirmationCardRef = useRef<HTMLDivElement>(null);
   const [showMoodGraph, setShowMoodGraph] = useState(false);
   const moodGraphRef = useRef<HTMLDivElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
-  const shareMenuRef = useRef<HTMLDivElement>(null);
-  const [isSharing, setIsSharing] = useState(false);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -73,31 +70,6 @@ const Page: React.FC = () => {
     localStorage.setItem('dailyAffirmation', affirmation);
   }
 
-  const handleTopicSelect = (topicName: string) => {
-    const notificationSentKey = `notification_sent_${topicName}`;
-    if (sessionStorage.getItem(notificationSentKey)) {
-      return;
-    }
-
-    setSelectedTopic(topicName);
-    setSelectedMood(-1);
-    localStorage.setItem('selectedTopic', topicName);
-    localStorage.removeItem('currentMood');
-    const topicData = allTopics.find(t => t.name === topicName);
-    const affirmations = topicData?.affirmations;
-
-    if (affirmations && affirmations.length > 0) {
-        const newAffirmation = affirmations[Math.floor(Math.random() * affirmations.length)];
-        updateAffirmation(newAffirmation);
-        
-        if (debounceTimeoutRef.current) {
-            clearTimeout(debounceTimeoutRef.current);
-        }
-        applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, null, true);
-        sessionStorage.setItem(notificationSentKey, 'true');
-    }
-  };
-
   const getNewAffirmation = () => {
     const currentMoodLabel = selectedMood !== -1 ? moods[selectedMood]?.label : null;
     const newAffirmation = getAffirmation(selectedTopic, currentMoodLabel);
@@ -114,11 +86,6 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
-    const notificationSentKey = `notification_sent_initial`;
-    if (sessionStorage.getItem(notificationSentKey)) {
-      // return;
-    }
-
     const handleClickOutside = (event: MouseEvent) => {
         const notificationDropdown = document.getElementById('notification-dropdown');
         const notificationBell = document.getElementById('notification-bell');
@@ -129,7 +96,8 @@ const Page: React.FC = () => {
             notificationDropdown.classList.add('hidden');
         }
 
-        if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
+        const shareMenu = document.getElementById('share-menu');
+        if (shareMenu && !shareMenu.classList.contains('hidden') && !shareMenu.contains(event.target as Node)) {
           const shareButton = document.getElementById('share-button-toggle');
           if (shareButton && !shareButton.contains(event.target as Node)) {
             setShowShareDialog(false);
@@ -161,13 +129,13 @@ const Page: React.FC = () => {
         }
     }
 
-    const storedScheduleType = localStorage.getItem('scheduleType');
-    if (storedScheduleType) {
-      setScheduleType(storedScheduleType);
-    }
+    const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
+    setScheduleType(storedScheduleType);
     
     const storedTopic = localStorage.getItem('selectedTopic');
     const storedMood = localStorage.getItem('currentMood');
+    let currentTopic = storedTopic;
+    let currentMoodLabel = storedMood;
 
     let affirmationToSet = localStorage.getItem('dailyAffirmation');
 
@@ -188,6 +156,7 @@ const Page: React.FC = () => {
     } else {
         // Default to happy if nothing is set
         setSelectedMood(0);
+        currentMoodLabel = 'Happy';
         localStorage.setItem('currentMood', 'Happy');
         if (!affirmationToSet) {
           affirmationToSet = getAffirmation(null, 'Happy');
@@ -200,10 +169,7 @@ const Page: React.FC = () => {
         updateAffirmation("Select a mood to receive your daily affirmation.");
     }
     
-    if (affirmationToSet) {
-      applyNotificationSchedule(affirmationToSet, storedScheduleType || 'random', updateAffirmation, storedTopic, storedMood, true);
-      sessionStorage.setItem(notificationSentKey, 'true');
-    }
+    scheduleNotifications(storedScheduleType, currentTopic, currentMoodLabel);
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'dailyAffirmation' && event.newValue) {
@@ -262,11 +228,6 @@ const Page: React.FC = () => {
   const handleMoodClick = (index: number) => {
     if (selectedMood !== index) {
       const moodLabel = moods[index].label;
-      const notificationSentKey = `notification_sent_${moodLabel}`;
-      if (sessionStorage.getItem(notificationSentKey)) {
-        // return;
-      }
-
       setSelectedMood(index);
       setSelectedTopic(''); 
       localStorage.setItem('currentMood', moodLabel);
@@ -275,11 +236,7 @@ const Page: React.FC = () => {
       const newAffirmation = getAffirmation(null, moodLabel);
       updateAffirmation(newAffirmation);
 
-      if (debounceTimeoutRef.current) {
-          clearTimeout(debounceTimeoutRef.current);
-      }
-      applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, null, moodLabel, true);
-      sessionStorage.setItem(notificationSentKey, 'true');
+      scheduleNotifications(scheduleType, null, moodLabel);
     }
   };
 
@@ -510,7 +467,8 @@ const Page: React.FC = () => {
               <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
             </button>
             <button
-              onClick={() => setShowShareDialog(true)}
+              id="share-button-toggle"
+              onClick={() => setShowShareDialog(prev => !prev)}
               className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer text-white hover:text-blue-400"
             >
               <Share2 className="text-lg" />
@@ -543,7 +501,7 @@ const Page: React.FC = () => {
       <ShareSheet
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
-        imageUrl={backgroundImage}
+        imageUrl={backgroundImage || ''}
         affirmationText={currentAffirmation}
       />
       {/* Mood Graph Modal */}
@@ -643,44 +601,6 @@ const Page: React.FC = () => {
         </div>
       )}
 
-      {previewImage && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center animate-fadeIn">
-          <div className="bg-slate-800 rounded-lg p-6 w-full max-w-sm mx-4">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-semibold">Share Preview</h3>
-              <button onClick={() => setPreviewImage(null)} className="p-2 rounded-full bg-slate-700 hover:bg-slate-600">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="mb-4">
-              <img src={previewImage} alt="Affirmation Preview" className="rounded-md w-full" />
-            </div>
-            <button
-              onClick={async () => {
-                if (previewImage) {
-                  try {
-                    const response = await fetch(previewImage);
-                    const blob = await response.blob();
-                    const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-                    if (navigator.share) {
-                      await navigator.share({
-                        title: 'Daily Affirmation',
-                        text: currentAffirmation,
-                        files: [file],
-                      });
-                    }
-                  } catch(e) {
-                     console.error("Couldn't share file", e);
-                  }
-                }
-              }}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-lg text-white font-medium shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200"
-            >
-              Share Now
-            </button>
-          </div>
-        </div>
-      )}
       {/* Bottom Navigation Indicator */}
       <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full" style={{ bottom: '3px' }}></div>
       <style jsx>{`

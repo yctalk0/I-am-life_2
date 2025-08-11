@@ -3,7 +3,7 @@
 
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
-import { applyNotificationSchedule } from '@/lib/notifications';
+import { scheduleNotifications } from '@/lib/notifications';
 
 interface Affirmation {
   id: number;
@@ -153,7 +153,7 @@ const App: React.FC = () => {
   };
   const canAddMore = affirmations.length < planLimits[currentPlan];
   const handleStartNow = (affirmation: Affirmation) => {
-    applyNotificationSchedule(affirmation.text, 'random', () => {}, affirmation.topic, null, true, affirmation.image);
+    scheduleNotifications('random', affirmation.topic, null);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Affirmation notifications started!';

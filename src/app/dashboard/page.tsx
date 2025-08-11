@@ -5,7 +5,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
-import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
+import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
@@ -401,7 +401,7 @@ const handleSelection = (type: 'mood' | 'topic', value: string) => {
         }
         
         debounceTimeoutRef.current = window.setTimeout(() => {
-            applyNotificationSchedule(newAffirmation, scheduleType, updateAffirmation, topicName, mood, isFirstAffirmation);
+            scheduleNotifications(scheduleType, topicName, mood);
             sessionStorage.setItem(notificationSentKey, 'true');
             if (isFirstAffirmation) {
                 setIsFirstAffirmation(false);
@@ -451,7 +451,7 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Handle schedule settings save
 const handleSaveSettings = () => {
-    applyNotificationSchedule(dailyAffirmation, scheduleType, updateAffirmation, selectedTopic, currentMood, false);
+    scheduleNotifications(scheduleType, selectedTopic, currentMood);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Your setting has been successfully saved';
@@ -499,7 +499,7 @@ useEffect(() => {
         }
 
         if (storedAffirmation) {
-          applyNotificationSchedule(storedAffirmation, storedScheduleType, updateAffirmation, storedTopic, storedMood, false);
+          scheduleNotifications(storedScheduleType, storedTopic, storedMood);
           sessionStorage.setItem(notificationSentKey, 'true');
         }
     };

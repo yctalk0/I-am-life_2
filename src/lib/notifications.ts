@@ -1,6 +1,5 @@
 
-
-
+// --- Data ---
 export const moodAffirmations: { [key: string]: string[] } = {
     'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."],
     'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."],
@@ -232,31 +231,18 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
-let notificationTimer: NodeJS.Timeout | null = null;
+// --- State ---
+let activeTimers: number[] = [];
 
-export const setupNotifications = async () => {
-    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-      console.log('This browser does not support desktop notification.');
-      return false;
-    }
+// --- Private Helper Functions ---
 
-    if (Notification.permission === 'granted') {
-      return true;
-    }
+const clearAllNotifications = () => {
+    activeTimers.forEach(timer => clearTimeout(timer));
+    activeTimers = [];
+};
 
-    if (Notification.permission !== 'denied') {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        return true;
-      }
-    }
-    
-    return false;
-  };
-
-  export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
+export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
     let affirmations: string[] = [];
-
     if (selectedTopic) {
         const topicData = allTopics.find(t => t.name === selectedTopic);
         if (topicData?.affirmations?.length) {
@@ -269,48 +255,128 @@ export const setupNotifications = async () => {
     if (affirmations.length > 0) {
         return affirmations[Math.floor(Math.random() * affirmations.length)];
     }
-
-    // Fallback affirmation
     return "Have a wonderful and positive day!";
 };
 
-export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false, imageUrl?: string) => {
-    if (notificationTimer) {
-        clearTimeout(notificationTimer);
-    }
+const sendNotification = async (selectedTopic: string | null, currentMood: string | null) => {
+    const permissionGranted = await setupNotifications();
+    if (!permissionGranted) return;
 
-    const sendNotification = async () => {
-        const permissionGranted = await setupNotifications();
-        if (permissionGranted) {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(registration => {
-                    if (registration.active) {
-                        const newAffirmation = getAffirmation(selectedTopic, currentMood);
-                        registration.active.postMessage({
-                            type: 'SCHEDULE_NOTIFICATIONS',
-                            payload: {
-                                scheduleType,
-                                affirmation: newAffirmation,
-                                selectedTopic,
-                                currentMood,
-                                immediate,
-                                imageUrl,
-                                options: {
-                                  icon: '/notification-logo.png',
-                                  badge: '/notification-logo.png',
-                                  tag: 'affirmation-notification'
-                                }
-                            },
-                        });
-                    }
-                });
-            }
+    if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+        const registration = await navigator.serviceWorker.ready;
+        if (registration.active) {
+            const affirmation = getAffirmation(selectedTopic, currentMood);
+            registration.showNotification("Your Daily Affirmation", {
+                body: affirmation,
+                icon: '/notification-logo.png',
+                badge: '/notification-logo.png',
+                tag: 'affirmation-notification'
+            });
         }
-    };
+    }
+};
 
-    if (immediate) {
-        notificationTimer = setTimeout(sendNotification, 15000);
-    } else {
-        sendNotification();
+// --- Public API ---
+
+export const setupNotifications = async () => {
+    if (typeof window !== 'undefined' && 'Notification' in window && 'serviceWorker' in navigator) {
+        if (Notification.permission === 'granted') {
+            return true;
+        }
+        if (Notification.permission !== 'denied') {
+            const permission = await Notification.requestPermission();
+            return permission === 'granted';
+        }
+    }
+    return false;
+};
+
+export const scheduleNotifications = (scheduleType: string, selectedTopic: string | null, currentMood: string | null) => {
+    clearAllNotifications();
+
+    // 1. Send immediate notification after 15 seconds
+    const immediateTimer = window.setTimeout(() => sendNotification(selectedTopic, currentMood), 15000);
+    activeTimers.push(immediateTimer);
+
+    // 2. Set up recurring schedule
+    const now = new Date();
+    switch (scheduleType) {
+        case 'random':
+            const startTime = new Date(now);
+            startTime.setHours(4, 0, 0, 0);
+            const endTime = new Date(now);
+            endTime.setHours(23, 59, 59, 999);
+            const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
+
+            for (let i = 0; i < notificationCount; i++) {
+                const randomTime = new Date(startTime.getTime() + Math.random() * (endTime.getTime() - startTime.getTime()));
+                if (randomTime > now) {
+                    const delay = randomTime.getTime() - now.getTime();
+                    const timer = window.setTimeout(() => sendNotification(selectedTopic, currentMood), delay);
+                    activeTimers.push(timer);
+                }
+            }
+            break;
+
+        case 'morning':
+            const morningTime = new Date(now);
+            morningTime.setHours(5, 0, 0, 0);
+            if (morningTime <= now) {
+                morningTime.setDate(morningTime.getDate() + 1);
+            }
+            const morningDelay = morningTime.getTime() - now.getTime();
+            const morningTimer = window.setTimeout(() => {
+                sendNotification(selectedTopic, currentMood);
+                const dailyInterval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 24 * 60 * 60 * 1000);
+                activeTimers.push(dailyInterval);
+            }, morningDelay);
+            activeTimers.push(morningTimer);
+            break;
+
+        case 'three':
+            const threeHours = [5, 8, 11, 14, 17, 20, 23];
+            threeHours.forEach(hour => {
+                const scheduleTime = new Date(now);
+                scheduleTime.setHours(hour, 0, 0, 0);
+                if (scheduleTime <= now) {
+                    scheduleTime.setDate(scheduleTime.getDate() + 1);
+                }
+                const delay = scheduleTime.getTime() - now.getTime();
+                const timer = window.setTimeout(() => {
+                     sendNotification(selectedTopic, currentMood);
+                     const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 24 * 60 * 60 * 1000);
+                     activeTimers.push(interval);
+                }, delay);
+                activeTimers.push(timer);
+            });
+            break;
+            
+        case 'hourly':
+            const nextHour = new Date(now);
+            nextHour.setHours(now.getHours() + 1, 0, 0, 0);
+            const hourlyDelay = nextHour.getTime() - now.getTime();
+            const hourlyTimer = window.setTimeout(() => {
+                sendNotification(selectedTopic, currentMood);
+                const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 60 * 60 * 1000);
+                activeTimers.push(interval);
+            }, hourlyDelay);
+            activeTimers.push(hourlyTimer);
+            break;
+
+        case 'half':
+            const nextHalfHour = new Date(now);
+            if (now.getMinutes() < 30) {
+                nextHalfHour.setMinutes(30, 0, 0);
+            } else {
+                nextHalfHour.setHours(now.getHours() + 1, 0, 0, 0);
+            }
+            const halfHourDelay = nextHalfHour.getTime() - now.getTime();
+            const halfHourTimer = window.setTimeout(() => {
+                sendNotification(selectedTopic, currentMood);
+                const interval = window.setInterval(() => sendNotification(selectedTopic, currentMood), 30 * 60 * 1000);
+                activeTimers.push(interval);
+            }, halfHourDelay);
+            activeTimers.push(halfHourTimer);
+            break;
     }
 };
