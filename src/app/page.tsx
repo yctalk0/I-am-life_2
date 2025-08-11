@@ -125,7 +125,7 @@ const Page: React.FC = () => {
         if (notificationDropdown && notificationBell &&
             !notificationDropdown.contains(event.target as Node) &&
             !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.toggle('hidden');
+            notificationDropdown.classList.add('hidden');
         }
 
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
@@ -526,7 +526,10 @@ const Page: React.FC = () => {
               </Link>
               <div className="flex-1">
                 <button
-                  onClick={() => setShowMoodGraph(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowMoodGraph(true)
+                  }}
                   className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
                 >
                   Mood Prediction
