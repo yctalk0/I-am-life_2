@@ -285,7 +285,7 @@ const Page: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-800 text-white overflow-hidden">
       {/* Header */}
-      <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
+      <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between" style={{ top: '5px' }}>
         <div className="flex items-center">
           <img src="/notification-logo.png" alt="LIFE I AM Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
         </div>
