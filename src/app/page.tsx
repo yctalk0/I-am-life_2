@@ -287,10 +287,10 @@ const Page: React.FC = () => {
       {/* Header */}
       <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between">
         <div className="flex items-center">
-          <img src="/notification-logo.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
+          <img src="/notification-logo.png" alt="Life I am Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
         </div>
-        <div className="flex items-center" style={{ marginTop: '8px' }}>
-            <h1 className="text-[25px] font-semibold tracking-wide">I AM LIFE</h1>
+        <div className="flex items-center" style={{ marginTop: '5px' }}>
+            <h1 className="text-[25px] font-semibold tracking-wide">Life I am</h1>
         </div>
         <div className="flex items-center space-x-3" style={{ marginTop: '5px' }}>
           <div className="relative">

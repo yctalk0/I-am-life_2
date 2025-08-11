@@ -536,10 +536,10 @@ return (
 <div className="flex items-center">
 <img
 src="https://placehold.co/32x32.png"
-alt="I am Life Logo"
+alt="Life I am Logo"
 className="h-8 w-8 mr-2"
 />
-<div className="text-lg font-semibold text-white">I am Life</div>
+<div className="text-lg font-semibold text-white">Life I am</div>
 </div>
 <div className="flex items-center space-x-4">
 </div>
