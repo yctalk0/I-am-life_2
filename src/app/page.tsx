@@ -289,7 +289,7 @@ const Page: React.FC = () => {
         <div className="flex items-center">
           <img src="/notification-logo.png" alt="I am Life Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
         </div>
-        <div className="flex items-center" style={{ marginTop: '5px' }}>
+        <div className="flex items-center" style={{ marginTop: '8px' }}>
             <h1 className="text-[25px] font-semibold tracking-wide">I AM LIFE</h1>
         </div>
         <div className="flex items-center space-x-3" style={{ marginTop: '5px' }}>
