@@ -123,9 +123,10 @@ const Page: React.FC = () => {
         const notificationDropdown = document.getElementById('notification-dropdown');
         const notificationBell = document.getElementById('notification-bell');
         if (notificationDropdown && notificationBell &&
+            !notificationDropdown.classList.contains('hidden') &&
             !notificationDropdown.contains(event.target as Node) &&
             !notificationBell.contains(event.target as Node)) {
-            notificationDropdown.classList.toggle('hidden');
+            notificationDropdown.classList.add('hidden');
         }
 
         if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
