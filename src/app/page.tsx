@@ -407,7 +407,7 @@ const Page: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-20 pb-20 px-4">
+      <div className="pt-24 pb-20 px-4">
         {/* Greeting Section */}
         <div className="mb-2">
           <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
@@ -681,7 +681,7 @@ const Page: React.FC = () => {
         </div>
       )}
       {/* Bottom Navigation Indicator */}
-      <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full"></div>
+      <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full" style={{ bottom: '3px' }}></div>
       <style jsx>{`
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
