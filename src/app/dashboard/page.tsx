@@ -3,7 +3,6 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { applyNotificationSchedule, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
@@ -11,7 +10,11 @@ import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
 
-const App: React.FC = () => {
+interface AppProps {
+  initialTab?: string;
+}
+
+const App: React.FC<AppProps> = ({ initialTab }) => {
 const [currentStep, setCurrentStep] = useState(0);
 const [sessionTime, setSessionTime] = useState(0);
 const [currentMood, setCurrentMood] = useState('Neutral');
@@ -23,14 +26,11 @@ const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
 const [dataUrl, setDataUrl] = useState<string | null>(null);
 const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
 
-const searchParams = useSearchParams();
-const tab = searchParams.get('tab');
-
 useEffect(() => {
-    if (tab === 'deep') {
+    if (initialTab === 'deep') {
         setActiveTab('deep');
     }
-}, [tab]);
+}, [initialTab]);
 
 const mirrorWorkSteps = [
 {
@@ -1786,10 +1786,13 @@ Set Timer
 );
 };
 
-const DashboardPage = () => (
-    <React.Suspense fallback={<div>Loading...</div>}>
-        <App />
-    </React.Suspense>
-)
+const DashboardPage = ({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined }
+}) => {
+  const tab = typeof searchParams?.tab === 'string' ? searchParams.tab : undefined;
+  return <App initialTab={tab} />;
+}
 
 export default DashboardPage;
