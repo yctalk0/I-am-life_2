@@ -149,7 +149,7 @@ const Page: React.FC = () => {
             updateAffirmation(newAffirmation);
         }
     }
-
+        
     const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
     setScheduleType(storedScheduleType);
     
@@ -196,6 +196,44 @@ const Page: React.FC = () => {
     };
   }, []);
 
+  const handleMoodChange = (direction: 'next' | 'prev') => {
+    let newMoodIndex;
+    if (direction === 'next') {
+      newMoodIndex = (selectedMood + 1) % moods.length;
+    } else {
+      newMoodIndex = (selectedMood - 1 + moods.length) % moods.length;
+    }
+    setSelectedMood(newMoodIndex);
+    const newMoodLabel = moods[newMoodIndex].label;
+    localStorage.setItem('currentMood', newMoodLabel);
+    localStorage.removeItem('selectedTopic');
+    setSelectedTopic('');
+    const newAffirmation = getAffirmation(null, newMoodLabel);
+    updateAffirmation(newAffirmation);
+    
+    // Show notification toast
+    if (notificationTimeoutRef.current) clearTimeout(notificationTimeoutRef.current);
+    const notification = document.getElementById('notification-toast');
+    if (notification) {
+        notification.classList.remove('hidden');
+        notificationTimeoutRef.current = setTimeout(() => {
+            notification.classList.add('hidden');
+        }, 3000);
+    }
+  };
+
+  const handleShare = async () => {
+    if (affirmationCardRef.current) {
+        try {
+            const dataUrl = await toJpeg(affirmationCardRef.current, { quality: 0.95 });
+            setPreviewImage(dataUrl);
+            setShowShareDialog(true);
+        } catch (error) {
+            console.error('oops, something went wrong!', error);
+        }
+    }
+  };
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (moodGraphRef.current && !moodGraphRef.current.contains(event.target as Node)) {
@@ -203,444 +241,140 @@ const Page: React.FC = () => {
       }
     };
 
-    if (showMoodGraph) {
-      document.addEventListener('mousedown', handleClickOutside);
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
-    }
-
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [showMoodGraph]);
-
-  const scrollMoods = (direction: 'left' | 'right') => {
-    const container = document.getElementById('mood-container');
-    if (container) {
-      const scrollAmount = 120;
-      container.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const handleMoodClick = (index: number) => {
-    if (selectedMood !== index) {
-      if (notificationTimeoutRef.current) {
-        clearTimeout(notificationTimeoutRef.current);
-      }
-      const moodLabel = moods[index].label;
-      setSelectedMood(index);
-      setSelectedTopic('');
-      localStorage.setItem('currentMood', moodLabel);
-      localStorage.removeItem('selectedTopic');
-
-      // The daily affirmation does not change with mood selection.
-      const dailyAffirmation = localStorage.getItem('dailyAffirmation') || '';
-      notificationTimeoutRef.current = setTimeout(() => {
-        scheduleNotifications(scheduleType, null, moodLabel, dailyAffirmation);
-      }, 500);
-    }
-  };
+  }, []);
 
   return (
-    <div className="h-screen overflow-hidden bg-slate-800 text-white">
+    <div className="relative bg-[#1a2634] min-h-screen overflow-hidden text-white flex flex-col items-center justify-center p-4">
       {/* Header */}
-      <div className="fixed top-0 w-full bg-slate-800 z-50 px-4 py-[10.5px] flex items-center justify-between" style={{ top: '5px' }}>
-        <div className="flex items-center">
-          <img src="/notification-logo.png" alt="LIFE I AM Logo" className="w-[50px] h-[50px]" style={{ transform: 'translateY(9px)' }} />
+      <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-4 bg-[#1a2634]/80 backdrop-blur-sm mt-8">
+        <Link href="/dashboard" className="w-10 h-10 flex items-center justify-center bg-white/10 rounded-full no-underline">
+          <User className="h-5 w-5 text-white" />
+        </Link>
+        <div className="flex-1 text-center">
+            <h1 className="text-xl font-bold">LIFE I AM</h1>
         </div>
-        <div className="flex items-center" style={{ marginTop: '8px' }}>
-            <h1 className="text-[25px] font-semibold tracking-wide">LIFE I AM</h1>
-        </div>
-        <div className="flex items-center space-x-3" style={{ marginTop: '5px' }}>
-          <div className="relative">
-            <button
-              id="notification-bell"
-              className="text-white hover:text-[#00ffcc] cursor-pointer"
-              onClick={() => {
-                const dropdown = document.getElementById('notification-dropdown');
-                if (dropdown) {
-                  dropdown.classList.toggle('hidden');
-                }
-              }}
-            >
-              <i className="fas fa-bell text-2xl"></i>
-              <span id="notification-dot" className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
-            <div
-              id="notification-dropdown"
-              className="hidden absolute right-0 mt-2 w-80 bg-[#2a3844] rounded-lg shadow-lg z-50 border border-[#3a4854] overflow-hidden"
-            >
-              <div className="p-3 border-b border-[#3a4854] flex justify-between items-center">
-                <h3 className="text-white font-medium">Notifications</h3>
-                <button
-                  id="mark-all-read"
-                  className="text-[#00ffcc] text-sm hover:text-[#00ffcc]/80"
-                  onClick={() => {
-                    const notifications = document.querySelectorAll('.notification-unread');
-                    notifications.forEach(notification => {
-                      notification.classList.remove('notification-unread');
-                      notification.classList.remove('border-l-2', 'border-[#00ffcc]', 'bg-[#1a2634]/50');
-                    });
-                    const notificationDot = document.getElementById('notification-dot');
-                    if (notificationDot) {
-                        notificationDot.classList.add('hidden');
-                    }
-                  }}
-                >
-                  Mark all as read
-                </button>
-              </div>
-              <div className="max-h-96 overflow-y-auto">
-                <div
-                  id="streak-notification"
-                  className="notification-unread p-3 bg-[#1a2634]/50 hover:bg-[#1a2634] cursor-pointer border-l-2 border-[#00ffcc]"
-                  onClick={() => {
-                    const modal = document.getElementById('streak-modal');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-star text-[#00ffcc]"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">You've maintained your affirmation streak for 7 days! 🎉</p>
-                      <p className="text-white/50 text-xs mt-1">2 hours ago</p>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  id="sarah-comment-notification"
-                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
-                  onClick={() => {
-                    const modal = document.getElementById('comment-dialog');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-users text-purple-500"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">Sarah commented on your affirmation journey</p>
-                      <p className="text-white/50 text-xs mt-1">Yesterday</p>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  id="mindfulness-badge-notification"
-                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
-                  onClick={() => {
-                    const modal = document.getElementById('mindfulness-badge-modal');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-medal text-blue-500"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">You've earned the "Mindfulness Master" badge!</p>
-                      <p className="text-white/50 text-xs mt-1">2 days ago</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-3 border-t border-[#3a4854]">
-                <Link href="/allnotifications" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
-                  View All Notifications
-                </Link>
-              </div>
-            </div>
+        <div id="notification-bell" className="relative w-10 h-10 flex items-center justify-center bg-white/10 rounded-full" onClick={() => {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown?.classList.toggle('hidden');
+        }}>
+          <i className="fas fa-bell text-lg"></i>
+          <span className="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-[#1a2634]"></span>
+          <div id="notification-dropdown" className="hidden absolute top-12 right-0 bg-[#2a3844] rounded-md shadow-lg w-72 p-4 text-sm z-50">
+            <p className="text-white/80">You have a new message from the universe!</p>
           </div>
-          <a href="#" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
-            <i className="fas fa-user-circle text-2xl"></i>
+        </div>
+      </div>
+
+      {/* Daily Affirmation Card */}
+      <div ref={affirmationCardRef} className="relative w-full max-w-sm aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-center items-center p-6 bg-cover bg-center" style={{ backgroundImage: `url(${backgroundImage})` }}>
+        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="relative z-10 text-center text-white">
+          <p className="text-2xl lg:text-3xl font-bold leading-snug drop-shadow-lg">"{currentAffirmation}"</p>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="w-full max-w-sm flex justify-around items-center mt-6">
+        <button onClick={handleNewAffirmationClick} className="w-14 h-14 flex items-center justify-center bg-white/10 rounded-full transition-transform hover:scale-110">
+          <RefreshCw className={`h-6 w-6 text-white ${isRefreshing ? 'animate-spin' : ''}`} />
+        </button>
+        <button onClick={() => setIsLiked(!isLiked)} className="w-14 h-14 flex items-center justify-center bg-white/10 rounded-full transition-transform hover:scale-110">
+          <Heart className={`h-6 w-6 transition-colors ${isLiked ? 'text-red-500 fill-current' : 'text-white'}`} />
+        </button>
+        <button onClick={() => setIsBookmarked(!isBookmarked)} className="w-14 h-14 flex items-center justify-center bg-white/10 rounded-full transition-transform hover:scale-110">
+          <Bookmark className={`h-6 w-6 transition-colors ${isBookmarked ? 'text-yellow-400 fill-current' : 'text-white'}`} />
+        </button>
+        <button onClick={() => setShowShareDialog(true)} className="w-14 h-14 flex items-center justify-center bg-white/10 rounded-full transition-transform hover:scale-110">
+            <Share2 className="h-6 w-6 text-white" />
+        </button>
+      </div>
+
+      {/* Mood Selector */}
+      <div className="w-full max-w-md mt-8">
+          <div className="flex items-center justify-between">
+              <button onClick={() => handleMoodChange('prev')} className="p-2 rounded-full bg-white/10 hover:bg-white/20">
+                  <ChevronLeft className="h-6 w-6" />
+              </button>
+              <div className="text-center">
+                  <div className="text-4xl">{moods[selectedMood].emoji}</div>
+                  <div className="text-sm mt-1">{moods[selectedMood].label}</div>
+              </div>
+              <button onClick={() => handleMoodChange('next')} className="p-2 rounded-full bg-white/10 hover:bg-white/20">
+                  <ChevronRight className="h-6 w-6" />
+              </button>
+          </div>
+      </div>
+      
+       {/* Mood Graph Pop-up */}
+       {showMoodGraph && (
+        <div ref={moodGraphRef} className="absolute bottom-0 left-0 right-0 bg-[#2a3844] rounded-t-2xl p-6 z-50 animate-slide-up">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-bold">Your Mood Insights</h3>
+            <button onClick={() => setShowMoodGraph(false)}><X className="h-5 w-5" /></button>
+          </div>
+          <div className="space-y-4">
+            {moodData.map((mood) => (
+              <div key={mood.category}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>{mood.category}</span>
+                  <span>{mood.percentage}%</span>
+                </div>
+                <div className="w-full bg-white/10 rounded-full h-2">
+                  <div className={`${mood.color} h-2 rounded-full`} style={{ width: `${mood.percentage}%` }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634]/80 backdrop-blur-sm border-t border-white/10 px-4 py-2 z-40">
+        <div className="flex justify-around items-center">
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-home text-xl mb-1"></i>
+            <span className="text-xs font-bold">Home</span>
+          </a>
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-chart-bar text-xl mb-1"></i>
+            <span className="text-xs font-bold">Dashboard</span>
+          </Link>
+          <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
+            <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
+          </a>
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-route text-xl mb-1"></i>
+            <span className="text-xs font-bold">Journey</span>
+          </a>
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-users text-xl mb-1"></i>
+            <span className="text-xs font-bold">Community</span>
           </a>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="pt-24 pb-20 px-4">
-        {/* Greeting Section */}
-        <div className="mb-2">
-          <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
-          <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
-        </div>
-
-        {/* Mood Selector */}
-        <div className="bg-slate-900/50 rounded-lg p-2 mb-1.5 ml-[14px]">
-          <div className="relative">
-            <button
-              onClick={() => scrollMoods('left')}
-              className="absolute -left-[32px] top-1/2 transform -translate-y-1/2 z-10 cursor-pointer"
-            >
-              <ChevronLeft className="text-sm text-white" />
-            </button>
-            <div
-              id="mood-container"
-              className="flex overflow-x-auto scrollbar-hide space-x-3 px-2"
-              style={{ scrollbarWidth: 'none' }}
-            >
-              {moods.map((mood, index) => (
-                <div
-                  key={index}
-                  onClick={() => handleMoodClick(index)}
-                  className={`flex-shrink-0 w-[84px] h-[55px] rounded-md flex flex-col items-center justify-center cursor-pointer transition-all duration-300 border-2 ${
-                    selectedMood === index
-                      ? 'bg-blue-500/20 border-blue-400 shadow-lg shadow-blue-500/20'
-                      : 'bg-slate-700/50 border-slate-600 hover:bg-slate-600/50'
-                  }`}
-                >
-                  <div className={`text-lg`}>
-                    {mood.emoji}
-                  </div>
-                  <div className={`text-xs font-medium ${
-                    selectedMood === index ? 'text-blue-300' : 'text-gray-300'
-                  }`}>
-                    {mood.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => scrollMoods('right')}
-              className="absolute -right-[16px] top-1/2 transform -translate-y-1/2 z-10 cursor-pointer"
-            >
-              <ChevronRight className="text-sm text-white" />
-            </button>
-          </div>
-        </div>
-        
-
-        {/* Affirmation Card */}
-        <div
-          ref={affirmationCardRef}
-          className="relative w-full bg-cover bg-center overflow-hidden mb-6"
-          style={{
-            backgroundImage: `url(${backgroundImage})`,
-            height: 'calc(100vh - 260px)',
-            minHeight: '400px',
-            borderRadius: '0px',
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-          <div className="absolute inset-0 flex flex-col justify-center items-center px-8">
-            <p 
-                className="text-white text-2xl font-bold text-center leading-relaxed mb-8 drop-shadow-md"
-                style={{
-                  textShadow: 'rgb(0, 0, 0) 1px 1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px -1px 0px'
-                }}
-              >
-                {currentAffirmation}
-              </p>
-            <button
-              onClick={handleNewAffirmationClick}
-              disabled={isRefreshing}
-              className="bg-black/40 backdrop-blur-sm px-6 py-3 flex items-center space-x-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
-            >
-              <RefreshCw className={`text-white text-sm transition-transform duration-500 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="text-white text-sm font-medium">New Affirmation</span>
-            </button>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 flex space-x-6">
-            <button
-              onClick={() => setIsLiked(!isLiked)}
-              className={`w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-                isLiked ? 'text-red-500' : 'text-white'
-              }`}
-            >
-              <Heart className={`text-lg ${isLiked ? 'text-red-500 fill-current' : 'text-white'}`} />
-            </button>
-            <button
-              onClick={() => setIsBookmarked(!isBookmarked)}
-              className={`w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-                isBookmarked ? 'text-yellow-500' : 'text-white'
-              }`}
-            >
-              <Bookmark className={`text-lg ${isBookmarked ? 'text-yellow-500 fill-current' : 'text-white'}`} />
-            </button>
-            <button
-              id="share-button-toggle"
-              onClick={() => setShowShareDialog(prev => !prev)}
-              className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center cursor-pointer text-white hover:text-blue-400"
-            >
-              <Share2 className="text-lg" />
-            </button>
-          </div>
-
-          {/* Bottom Buttons */}
-          <div className="absolute bottom-6 left-0 right-0 px-4">
-            <div className="flex justify-between space-x-4">
-              <Link href="/dashboard" className="flex-1 w-full no-underline">
-                <button className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md">
-                  Explore
-                </button>
-              </Link>
-              <div className="flex-1">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowMoodGraph(true)
-                  }}
-                  className="w-full bg-black/40 backdrop-blur-sm py-2.5 text-white font-medium cursor-pointer hover:bg-black/50 transition-colors rounded-md"
-                >
-                  Mood Prediction
-                </button>
-              </div>
-            </div>
-          </div>
+       {/* Notification Toast */}
+       <div id="notification-toast" className="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-[#2a3844] text-white px-4 py-2 rounded-lg shadow-lg z-50">
+        <div className="flex items-center gap-2">
+            <Clock className="h-5 w-5 text-cyan-400" />
+            <span>New affirmation notifications set for your mood.</span>
         </div>
       </div>
+      
       <ShareSheet
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
-        imageUrl={backgroundImage || ''}
+        imageUrl={backgroundImage}
         affirmationText={currentAffirmation}
       />
-      {/* Mood Graph Modal */}
-      {showMoodGraph && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center animate-fadeIn">
-          <div
-            ref={moodGraphRef}
-            className="w-full bg-slate-950/50 backdrop-blur-sm p-4 rounded-t-xl transform transition-transform duration-300 ease-out animate-slideUp scrollbar-hide"
-            style={{ height: "calc(100vh - 140px)", maxHeight: '600px', overflowY: "auto", maxWidth: '440px' }}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-base font-medium text-white">
-                Today's mood prediction as per Numerology
-              </h3>
-              <button
-                onClick={() => setShowMoodGraph(false)}
-                className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 text-white hover:bg-slate-700 transition-colors"
-              >
-                <i className="fas fa-times text-sm"></i>
-              </button>
-            </div>
-            <div className="space-y-3">
-              {moodData.map((item, index) => (
-                <div key={index} className="space-y-1.5">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-gray-300 font-normal">
-                      {item.category}:
-                    </span>
-                    <span className="text-white font-medium">
-                      {item.percentage}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-900/80 rounded-full h-2 relative overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
-                    <div
-                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
-                      style={{
-                        width: `${item.percentage}%`,
-                        boxShadow: `0 0 7px ${
-                          item.color === 'bg-green-500' ? '#22c55e' :
-                          item.color === 'bg-red-500' ? '#ef4444' :
-                          item.color === 'bg-yellow-500' ? '#eab308' :
-                          item.color === 'bg-pink-500' ? '#ec4899' :
-                          item.color === 'bg-blue-500' ? '#3b82f6' :
-                          item.color === 'bg-purple-500' ? '#a855f7' :
-                          item.color === 'bg-gray-500' ? '#6b7280' :
-                          item.color === 'bg-orange-500' ? '#f97316' :
-                          'transparent'
-                        }`,
-                      }}
-                    >
-                     {item.category === 'Creativity' && (
-                        <div className="h-full w-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-full"></div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 space-y-2">
-              <div className="bg-slate-900/50 p-3 rounded-md">
-                <h4 className="text-blue-400 mb-2 font-medium text-sm">
-                  Lucky Numbers
-                </h4>
-                <div className="flex gap-2">
-                  {[3, 7, 9].map((num, index) => (
-                    <div
-                      key={index}
-                      className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-400 flex items-center justify-center text-white text-sm"
-                    >
-                      {num}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded-md">
-                <h4 className="text-purple-400 mb-2 font-medium text-sm">
-                  Lucky Colors
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {["Deep Purple", "Royal Blue", "Gold"].map(
-                    (color, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 rounded-full text-xs text-white"
-                      >
-                        {color}
-                      </span>
-                    ),
-                  )}
-                </div>
-              </div>
-              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-md text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
-                Get Detailed Analysis
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Bottom Navigation Indicator */}
-      <div className="fixed bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-white rounded-full" style={{ bottom: '3px' }}></div>
-      <style jsx>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        @keyframes slideUp {
-          from {
-            transform: translateY(100%);
-          }
-          to {
-            transform: translateY(-70px);
-          }
-        }
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        .animate-slideUp {
-          animation: slideUp 0.3s ease-out forwards;
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.2s ease-out;
-        }
-      `}</style>
     </div>
   );
 };
+
 export default Page;
 
-    
