@@ -153,7 +153,8 @@ const App: React.FC = () => {
   };
   const canAddMore = affirmations.length < planLimits[currentPlan];
   const handleStartNow = (affirmation: Affirmation) => {
-    scheduleNotifications('random', affirmation.topic, null);
+    const scheduleType = localStorage.getItem('scheduleType') || 'random';
+    scheduleNotifications(scheduleType, null, null, affirmation.text);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
     messageElement.textContent = 'Affirmation notifications started!';

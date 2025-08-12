@@ -239,9 +239,13 @@ import { LocalNotifications, Schedule, ScheduleOptions } from '@capacitor/local-
 
 const clearAllNotifications = async () => {
     if (Capacitor.isNativePlatform()) {
-        const pending = await LocalNotifications.getPending();
-        if (pending.notifications.length > 0) {
-            await LocalNotifications.cancel(pending);
+        try {
+            const pending = await LocalNotifications.getPending();
+            if (pending.notifications.length > 0) {
+                await LocalNotifications.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+            }
+        } catch (e) {
+            console.error("Error clearing notifications", e);
         }
     }
 };
@@ -265,18 +269,26 @@ export const getAffirmation = (selectedTopic: string | null, currentMood: string
 
 const scheduleNotification = async (schedule: Schedule, affirmation: string) => {
     if (Capacitor.isNativePlatform()) {
-        const options: ScheduleOptions = {
-            notifications: [
-                {
-                    id: Math.floor(Math.random() * 10000),
-                    title: "Your Daily Affirmation",
-                    body: affirmation,
-                    schedule,
-                },
-            ],
-        };
-        await LocalNotifications.schedule(options);
-    } else {
+        try {
+            const options: ScheduleOptions = {
+                notifications: [
+                    {
+                        id: Math.floor(Math.random() * 1000000),
+                        title: "Your Daily Affirmation",
+                        body: affirmation,
+                        schedule,
+                        sound: 'default',
+                        attachments: undefined,
+                        actionTypeId: '',
+                        extra: null,
+                    },
+                ],
+            };
+            await LocalNotifications.schedule(options);
+        } catch (e) {
+             console.error("Error scheduling notification", e);
+        }
+    } else if ('Notification' in window && Notification.permission === 'granted') {
         const timeUntilNotification = (schedule.at?.getTime() ?? 0) - Date.now();
         if (timeUntilNotification > 0) {
             setTimeout(() => {
@@ -289,25 +301,48 @@ const scheduleNotification = async (schedule: Schedule, affirmation: string) => 
     }
 };
 
+export const scheduleFirstNotification = async (selectedTopic: string | null, currentMood: string | null) => {
+    const permissionGranted = await setupNotifications();
+    if (!permissionGranted) return;
+
+    const affirmationToSend = getAffirmation(selectedTopic, currentMood);
+
+    const schedule: Schedule = {
+        at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
+        allowWhileIdle: true
+    };
+    await scheduleNotification(schedule, affirmationToSend);
+};
 
 // --- Public API ---
 
 export const setupNotifications = async () => {
     if (Capacitor.isNativePlatform()) {
-        let permission = await PushNotifications.checkPermissions();
-        if (permission.receive === 'prompt') {
-            permission = await PushNotifications.requestPermissions();
-        }
-        if (permission.receive !== 'granted') {
+        try {
+            let permStatus = await PushNotifications.checkPermissions();
+
+            if (permStatus.receive === 'prompt') {
+                permStatus = await PushNotifications.requestPermissions();
+            }
+
+            if (permStatus.receive !== 'granted') {
+                console.error('User denied push permissions!');
+                // Fallback to trying local notifications
+            } else {
+                 await PushNotifications.register();
+            }
+
+            let localPerms = await LocalNotifications.checkPermissions();
+            if (localPerms.display === 'prompt') {
+                localPerms = await LocalNotifications.requestPermissions();
+            }
+            return localPerms.display === 'granted';
+
+        } catch(e) {
+            console.error("Error setting up notifications", e);
             return false;
         }
-        await PushNotifications.register();
 
-        let localPermission = await LocalNotifications.checkPermissions();
-        if (localPermission.display === 'prompt') {
-            localPermission = await LocalNotifications.requestPermissions();
-        }
-        return localPermission.display === 'granted';
     } else {
         if (typeof window !== 'undefined' && 'Notification' in window) {
             if (Notification.permission === 'granted') {
@@ -322,29 +357,26 @@ export const setupNotifications = async () => {
     }
 };
 
-export const scheduleNotifications = async (scheduleType: string, selectedTopic: string | null, currentMood: string | null, affirmation: string) => {
+export const scheduleNotifications = async (scheduleType: string, selectedTopic: string | null, currentMood: string | null, customAffirmation?: string) => {
     await clearAllNotifications();
     const permissionGranted = await setupNotifications();
     if (!permissionGranted) return;
 
-    const affirmationToSend = affirmation || getAffirmation(selectedTopic, currentMood);
+    const getNewAffirmation = () => customAffirmation || getAffirmation(selectedTopic, currentMood);
 
-    // Set up recurring schedule
-    const now = new Date();
     switch (scheduleType) {
         case 'random':
             const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
-
             for (let i = 0; i < notificationCount; i++) {
                 const schedule: Schedule = {
                     on: {
-                        hour: Math.floor(Math.random() * 24),
+                        hour: Math.floor(Math.random() * (23 - 4 + 1)) + 4, // Random hour between 4am and 11:59pm
                         minute: Math.floor(Math.random() * 60)
                     },
                     repeats: true,
                     allowWhileIdle: true
                 };
-                await scheduleNotification(schedule, affirmationToSend);
+                await scheduleNotification(schedule, getNewAffirmation());
             }
             break;
 
@@ -357,7 +389,7 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
                 repeats: true,
                 allowWhileIdle: true
             };
-            await scheduleNotification(morningSchedule, affirmationToSend);
+            await scheduleNotification(morningSchedule, getNewAffirmation());
             break;
 
         case 'three':
@@ -371,7 +403,7 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
                     repeats: true,
                     allowWhileIdle: true
                 };
-                await scheduleNotification(schedule, affirmationToSend);
+                await scheduleNotification(schedule, getNewAffirmation());
             }
             break;
 
@@ -383,7 +415,7 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
                 repeats: true,
                 allowWhileIdle: true
             };
-            await scheduleNotification(hourlySchedule, affirmationToSend);
+            await scheduleNotification(hourlySchedule, getNewAffirmation());
             break;
 
         case 'half':
@@ -394,7 +426,7 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
                 repeats: true,
                 allowWhileIdle: true
             };
-            await scheduleNotification(halfHourSchedule1, affirmationToSend);
+            await scheduleNotification(halfHourSchedule1, getNewAffirmation());
             const halfHourSchedule2: Schedule = {
                 on: {
                     minute: 30
@@ -402,7 +434,7 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
                 repeats: true,
                 allowWhileIdle: true
             };
-            await scheduleNotification(halfHourSchedule2, affirmationToSend);
+            await scheduleNotification(halfHourSchedule2, getNewAffirmation());
             break;
     }
 };

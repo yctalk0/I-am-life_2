@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
+import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, scheduleFirstNotification } from '@/lib/notifications';
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
@@ -127,6 +127,7 @@ const Page: React.FC = () => {
 
     if (lastUpdatedDate !== today) {
         fetchAndSetDailyData();
+        scheduleFirstNotification(localStorage.getItem('selectedTopic'), localStorage.getItem('currentMood'));
     } else {
         const storedImageUrl = localStorage.getItem('backgroundImageUrl');
         if (storedImageUrl) {
