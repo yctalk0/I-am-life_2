@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { generateAffirmation } from '@/ai/flows/generate-affirmation';
 import { getImageUrl } from '@/lib/getImageUrl';
-import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications } from '@/lib/notifications';
+import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications, addNotification } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
@@ -346,6 +346,13 @@ const sharePlatforms = [
 const updateAffirmation = (affirmation: string) => {
     setDailyAffirmation(affirmation);
     localStorage.setItem('dailyAffirmation', affirmation);
+    addNotification({
+        type: 'system',
+        icon: 'fa-bell',
+        iconBg: 'bg-blue-500/20',
+        iconColor: 'text-blue-500',
+        content: `New affirmation generated: "${affirmation}"`,
+      });
 };
 
 const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);

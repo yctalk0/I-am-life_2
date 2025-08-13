@@ -3,7 +3,7 @@
 
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
-import { scheduleNotifications } from '@/lib/notifications';
+import { scheduleNotifications, addNotification } from '@/lib/notifications';
 
 interface Affirmation {
   id: number;
@@ -108,9 +108,17 @@ const App: React.FC = () => {
     }
     if (newAffirmation.text.trim()) {
       const newId = affirmations.length > 0 ? Math.max(...affirmations.map(a => a.id)) + 1 : 1;
-      setAffirmations([...affirmations, { ...newAffirmation, id: newId, active: true }]);
+      const newAffirmationObject = { ...newAffirmation, id: newId, active: true };
+      setAffirmations([...affirmations, newAffirmationObject]);
       setNewAffirmation({ text: '', image: '', frequency: 'Daily', topic: '' });
       setShowAddModal(false);
+      addNotification({
+        type: 'system',
+        icon: 'fa-plus-circle',
+        iconBg: 'bg-green-500/20',
+        iconColor: 'text-green-500',
+        content: `New custom affirmation created: "${newAffirmationObject.text}"`,
+      });
     }
   };
   const handleEditAffirmation = (id: number) => {
@@ -575,5 +583,3 @@ const App: React.FC = () => {
   );
 };
 export default App;
-
-    

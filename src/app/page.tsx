@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, scheduleFirstNotification } from '@/lib/notifications';
+import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, scheduleFirstNotification, addNotification } from '@/lib/notifications';
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
@@ -69,6 +69,13 @@ const Page: React.FC = () => {
   const updateAffirmation = (affirmation: string) => {
     setCurrentAffirmation(affirmation);
     localStorage.setItem('dailyAffirmation', affirmation);
+    addNotification({
+        type: 'system',
+        icon: 'fa-bell',
+        iconBg: 'bg-blue-500/20',
+        iconColor: 'text-blue-500',
+        content: `New affirmation generated: "${affirmation}"`,
+      });
   }
 
   const getNewAffirmation = () => {

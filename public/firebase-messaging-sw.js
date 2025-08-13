@@ -348,12 +348,13 @@ messaging.onBackgroundMessage((payload) => {
     '[firebase-messaging-sw.js] Received background message ',
     payload
   );
-  
-  const notificationTitle = 'Daily Affirmation';
-  const notificationOptions = {
-    body: payload.notification.body,
-    icon: '/notification-logo.png',
-  };
+  // By commenting out self.registration.showNotification, we prevent the browser
+  // from showing the notification. The native app should handle it.
+  // const notificationTitle = 'Daily Affirmation';
+  // const notificationOptions = {
+  //   body: payload.notification.body,
+  //   icon: '/notification-logo.png',
+  // };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  // self.registration.showNotification(notificationTitle, notificationOptions);
 });
