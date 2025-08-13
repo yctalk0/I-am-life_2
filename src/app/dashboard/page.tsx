@@ -392,6 +392,13 @@ const handleSelection = (type: 'mood' | 'topic', value: string) => {
 
         if (newAffirmation) {
             updateAffirmation(newAffirmation);
+            addNotification({
+                type: 'system',
+                icon: 'fa-cogs',
+                iconBg: 'bg-purple-500/20',
+                iconColor: 'text-purple-500',
+                content: `Notification theme updated to: ${value}`,
+            });
 
             const messageElement = document.createElement('div');
             messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -1810,3 +1817,5 @@ const DashboardPage = () => {
 }
 
 export default DashboardPage;
+
+    

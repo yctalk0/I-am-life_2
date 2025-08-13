@@ -253,6 +253,14 @@ const Page: React.FC = () => {
 
       const newAffirmation = getAffirmation(null, moodLabel);
       updateAffirmation(newAffirmation);
+
+      addNotification({
+        type: 'system',
+        icon: 'fa-smile',
+        iconBg: 'bg-purple-500/20',
+        iconColor: 'text-purple-500',
+        content: `Notification theme updated to: ${moodLabel}`,
+      });
       
       notificationTimeoutRef.current = setTimeout(() => {
         scheduleNotifications(scheduleType, null, moodLabel, newAffirmation);
@@ -658,3 +666,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
