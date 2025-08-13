@@ -1,6 +1,8 @@
-// src/lib/firebase.ts
+
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getAnalytics, isSupported } from "firebase/analytics";
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -19,4 +21,18 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
 
-export { app, analytics };
+const auth = getAuth(app);
+const firestore = getFirestore(app);
+
+// Extend the Window interface
+declare global {
+    interface Window {
+        recaptchaVerifier: any;
+        confirmationResult: any;
+    }
+}
+
+
+export { app, analytics, auth, firestore };
+
+    

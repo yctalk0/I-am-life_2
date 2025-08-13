@@ -8,8 +8,15 @@ import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting } from '@/lib/db';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 const Page: React.FC = () => {
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
   const [selectedMood, setSelectedMood] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -105,6 +112,23 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        setLoading(false);
+        // User is logged in, proceed with app logic
+        initializeAppLogic();
+      } else {
+        // User is not logged in, redirect to welcome page
+        router.push('/welcome');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+
+  const initializeAppLogic = () => {
     loadNotifications();
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -218,32 +242,36 @@ const Page: React.FC = () => {
       window.removeEventListener('storage', handleStorageChange);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (moodGraphRef.current && !moodGraphRef.current.contains(event.target as Node)) {
-        setShowMoodGraph(false);
-      }
-    };
+    if(!loading && user) {
+        const handleClickOutside = (event: MouseEvent) => {
+          if (moodGraphRef.current && !moodGraphRef.current.contains(event.target as Node)) {
+            setShowMoodGraph(false);
+          }
+        };
 
-    if (showMoodGraph) {
-      document.addEventListener('mousedown', handleClickOutside);
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
+        if (showMoodGraph) {
+          document.addEventListener('mousedown', handleClickOutside);
+        } else {
+          document.removeEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+          document.removeEventListener('mousedown', handleClickOutside);
+        };
     }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showMoodGraph]);
+  }, [showMoodGraph, loading, user]);
 
   useEffect(() => {
-    const storedTopic = localStorage.getItem('selectedTopic');
-    const storedMood = localStorage.getItem('currentMood');
-    const storedAffirmation = localStorage.getItem('dailyAffirmation') || '';
-    scheduleNotifications(scheduleType, storedTopic, storedMood, storedAffirmation);
-  }, [scheduleType]);
+     if(!loading && user) {
+        const storedTopic = localStorage.getItem('selectedTopic');
+        const storedMood = localStorage.getItem('currentMood');
+        const storedAffirmation = localStorage.getItem('dailyAffirmation') || '';
+        scheduleNotifications(scheduleType, storedTopic, storedMood, storedAffirmation);
+     }
+  }, [scheduleType, loading, user]);
 
   const scrollMoods = (direction: 'left' | 'right') => {
     const container = document.getElementById('mood-container');
@@ -283,6 +311,14 @@ const Page: React.FC = () => {
       }, 500);
     }
   };
+
+  if (loading) {
+    return (
+        <div className="h-screen w-screen flex items-center justify-center bg-slate-800 text-white">
+            <div>Loading...</div>
+        </div>
+    );
+  }
 
   return (
     <div className="h-screen overflow-hidden bg-slate-800 text-white">
@@ -365,7 +401,7 @@ const Page: React.FC = () => {
       <div className="pt-24 pb-20 px-4">
         {/* Greeting Section */}
         <div className="mb-2">
-          <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi Marcus...</h2>
+          <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi {user?.displayName?.split(' ')[0] || 'there'}...</h2>
           <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
         </div>
 
@@ -635,3 +671,5 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
+
+    
