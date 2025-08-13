@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { toJpeg } from 'html-to-image';
 
@@ -14,8 +14,6 @@ interface ShareSheetProps {
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
   const { toast } = useToast();
-  const [isPreparing, setIsPreparing] = useState(false);
-  const [preparedFile, setPreparedFile] = useState<File | null>(null);
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
@@ -30,46 +28,32 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
-  useEffect(() => {
-    if (isOpen) {
-      const prepareImage = async () => {
-        setIsPreparing(true);
-        const node = document.getElementById('share-preview-card');
-        if (!node) {
-          setIsPreparing(false);
-          return;
-        }
-
-        try {
-          const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
-          if (dataUrl) {
-            const blob = await (await fetch(dataUrl)).blob();
-            const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-            setPreparedFile(file);
-          }
-        } catch (error) {
-          console.error("Failed to prepare image for sharing:", error);
-          setPreparedFile(null);
-        } finally {
-          setIsPreparing(false);
-        }
-      };
-      prepareImage();
-    }
-  }, [isOpen, imageUrl, affirmationText]);
-
   const handleShare = async () => {
+    const node = document.getElementById('share-preview-card');
+    if (!node) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not find the share content.',
+      });
+      return;
+    }
+    
     const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
 
     try {
-      if (preparedFile && navigator.canShare && navigator.canShare({ files: [preparedFile] })) {
+      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
-          files: [preparedFile],
+          files: [file],
         });
       } else if (navigator.share) {
-        // Fallback to text-only sharing
+        // Fallback to text-only sharing if file sharing is not supported
         await navigator.share({ title: 'Daily Affirmation', text: textToShare });
       } else {
         // Fallback for browsers that don't support the Share API at all
@@ -80,7 +64,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         });
       }
     } catch (error: any) {
-        if (error.name !== 'AbortError') { // AbortError means the user cancelled the share dialog
+        if (error.name !== 'AbortError') {
             console.error('Sharing failed:', error);
             // If any part of sharing fails, fall back to copying text to clipboard
             try {
@@ -135,7 +119,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
-              <button key={platform.name} onClick={handleShare} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors" disabled={isPreparing}>
+              <button key={platform.name} onClick={handleShare} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors">
                 <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
                 <span className="text-white text-xs mt-2">{platform.name}</span>
               </button>
