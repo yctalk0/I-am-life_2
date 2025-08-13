@@ -7,6 +7,7 @@ import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmat
 import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
+import { getSetting } from '@/lib/db';
 
 const Page: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState(0);
@@ -23,6 +24,8 @@ const Page: React.FC = () => {
   const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -75,7 +78,7 @@ const Page: React.FC = () => {
         iconBg: 'bg-blue-500/20',
         iconColor: 'text-blue-500',
         content: `New affirmation generated: "${affirmation}"`,
-      });
+      }).then(loadNotifications);
   }
 
   const getNewAffirmation = () => {
@@ -92,8 +95,18 @@ const Page: React.FC = () => {
       setIsRefreshing(false);
     }, 800);
   };
+  
+  const loadNotifications = async () => {
+    const storedNotifications = await getSetting('notifications');
+    if (storedNotifications) {
+      setNotifications(storedNotifications);
+      setUnreadCount(storedNotifications.filter((n: any) => !n.read).length);
+    }
+  };
 
   useEffect(() => {
+    loadNotifications();
+
     const handleClickOutside = (event: MouseEvent) => {
         const notificationDropdown = document.getElementById('notification-dropdown');
         const notificationBell = document.getElementById('notification-bell');
@@ -194,6 +207,9 @@ const Page: React.FC = () => {
         setSelectedTopic(event.newValue);
         setSelectedMood(-1);
       }
+      if (event.key === 'notifications') {
+          loadNotifications();
+      }
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -260,7 +276,7 @@ const Page: React.FC = () => {
         iconBg: 'bg-purple-500/20',
         iconColor: 'text-purple-500',
         content: `Notification theme updated to: ${moodLabel}`,
-      });
+      }).then(loadNotifications);
       
       notificationTimeoutRef.current = setTimeout(() => {
         scheduleNotifications(scheduleType, null, moodLabel, newAffirmation);
@@ -291,7 +307,7 @@ const Page: React.FC = () => {
               }}
             >
               <i className="fas fa-bell text-2xl"></i>
-              <span id="notification-dot" className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              {unreadCount > 0 && <span id="notification-dot" className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>}
             </button>
             <div
               id="notification-dropdown"
@@ -318,66 +334,19 @@ const Page: React.FC = () => {
                 </button>
               </div>
               <div className="max-h-96 overflow-y-auto">
-                <div
-                  id="streak-notification"
-                  className="notification-unread p-3 bg-[#1a2634]/50 hover:bg-[#1a2634] cursor-pointer border-l-2 border-[#00ffcc]"
-                  onClick={() => {
-                    const modal = document.getElementById('streak-modal');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-star text-[#00ffcc]"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">You've maintained your affirmation streak for 7 days! 🎉</p>
-                      <p className="text-white/50 text-xs mt-1">2 hours ago</p>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  id="sarah-comment-notification"
-                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
-                  onClick={() => {
-                    const modal = document.getElementById('comment-dialog');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-users text-purple-500"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">Sarah commented on your affirmation journey</p>
-                      <p className="text-white/50 text-xs mt-1">Yesterday</p>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  id="mindfulness-badge-notification"
-                  className="p-3 hover:bg-[#1a2634] cursor-pointer"
-                  onClick={() => {
-                    const modal = document.getElementById('mindfulness-badge-modal');
-                    if (modal) {
-                      modal.classList.remove('hidden');
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                      <i className="fas fa-medal text-blue-500"></i>
-                    </div>
-                    <div>
-                      <p className="text-white text-sm">You've earned the "Mindfulness Master" badge!</p>
-                      <p className="text-white/50 text-xs mt-1">2 days ago</p>
-                    </div>
-                  </div>
-                </div>
+                 {notifications.slice(0, 3).map(notification => (
+                   <div key={notification.id} className={`p-3 hover:bg-[#1a2634] cursor-pointer ${notification.read ? '' : 'notification-unread bg-[#1a2634]/50 border-l-2 border-[#00ffcc]'}`}>
+                       <div className="flex items-start gap-3">
+                           <div className={`w-8 h-8 rounded-full ${notification.iconBg} flex items-center justify-center flex-shrink-0`}>
+                               <i className={`fas ${notification.icon} ${notification.iconColor}`}></i>
+                           </div>
+                           <div>
+                               <p className="text-white text-sm">{notification.content}</p>
+                               <p className="text-white/50 text-xs mt-1">{new Date(notification.timestamp).toLocaleString()}</p>
+                           </div>
+                       </div>
+                   </div>
+                ))}
               </div>
               <div className="p-3 border-t border-[#3a4854]">
                 <Link href="/allnotifications" className="block w-full py-2 text-[#00ffcc] text-sm hover:text-[#00ffcc]/80 text-center no-underline">
@@ -666,5 +635,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    

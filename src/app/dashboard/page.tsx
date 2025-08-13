@@ -1734,9 +1734,9 @@ const timerModal = document.createElement('div');
 timerModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
 timerModal.innerHTML = `
 <div class="bg-[#1a2634] rounded-md w-full max-w-sm overflow-hidden">
-<div className="p-6 text-center">
-<h4 className="text-white text-lg font-medium mb-4">Set Timer</h4>
-<div className="grid grid-cols-3 gap-3 mb-6">
+<div class="p-6 text-center">
+<h4 class="text-white text-lg font-medium mb-4">Set Timer</h4>
+<div class="grid grid-cols-3 gap-3 mb-6">
 ${[5, 10, 15, 20, 30, 45, 60, 90].map(minutes => `
 <button onclick="
 this.closest('.fixed').remove();
@@ -1817,5 +1817,3 @@ const DashboardPage = () => {
 }
 
 export default DashboardPage;
-
-    
