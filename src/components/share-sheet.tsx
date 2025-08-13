@@ -14,40 +14,7 @@ interface ShareSheetProps {
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
   const { toast } = useToast();
-  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      const generateImage = async () => {
-        const node = document.getElementById('share-preview-card');
-        if (!node) {
-          console.error("Share preview card not found");
-          return;
-        }
-        setIsPreparing(true);
-        try {
-          const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
-          if (!dataUrl) {
-            throw new Error('Failed to create image.');
-          }
-          setImageDataUrl(dataUrl);
-        } catch (e) {
-          console.error("Failed to generate image for sharing:", e);
-          toast({
-            variant: 'destructive',
-            title: 'Sharing preparation failed',
-            description: 'Could not generate the image. Please try again.',
-          });
-        } finally {
-          setIsPreparing(false);
-        }
-      };
-      
-      // Delay generation slightly to ensure the component is fully rendered
-      setTimeout(generateImage, 100);
-    }
-  }, [isOpen, imageUrl, affirmationText, toast]);
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
@@ -63,20 +30,31 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
   ];
 
   const handleShare = async () => {
-    if (isPreparing || !imageDataUrl) {
+    const node = document.getElementById('share-preview-card');
+    if (!node) {
       toast({
-        title: 'Please wait',
-        description: 'Preparing your image for sharing...',
+        variant: 'destructive',
+        title: 'Sharing failed',
+        description: 'Could not find the content to share.',
       });
       return;
     }
 
-    const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
+    setIsPreparing(true);
     
+    const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
+
     try {
-      const blob = await (await fetch(imageDataUrl)).blob();
+      // Generate image data URL first
+      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
+      if (!dataUrl) {
+        throw new Error('Failed to create image.');
+      }
+      
+      const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
+      // Check if the browser can share files
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
@@ -84,10 +62,10 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           files: [file],
         });
       } else if (navigator.share) {
-        // Fallback to text sharing if file sharing is not supported.
+        // Fallback to text-only sharing
         await navigator.share({ title: 'Daily Affirmation', text: textToShare });
       } else {
-        // Fallback to clipboard if share API is not supported
+        // Fallback for browsers that don't support the Share API at all
         await navigator.clipboard.writeText(textToShare);
         toast({
             title: 'Copied to clipboard',
@@ -95,10 +73,10 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         });
       }
     } catch (error: any) {
-        if (error.name !== 'AbortError') {
+        if (error.name !== 'AbortError') { // AbortError means the user cancelled the share dialog
             console.error('Sharing failed:', error);
+            // If any part of sharing fails, fall back to copying text to clipboard
             try {
-                // Final fallback to clipboard on any error
                 await navigator.clipboard.writeText(textToShare);
                 toast({
                     title: 'Copied to clipboard',
@@ -107,14 +85,15 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
             } catch (copyError) {
                 toast({
                     variant: 'destructive',
-                    title: 'Sharing failed',
-                    description: 'Could not share or copy at this time.',
+                    title: 'Action failed',
+                    description: 'Could not share or copy the content at this time.',
                 });
             }
         }
+    } finally {
+        setIsPreparing(false);
     }
   };
-
 
   if (!isOpen) return null;
 
