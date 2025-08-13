@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { toJpeg } from 'html-to-image';
 
@@ -14,7 +14,40 @@ interface ShareSheetProps {
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
   const { toast } = useToast();
-  if (!isOpen) return null;
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      const generateImage = async () => {
+        const node = document.getElementById('share-preview-card');
+        if (!node) {
+          console.error("Share preview card not found");
+          return;
+        }
+        setIsPreparing(true);
+        try {
+          const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
+          if (!dataUrl) {
+            throw new Error('Failed to create image.');
+          }
+          setImageDataUrl(dataUrl);
+        } catch (e) {
+          console.error("Failed to generate image for sharing:", e);
+          toast({
+            variant: 'destructive',
+            title: 'Sharing preparation failed',
+            description: 'Could not generate the image. Please try again.',
+          });
+        } finally {
+          setIsPreparing(false);
+        }
+      };
+      
+      // Delay generation slightly to ensure the component is fully rendered
+      setTimeout(generateImage, 100);
+    }
+  }, [isOpen, imageUrl, affirmationText, toast]);
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
@@ -29,78 +62,61 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
-  const shareImageOrText = async (dataUrl: string) => {
-    const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
-    try {
-        const blob = await (await fetch(dataUrl)).blob();
-        const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+  const handleShare = async () => {
+    if (isPreparing || !imageDataUrl) {
+      toast({
+        title: 'Please wait',
+        description: 'Preparing your image for sharing...',
+      });
+      return;
+    }
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-                title: 'Daily Affirmation',
-                text: affirmationText,
-                files: [file],
-            });
-        } else {
-             // Fallback to text sharing if file sharing is not supported
-            if (navigator.share) {
-                await navigator.share({ title: 'Daily Affirmation', text: textToShare });
-            } else {
-                throw new Error('Web Share API not supported.');
-            }
-        }
+    const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
+    
+    try {
+      const blob = await (await fetch(imageDataUrl)).blob();
+      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Daily Affirmation',
+          text: affirmationText,
+          files: [file],
+        });
+      } else if (navigator.share) {
+        // Fallback to text sharing if file sharing is not supported.
+        await navigator.share({ title: 'Daily Affirmation', text: textToShare });
+      } else {
+        // Fallback to clipboard if share API is not supported
+        await navigator.clipboard.writeText(textToShare);
+        toast({
+            title: 'Copied to clipboard',
+            description: 'The affirmation has been copied.',
+        });
+      }
     } catch (error: any) {
         if (error.name !== 'AbortError') {
-             // If image sharing fails, try text sharing
-             try {
-                if (navigator.share) {
-                    await navigator.share({ title: 'Daily Affirmation', text: textToShare });
-                } else {
-                    // Fallback to clipboard if share is not supported
-                    await navigator.clipboard.writeText(textToShare);
-                    toast({
-                        title: 'Copied to clipboard',
-                        description: 'The affirmation has been copied.',
-                    });
-                }
-            } catch (shareError: any) {
-                 if (shareError.name !== 'AbortError') {
-                    toast({
-                        variant: 'destructive',
-                        title: 'Sharing failed',
-                        description: 'Could not share or copy at this time.',
-                    });
-                }
+            console.error('Sharing failed:', error);
+            try {
+                // Final fallback to clipboard on any error
+                await navigator.clipboard.writeText(textToShare);
+                toast({
+                    title: 'Copied to clipboard',
+                    description: 'Sharing failed, but the affirmation has been copied.',
+                });
+            } catch (copyError) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Sharing failed',
+                    description: 'Could not share or copy at this time.',
+                });
             }
         }
     }
-};
+  };
 
-const handleShare = async () => {
-    const node = document.getElementById('share-preview-card');
-    if (!node) {
-        toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'Could not find the content to share.',
-        });
-        return;
-    }
-    try {
-      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true });
-      if (!dataUrl) {
-        throw new Error('Failed to create image.');
-      }
-      await shareImageOrText(dataUrl);
-    } catch(e) {
-        toast({
-            variant: 'destructive',
-            title: 'Sharing failed',
-            description: 'Could not generate or share the image.',
-        });
-    }
-};
 
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
@@ -134,7 +150,7 @@ const handleShare = async () => {
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
-              <button key={platform.name} onClick={handleShare} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors">
+              <button key={platform.name} onClick={handleShare} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors" disabled={isPreparing}>
                 <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
                 <span className="text-white text-xs mt-2">{platform.name}</span>
               </button>
