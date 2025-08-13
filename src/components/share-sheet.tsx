@@ -37,50 +37,56 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           text: `${affirmationText}\n\nShared from LIFE I AM App`,
         });
       } else {
-        throw new Error('Sharing is not supported on this device.');
+        await navigator.clipboard.writeText(`${affirmationText}\n\nShared from LIFE I AM App`);
+        toast({
+            title: 'Copied to clipboard',
+            description: 'The affirmation has been copied to your clipboard.',
+        });
       }
     } catch (shareError: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Sharing failed',
-        description: shareError?.message || 'Could not share at this time.',
-      });
+        if (shareError.name !== 'AbortError') {
+            toast({
+                variant: 'destructive',
+                title: 'Sharing failed',
+                description: 'Could not share or copy at this time.',
+            });
+        }
     }
   };
 
   const generateAndShareImage = async () => {
     try {
-      const node = document.getElementById('share-preview-card');
-      if (!node) {
-        console.error('❌ Could not find #share-preview-card, falling back to text sharing.');
-        await shareAsText();
-        return;
-      }
+        const node = document.getElementById('share-preview-card');
+        if (!node) {
+            console.error('❌ Could not find #share-preview-card, falling back to text sharing.');
+            await shareAsText();
+            return;
+        }
 
-      const dataUrl = await toJpeg(node, {
-        quality: 0.95,
-        cacheBust: true,
-      });
-
-      if (!dataUrl) {
-        console.error('❌ Failed to create dataUrl, falling back to text sharing.');
-        await shareAsText();
-        return;
-      }
-
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: 'Daily Affirmation',
-          text: affirmationText,
-          files: [file],
+        const dataUrl = await toJpeg(node, {
+            quality: 0.95,
+            cacheBust: true,
         });
-      } else {
-        console.warn('⚠️ Image sharing not supported, falling back to text sharing.');
-        await shareAsText();
-      }
+
+        if (!dataUrl) {
+            console.error('❌ Failed to create dataUrl, falling back to text sharing.');
+            await shareAsText();
+            return;
+        }
+
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+                title: 'Daily Affirmation',
+                text: affirmationText,
+                files: [file],
+            });
+        } else {
+            console.warn('⚠️ Image sharing not supported, falling back to text sharing.');
+            await shareAsText();
+        }
     } catch (error: any) {
         console.error('❗️Image sharing failed with error:', error);
         await shareAsText();
