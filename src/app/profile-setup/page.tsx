@@ -39,6 +39,8 @@ const ProfileSetupPage: React.FC = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
+        console.log("Current user:", currentUser);
+        console.log("User email:", currentUser.email);
         setUser(currentUser);
         form.setValue('email', currentUser.email || '');
         form.setValue('phone', currentUser.phoneNumber || '');
@@ -143,5 +145,3 @@ const ProfileSetupPage: React.FC = () => {
 };
 
 export default ProfileSetupPage;
-
-    

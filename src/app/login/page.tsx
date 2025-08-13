@@ -1,9 +1,9 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Mail, Phone } from 'lucide-react';
 
@@ -14,14 +14,27 @@ const GoogleIcon = () => (
 const LoginPage: React.FC = () => {
   const router = useRouter();
 
+  useEffect(() => {
+    const checkRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          // User signed in successfully.
+          console.log("User signed in after redirect:", result.user);
+          router.push('/');
+        }
+      } catch (error) {
+        console.error("Redirect sign-in error:", error);
+      }
+    };
+    checkRedirectResult();
+  }, [router]);
+
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      // User is signed in. You can get user info from result.user
-      // Check if user exists in Firestore, if not, redirect to profile setup
-      router.push('/profile-setup');
-    } catch (error) {
+      await signInWithRedirect(auth, provider);
+    } catch (error: any) {
       console.error("Google login error:", error);
     }
   };

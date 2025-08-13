@@ -391,9 +391,9 @@ const Page: React.FC = () => {
               </div>
             </div>
           </div>
-          <a href="#" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
+          <Link href="/profile" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
             <i className="fas fa-user-circle text-2xl"></i>
-          </a>
+          </Link>
         </div>
       </div>
 

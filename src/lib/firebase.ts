@@ -12,8 +12,8 @@ const firebaseConfig = {
   projectId: "affirmation-station-tc7qu",
   storageBucket: "affirmation-station-tc7qu.firebasestorage.app",
   messagingSenderId: "1060188898957",
-  appId: "1:1060188898957:web:ec9ec004a1a33ee4c444c4",
-  measurementId: "G-4TXNHZE4NZ"
+  appId: "1:1060188898957:web:a438716aa086e182c444c4",
+  measurementId: "G-VGQ9JB4H5Q"
 };
 
 // Initialize Firebase
@@ -34,5 +34,3 @@ declare global {
 
 
 export { app, analytics, auth, firestore };
-
-    
