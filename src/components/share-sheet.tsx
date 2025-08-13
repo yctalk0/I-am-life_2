@@ -17,16 +17,16 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
   if (!isOpen) return null;
 
   const sharePlatforms = [
-    { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500', shareUrl: `https://api.whatsapp.com/send?text=${encodeURIComponent(affirmationText + "\n\nShared from LIFE I AM App")}` },
-    { name: 'Instagram', icon: 'fab fa-instagram', color: 'text-pink-500', shareUrl: 'https://www.instagram.com' },
-    { name: 'Facebook', icon: 'fab fa-facebook-f', color: 'text-blue-600', shareUrl: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://i-am-life-app.com")}&quote=${encodeURIComponent(affirmationText)}` },
-    { name: 'LinkedIn', icon: 'fab fa-linkedin-in', color: 'text-blue-700', shareUrl: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent("https://i-am-life-app.com")}&title=My%20Daily%20Affirmation&summary=${encodeURIComponent(affirmationText)}` },
-    { name: 'X', icon: 'fab fa-twitter', color: 'text-blue-400', shareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(affirmationText)}&url=${encodeURIComponent("https://i-am-life-app.com")}` },
-    { name: 'Telegram', icon: 'fab fa-telegram-plane', color: 'text-sky-500', shareUrl: `https://t.me/share/url?url=${encodeURIComponent("https://i-am-life-app.com")}&text=${encodeURIComponent(affirmationText)}` },
-    { name: 'Reddit', icon: 'fab fa-reddit-alien', color: 'text-orange-500', shareUrl: `https://www.reddit.com/submit?url=${encodeURIComponent("https://i-am-life-app.com")}&title=${encodeURIComponent(affirmationText)}` },
-    { name: 'Pinterest', icon: 'fab fa-pinterest', color: 'text-red-600', shareUrl: `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent("https://i-am-life-app.com")}&description=${encodeURIComponent(affirmationText)}` },
-    { name: 'Email', icon: 'fas fa-envelope', color: 'text-gray-400', shareUrl: `mailto:?subject=My%20Daily%20Affirmation&body=${encodeURIComponent(affirmationText + "\n\nShared from LIFE I AM App")}` },
-    { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500', shareUrl: '' }
+    { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
+    { name: 'Instagram', icon: 'fab fa-instagram', color: 'text-pink-500' },
+    { name: 'Facebook', icon: 'fab fa-facebook-f', color: 'text-blue-600' },
+    { name: 'LinkedIn', icon: 'fab fa-linkedin-in', color: 'text-blue-700' },
+    { name: 'X', icon: 'fab fa-twitter', color: 'text-blue-400' },
+    { name: 'Telegram', icon: 'fab fa-telegram-plane', color: 'text-sky-500' },
+    { name: 'Reddit', icon: 'fab fa-reddit-alien', color: 'text-orange-500' },
+    { name: 'Pinterest', icon: 'fab fa-pinterest', color: 'text-red-600' },
+    { name: 'Email', icon: 'fas fa-envelope', color: 'text-gray-400' },
+    { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
   const generateAndShareImage = async () => {
@@ -34,24 +34,6 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
       const node = document.getElementById('share-preview-card');
       if (!node) throw new Error('❌ Could not find #share-preview-card');
 
-      console.log('🖼 Waiting for images to load...');
-      const images = node.getElementsByTagName('img');
-      await Promise.all(
-        Array.from(images).map((img) => {
-          if (!img.complete) {
-            return new Promise((resolve, reject) => {
-              img.onload = resolve;
-              img.onerror = () => {
-                console.error('🚫 Image failed to load:', img.src);
-                reject(new Error(`Image failed to load: ${img.src}`));
-              };
-            });
-          }
-          return Promise.resolve();
-        })
-      );
-
-      console.log('✅ All images loaded. Generating image...');
       const dataUrl = await toJpeg(node, {
         quality: 0.95,
         cacheBust: true,
@@ -62,53 +44,41 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
 
-      console.log('📦 File created, checking navigator.share capabilities...');
-
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
           files: [file],
         });
-        console.log('✅ Image shared via navigator.share!');
-      } else if (navigator.share) {
-        console.warn('⚠️ navigator.canShare({ files }) not supported, falling back to text only');
-        await navigator.share({
-          title: 'Daily Affirmation',
-          text: affirmationText,
-        });
-        console.log('✅ Text shared via navigator.share');
       } else {
-        throw new Error('❌ Sharing is not supported on this device');
+         throw new Error('Image sharing is not supported on this device.');
       }
     } catch (error: any) {
-      const message =
-        error?.message || JSON.stringify(error) || 'Unknown error occurred';
-      console.error('❗️Image sharing failed with error:', error);
-
-      toast({
-        variant: 'destructive',
-        title: 'Sharing failed',
-        description: message,
-      });
+        console.error('❗️Image sharing failed with error:', error);
+        // Fallback to text sharing if image sharing fails
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: 'Daily Affirmation',
+                    text: `${affirmationText}\n\nShared from LIFE I AM App`,
+                });
+            } else {
+                 throw new Error('Sharing is not supported on this device.');
+            }
+        } catch (shareError: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Sharing failed',
+                description: shareError?.message || 'Could not share at this time.',
+            });
+        }
     }
   };
 
-  const handleShare = (platform: typeof sharePlatforms[0]) => {
-    if (platform.name === 'Copy Link') {
-      navigator.clipboard.writeText(`${affirmationText}\n\nShared from LIFE I AM App`);
-      toast({
-        title: "Copied to clipboard!",
-        description: "You can now paste the affirmation anywhere.",
-      });
-      onClose();
-    } else if (['WhatsApp', 'Instagram', 'Facebook', 'LinkedIn', 'X', 'Telegram', 'Reddit', 'Pinterest'].includes(platform.name)) {
-      generateAndShareImage();
-    } else {
-      window.open(platform.shareUrl, '_blank', 'noopener,noreferrer');
-      onClose();
-    }
+  const handleShare = (platformName: string) => {
+    generateAndShareImage().catch((e) => console.error(e));
   };
+
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
@@ -142,7 +112,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2 text-center">
             {sharePlatforms.map((platform) => (
-              <button key={platform.name} onClick={() => handleShare(platform)} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors">
+              <button key={platform.name} onClick={() => handleShare(platform.name)} className="flex flex-col items-center justify-center p-2 rounded-md hover:bg-[#2a3844] transition-colors">
                 <i className={`${platform.icon} text-3xl ${platform.color}`}></i>
                 <span className="text-white text-xs mt-2">{platform.name}</span>
               </button>
