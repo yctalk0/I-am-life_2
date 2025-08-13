@@ -29,17 +29,44 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
+  const shareAsText = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Daily Affirmation',
+          text: `${affirmationText}\n\nShared from LIFE I AM App`,
+        });
+      } else {
+        throw new Error('Sharing is not supported on this device.');
+      }
+    } catch (shareError: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Sharing failed',
+        description: shareError?.message || 'Could not share at this time.',
+      });
+    }
+  };
+
   const generateAndShareImage = async () => {
     try {
       const node = document.getElementById('share-preview-card');
-      if (!node) throw new Error('❌ Could not find #share-preview-card');
+      if (!node) {
+        console.error('❌ Could not find #share-preview-card, falling back to text sharing.');
+        await shareAsText();
+        return;
+      }
 
       const dataUrl = await toJpeg(node, {
         quality: 0.95,
         cacheBust: true,
       });
 
-      if (!dataUrl) throw new Error('❌ Failed to create dataUrl');
+      if (!dataUrl) {
+        console.error('❌ Failed to create dataUrl, falling back to text sharing.');
+        await shareAsText();
+        return;
+      }
 
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
@@ -51,27 +78,12 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
           files: [file],
         });
       } else {
-         throw new Error('Image sharing is not supported on this device.');
+        console.warn('⚠️ Image sharing not supported, falling back to text sharing.');
+        await shareAsText();
       }
     } catch (error: any) {
         console.error('❗️Image sharing failed with error:', error);
-        // Fallback to text sharing if image sharing fails
-        try {
-            if (navigator.share) {
-                await navigator.share({
-                    title: 'Daily Affirmation',
-                    text: `${affirmationText}\n\nShared from LIFE I AM App`,
-                });
-            } else {
-                 throw new Error('Sharing is not supported on this device.');
-            }
-        } catch (shareError: any) {
-            toast({
-                variant: 'destructive',
-                title: 'Sharing failed',
-                description: shareError?.message || 'Could not share at this time.',
-            });
-        }
+        await shareAsText();
     }
   };
 
