@@ -1,0 +1,11 @@
+{
+  "appId": "com.affirmation.station",
+  "appName": "Affirmation Station",
+  "webDir": "out",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

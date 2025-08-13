@@ -233,7 +233,7 @@ export const moodAffirmations: { [key: string]: string[] } = {
 
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { LocalNotifications, Schedule, ScheduleOptions } from '@capacitor/local-notifications';
+import { LocalNotifications, Schedule, ScheduleOptions, LocalNotificationSchema } from '@capacitor/local-notifications';
 
 // --- Private Helper Functions ---
 
@@ -242,7 +242,7 @@ const clearAllNotifications = async () => {
         try {
             const pending = await LocalNotifications.getPending();
             if (pending.notifications.length > 0) {
-                await LocalNotifications.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+                await LocalNotifications.cancel(pending);
             }
         } catch (e) {
             console.error("Error clearing notifications", e);
@@ -267,33 +267,19 @@ export const getAffirmation = (selectedTopic: string | null, currentMood: string
     return "Have a wonderful and positive day!";
 };
 
-const scheduleNotification = async (schedule: Schedule, affirmation: string) => {
+const scheduleNotification = async (notification: LocalNotificationSchema) => {
     if (Capacitor.isNativePlatform()) {
         try {
-            const options: ScheduleOptions = {
-                notifications: [
-                    {
-                        id: Math.floor(Math.random() * 1000000),
-                        title: "Your Daily Affirmation",
-                        body: affirmation,
-                        schedule,
-                        sound: 'default',
-                        attachments: undefined,
-                        actionTypeId: '',
-                        extra: null,
-                    },
-                ],
-            };
-            await LocalNotifications.schedule(options);
+            await LocalNotifications.schedule({ notifications: [notification] });
         } catch (e) {
              console.error("Error scheduling notification", e);
         }
-    } else if ('Notification' in window && Notification.permission === 'granted') {
-        const timeUntilNotification = (schedule.at?.getTime() ?? 0) - Date.now();
+    } else if ('Notification' in window && Notification.permission === 'granted' && notification.schedule?.at) {
+        const timeUntilNotification = notification.schedule.at.getTime() - Date.now();
         if (timeUntilNotification > 0) {
             setTimeout(() => {
-                new Notification("Your Daily Affirmation", {
-                    body: affirmation,
+                new Notification(notification.title, {
+                    body: notification.body,
                     icon: '/notification-logo.png',
                 });
             }, timeUntilNotification);
@@ -307,11 +293,16 @@ export const scheduleFirstNotification = async (selectedTopic: string | null, cu
 
     const affirmationToSend = getAffirmation(selectedTopic, currentMood);
 
-    const schedule: Schedule = {
-        at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
-        allowWhileIdle: true
-    };
-    await scheduleNotification(schedule, affirmationToSend);
+    await scheduleNotification({
+        id: Math.floor(Math.random() * 1000000),
+        title: "Your Daily Affirmation",
+        body: affirmationToSend,
+        schedule: {
+          at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
+          allowWhileIdle: true
+        },
+        sound: 'default',
+    });
 };
 
 // --- Public API ---
@@ -319,19 +310,6 @@ export const scheduleFirstNotification = async (selectedTopic: string | null, cu
 export const setupNotifications = async () => {
     if (Capacitor.isNativePlatform()) {
         try {
-            let permStatus = await PushNotifications.checkPermissions();
-
-            if (permStatus.receive === 'prompt') {
-                permStatus = await PushNotifications.requestPermissions();
-            }
-
-            if (permStatus.receive !== 'granted') {
-                console.error('User denied push permissions!');
-                // Fallback to trying local notifications
-            } else {
-                 await PushNotifications.register();
-            }
-
             let localPerms = await LocalNotifications.checkPermissions();
             if (localPerms.display === 'prompt') {
                 localPerms = await LocalNotifications.requestPermissions();
@@ -364,77 +342,59 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
 
     const getNewAffirmation = () => customAffirmation || getAffirmation(selectedTopic, currentMood);
 
+    let schedules: Schedule[] = [];
+
     switch (scheduleType) {
         case 'random':
             const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
             for (let i = 0; i < notificationCount; i++) {
-                const schedule: Schedule = {
+                schedules.push({
                     on: {
                         hour: Math.floor(Math.random() * (23 - 4 + 1)) + 4, // Random hour between 4am and 11:59pm
                         minute: Math.floor(Math.random() * 60)
                     },
                     repeats: true,
                     allowWhileIdle: true
-                };
-                await scheduleNotification(schedule, getNewAffirmation());
+                });
             }
             break;
 
         case 'morning':
-            const morningSchedule: Schedule = {
-                on: {
-                    hour: 5,
-                    minute: 0
-                },
-                repeats: true,
-                allowWhileIdle: true
-            };
-            await scheduleNotification(morningSchedule, getNewAffirmation());
+            schedules.push({ on: { hour: 5, minute: 0 }, repeats: true, allowWhileIdle: true });
             break;
 
         case 'three':
-            const threeHours = [5, 8, 11, 14, 17, 20, 23];
-            for (const hour of threeHours) {
-                const schedule: Schedule = {
-                    on: {
-                        hour: hour,
-                        minute: 0
-                    },
-                    repeats: true,
-                    allowWhileIdle: true
-                };
-                await scheduleNotification(schedule, getNewAffirmation());
-            }
+            [5, 8, 11, 14, 17, 20, 23].forEach(hour => {
+                schedules.push({ on: { hour, minute: 0 }, repeats: true, allowWhileIdle: true });
+            });
             break;
 
         case 'hourly':
-            const hourlySchedule: Schedule = {
-                on: {
-                    minute: 0
-                },
-                repeats: true,
-                allowWhileIdle: true
-            };
-            await scheduleNotification(hourlySchedule, getNewAffirmation());
+            schedules.push({ on: { minute: 0 }, repeats: true, allowWhileIdle: true });
             break;
 
         case 'half':
-            const halfHourSchedule1: Schedule = {
-                on: {
-                    minute: 0
-                },
-                repeats: true,
-                allowWhileIdle: true
-            };
-            await scheduleNotification(halfHourSchedule1, getNewAffirmation());
-            const halfHourSchedule2: Schedule = {
-                on: {
-                    minute: 30
-                },
-                repeats: true,
-                allowWhileIdle: true
-            };
-            await scheduleNotification(halfHourSchedule2, getNewAffirmation());
+            schedules.push({ on: { minute: 0 }, repeats: true, allowWhileIdle: true });
+            schedules.push({ on: { minute: 30 }, repeats: true, allowWhileIdle: true });
             break;
     }
+
+    if (schedules.length > 0) {
+        const notifications: LocalNotificationSchema[] = schedules.map(schedule => ({
+            id: Math.floor(Math.random() * 1000000),
+            title: "Your Daily Affirmation",
+            body: getNewAffirmation(),
+            schedule: schedule,
+            sound: 'default',
+        }));
+        if (Capacitor.isNativePlatform()) {
+            await LocalNotifications.schedule({ notifications });
+        } else {
+             // Web notifications with `schedule.on` are not directly supported, would need a service worker.
+             // For now, we will not schedule repeating web notifications to avoid complexity.
+             console.warn("Repeating web notifications are not supported in this version.");
+        }
+    }
 };
+
+    
