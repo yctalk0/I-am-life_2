@@ -316,61 +316,8 @@ const clearAllTimers = () => {
 };
 
 const scheduleNextNotification = (frequency, selectedTopic, currentMood, imageUrl) => {
-    const recurringTask = () => {
-        const newAffirmation = getAffirmation(selectedTopic, currentMood);
-        sendNotification(newAffirmation, imageUrl);
-        scheduleNextNotification(frequency, selectedTopic, currentMood, imageUrl);
-    };
-
-    let delay = 0;
-    if (frequency === 'hourly') {
-        delay = 60 * 60 * 1000;
-    } else if (frequency === 'half') {
-        delay = 30 * 60 * 1000;
-    } else if (frequency === 'morning') {
-        const now = new Date();
-        const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 5, 0, 0, 0);
-        delay = morning.getTime() - now.getTime();
-    } else if (frequency === 'three') {
-        const now = new Date();
-        const scheduleTimes = [5, 8, 11, 14, 17, 20, 23];
-        let nextScheduleTime = null;
-        for (const hour of scheduleTimes) {
-            const scheduleTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
-            if (scheduleTime.getTime() > now.getTime()) {
-                nextScheduleTime = scheduleTime;
-                break;
-            }
-        }
-        if (nextScheduleTime) {
-            delay = nextScheduleTime.getTime() - now.getTime();
-        } else {
-            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 5, 0, 0, 0);
-            delay = tomorrow.getTime() - now.getTime();
-        }
-    } else if (frequency === 'random') {
-        const startTime = 4 * 60 * 60 * 1000;
-        const endTime = 23 * 60 * 60 * 1000 + 59 * 60 * 1000;
-        const timeRange = endTime - startTime;
-        const count = Math.floor(Math.random() * 6) + 15;
-
-        for (let i = 0; i < count; i++) {
-            const randomDelay = Math.random() * timeRange;
-            if (randomDelay > 15 * 1000) {
-                 const timerId = setTimeout(() => {
-                    const newAffirmation = getAffirmation(selectedTopic, currentMood);
-                    sendNotification(newAffirmation, imageUrl);
-                 }, randomDelay);
-                 notificationTimerIds.push(timerId);
-            }
-        }
-        return;
-    }
-
-    if (delay > 0) {
-        const timerId = setTimeout(recurringTask, delay);
-        notificationTimerIds.push(timerId);
-    }
+    // This function is now a no-op to prevent scheduling repeating notifications.
+    // The functionality will be handled by the client-side code.
 };
 
 const scheduleNotifications = (frequency, firstAffirmation, selectedTopic, currentMood, immediate, imageUrl) => {
@@ -402,10 +349,10 @@ messaging.onBackgroundMessage((payload) => {
     payload
   );
   
-  const notificationTitle = payload.notification.title;
+  const notificationTitle = 'Daily Affirmation';
   const notificationOptions = {
     body: payload.notification.body,
-    icon: payload.notification.icon || '/firebase-logo.png',
+    icon: '/notification-logo.png',
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);

@@ -459,10 +459,23 @@ const handleSaveSettings = () => {
 
 useEffect(() => {
     const initializeApp = async () => {
-        const imageUrl = getImageUrl('background_images');
+        const lastUpdatedDate = localStorage.getItem('lastUpdateDate');
+        const today = new Date().toLocaleDateString();
+        let imageUrl = localStorage.getItem('backgroundImageUrl');
+
+        if (lastUpdatedDate !== today || !imageUrl) {
+            imageUrl = getImageUrl('background_images');
+            if (imageUrl) {
+                localStorage.setItem('backgroundImageUrl', imageUrl);
+            }
+            localStorage.setItem('lastUpdateDate', today);
+        }
+
         setBackgroundImage(imageUrl);
-        const dataUrl = await toDataURL(imageUrl);
-        setDataUrl(dataUrl);
+        if (imageUrl) {
+            const dataUrl = await toDataURL(imageUrl);
+            setDataUrl(dataUrl);
+        }
         
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
         if (storedAffirmation) {

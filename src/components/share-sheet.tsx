@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { toJpeg } from 'html-to-image';
 
@@ -14,6 +14,9 @@ interface ShareSheetProps {
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
   const { toast } = useToast();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [shareableFile, setShareableFile] = useState<File | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
@@ -28,35 +31,52 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
-  const handleShare = async () => {
-    const node = document.getElementById('share-preview-card');
-    if (!node) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not find the share content.',
-      });
-      return;
+  useEffect(() => {
+    if (isOpen && cardRef.current) {
+      const generateImageFile = async () => {
+        setIsGenerating(true);
+        setShareableFile(null);
+        const node = cardRef.current;
+        if (!node) return;
+
+        try {
+          const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
+          const blob = await (await fetch(dataUrl)).blob();
+          const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+          setShareableFile(file);
+        } catch (error) {
+          console.error('Error generating share image:', error);
+          setShareableFile(null);
+        } finally {
+          setIsGenerating(false);
+        }
+      };
+
+      generateImageFile();
     }
-    
+  }, [isOpen, imageUrl, affirmationText]);
+
+  const handleShare = async () => {
     const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
 
-    try {
-      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+    if (isGenerating) {
+        toast({
+            title: 'Please wait',
+            description: 'Generating image for sharing...',
+        });
+        return;
+    }
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      if (shareableFile && navigator.canShare && navigator.canShare({ files: [shareableFile] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
-          files: [file],
+          files: [shareableFile],
         });
       } else if (navigator.share) {
-        // Fallback to text-only sharing if file sharing is not supported
         await navigator.share({ title: 'Daily Affirmation', text: textToShare });
       } else {
-        // Fallback for browsers that don't support the Share API at all
         await navigator.clipboard.writeText(textToShare);
         toast({
             title: 'Copied to clipboard',
@@ -66,7 +86,6 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     } catch (error: any) {
         if (error.name !== 'AbortError') {
             console.error('Sharing failed:', error);
-            // If any part of sharing fails, fall back to copying text to clipboard
             try {
                 await navigator.clipboard.writeText(textToShare);
                 toast({
@@ -98,7 +117,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
         </div>
         <div className="p-4">
           <div id="share-preview-container" className="w-full max-w-[270px] mx-auto">
-            <div id="share-preview-card" className="relative w-full aspect-[9/16] overflow-hidden bg-gray-800 rounded-md">
+            <div id="share-preview-card" ref={cardRef} className="relative w-full aspect-[9/16] overflow-hidden bg-gray-800 rounded-md">
               <img
                 src={imageUrl}
                 crossOrigin="anonymous"

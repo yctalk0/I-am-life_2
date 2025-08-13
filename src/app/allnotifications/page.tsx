@@ -16,6 +16,118 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 
+const defaultNotifications = [
+    {
+      id: "notif-1",
+      type: "achievement",
+      icon: "fa-medal",
+      iconBg: "bg-amber-500/20",
+      iconColor: "text-amber-500",
+      content:
+        'You\'ve earned the "Mindfulness Master" badge for completing 30 days of meditation!',
+      timestamp: new Date(2025, 4, 31, 9, 30).toISOString(),
+      read: false,
+    },
+    {
+      id: "notif-2",
+      type: "social",
+      icon: "fa-comment",
+      iconBg: "bg-purple-500/20",
+      iconColor: "text-purple-500",
+      content:
+        'Sarah commented on your affirmation journey: "So inspiring to see your progress!"',
+      timestamp: new Date(2025, 4, 31, 8, 15).toISOString(),
+      read: false,
+    },
+    {
+      id: "notif-3",
+      type: "system",
+      icon: "fa-bell",
+      iconBg: "bg-blue-500/20",
+      iconColor: "text-blue-500",
+      content:
+        "Your daily affirmation reminder is now set for 8:00 AM every morning.",
+      timestamp: new Date(2025, 4, 30, 20, 45).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-4",
+      type: "achievement",
+      icon: "fa-star",
+      iconBg: "bg-[#00ffcc]/20",
+      iconColor: "text-[#00ffcc]",
+      content:
+        "You've maintained your affirmation streak for 7 days! Keep up the great work!",
+      timestamp: new Date(2025, 4, 30, 16, 20).toISOString(),
+      read: false,
+    },
+    {
+      id: "notif-5",
+      type: "social",
+      icon: "fa-heart",
+      iconBg: "bg-red-500/20",
+      iconColor: "text-red-500",
+      content: "Michael liked your recent affirmation about career growth.",
+      timestamp: new Date(2025, 4, 30, 12, 10).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-6",
+      type: "system",
+      icon: "fa-sync",
+      iconBg: "bg-green-500/20",
+      iconColor: "text-green-500",
+      content:
+        "Your account has been successfully upgraded to Premium. Enjoy all the new features!",
+      timestamp: new Date(2025, 4, 29, 19, 30).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-7",
+      type: "achievement",
+      icon: "fa-trophy",
+      iconBg: "bg-amber-500/20",
+      iconColor: "text-amber-500",
+      content:
+        'Congratulations! You\'ve completed the "21 Days of Gratitude" challenge.',
+      timestamp: new Date(2025, 4, 29, 14, 45).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-8",
+      type: "social",
+      icon: "fa-user-plus",
+      iconBg: "bg-indigo-500/20",
+      iconColor: "text-indigo-500",
+      content: "Jennifer started following your affirmation journey.",
+      timestamp: new Date(2025, 4, 28, 10, 15).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-9",
+      type: "system",
+      icon: "fa-calendar-check",
+      iconBg: "bg-blue-500/20",
+      iconColor: "text-blue-500",
+      content:
+        "Your sound healing session has been scheduled for tomorrow at 6:00 PM.",
+      timestamp: new Date(2025, 4, 28, 8, 30).toISOString(),
+      read: true,
+    },
+    {
+      id: "notif-10",
+      type: "achievement",
+      icon: "fa-fire",
+      iconBg: "bg-orange-500/20",
+      iconColor: "text-orange-500",
+      content:
+        "You've set a new record! 30 consecutive days of affirmations completed.",
+      timestamp: new Date(2025, 4, 27, 21, 20).toISOString(),
+      read: true,
+    },
+  ];
+
+
 const App: React.FC = () => {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -62,116 +174,24 @@ const App: React.FC = () => {
   const [toastMessage, setToastMessage] = useState("");
   const [showSystemDisableConfirm, setShowSystemDisableConfirm] = useState(false);
 
-  const [notificationsList, setNotificationsList] = useState([
-    {
-      id: "notif-1",
-      type: "achievement",
-      icon: "fa-medal",
-      iconBg: "bg-amber-500/20",
-      iconColor: "text-amber-500",
-      content:
-        'You\'ve earned the "Mindfulness Master" badge for completing 30 days of meditation!',
-      timestamp: new Date(2025, 4, 31, 9, 30),
-      read: false,
-    },
-    {
-      id: "notif-2",
-      type: "social",
-      icon: "fa-comment",
-      iconBg: "bg-purple-500/20",
-      iconColor: "text-purple-500",
-      content:
-        'Sarah commented on your affirmation journey: "So inspiring to see your progress!"',
-      timestamp: new Date(2025, 4, 31, 8, 15),
-      read: false,
-    },
-    {
-      id: "notif-3",
-      type: "system",
-      icon: "fa-bell",
-      iconBg: "bg-blue-500/20",
-      iconColor: "text-blue-500",
-      content:
-        "Your daily affirmation reminder is now set for 8:00 AM every morning.",
-      timestamp: new Date(2025, 4, 30, 20, 45),
-      read: true,
-    },
-    {
-      id: "notif-4",
-      type: "achievement",
-      icon: "fa-star",
-      iconBg: "bg-[#00ffcc]/20",
-      iconColor: "text-[#00ffcc]",
-      content:
-        "You've maintained your affirmation streak for 7 days! Keep up the great work!",
-      timestamp: new Date(2025, 4, 30, 16, 20),
-      read: false,
-    },
-    {
-      id: "notif-5",
-      type: "social",
-      icon: "fa-heart",
-      iconBg: "bg-red-500/20",
-      iconColor: "text-red-500",
-      content: "Michael liked your recent affirmation about career growth.",
-      timestamp: new Date(2025, 4, 30, 12, 10),
-      read: true,
-    },
-    {
-      id: "notif-6",
-      type: "system",
-      icon: "fa-sync",
-      iconBg: "bg-green-500/20",
-      iconColor: "text-green-500",
-      content:
-        "Your account has been successfully upgraded to Premium. Enjoy all the new features!",
-      timestamp: new Date(2025, 4, 29, 19, 30),
-      read: true,
-    },
-    {
-      id: "notif-7",
-      type: "achievement",
-      icon: "fa-trophy",
-      iconBg: "bg-amber-500/20",
-      iconColor: "text-amber-500",
-      content:
-        'Congratulations! You\'ve completed the "21 Days of Gratitude" challenge.',
-      timestamp: new Date(2025, 4, 29, 14, 45),
-      read: true,
-    },
-    {
-      id: "notif-8",
-      type: "social",
-      icon: "fa-user-plus",
-      iconBg: "bg-indigo-500/20",
-      iconColor: "text-indigo-500",
-      content: "Jennifer started following your affirmation journey.",
-      timestamp: new Date(2025, 4, 28, 10, 15),
-      read: true,
-    },
-    {
-      id: "notif-9",
-      type: "system",
-      icon: "fa-calendar-check",
-      iconBg: "bg-blue-500/20",
-      iconColor: "text-blue-500",
-      content:
-        "Your sound healing session has been scheduled for tomorrow at 6:00 PM.",
-      timestamp: new Date(2025, 4, 28, 8, 30),
-      read: true,
-    },
-    {
-      id: "notif-10",
-      type: "achievement",
-      icon: "fa-fire",
-      iconBg: "bg-orange-500/20",
-      iconColor: "text-orange-500",
-      content:
-        "You've set a new record! 30 consecutive days of affirmations completed.",
-      timestamp: new Date(2025, 4, 27, 21, 20),
-      read: true,
-    },
-  ]);
+  const [notificationsList, setNotificationsList] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadNotifications = async () => {
+        let savedNotifications = await getSetting('notifications');
+        if (!savedNotifications || savedNotifications.length === 0) {
+            savedNotifications = defaultNotifications;
+            await setSetting('notifications', savedNotifications);
+        }
+        setNotificationsList(savedNotifications);
+    };
+    loadNotifications();
+  }, []);
+  
+  const updateStoredNotifications = async (updatedNotifications: any[]) => {
+      setNotificationsList(updatedNotifications);
+      await setSetting('notifications', updatedNotifications);
+  };
 
   const [settings, setSettings] = useState({
     sound: true,
@@ -242,9 +262,9 @@ const App: React.FC = () => {
     })
     .sort((a, b) => {
       if (sortOrder === "latest") {
-        return b.timestamp.getTime() - a.timestamp.getTime();
+        return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
       } else {
-        return a.timestamp.getTime() - b.timestamp.getTime();
+        return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
       }
     });
 
@@ -254,17 +274,18 @@ const App: React.FC = () => {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
+    const notificationDate = new Date(notification.timestamp);
     let dateGroup = "";
-    if (notification.timestamp.toDateString() === today.toDateString()) {
+    if (notificationDate.toDateString() === today.toDateString()) {
       dateGroup = "Today";
     } else if (
-      notification.timestamp.toDateString() === yesterday.toDateString()
+      notificationDate.toDateString() === yesterday.toDateString()
     ) {
       dateGroup = "Yesterday";
     } else {
       // Check if it's within this week
       const daysDiff = Math.floor(
-        (today.getTime() - notification.timestamp.getTime()) /
+        (today.getTime() - notificationDate.getTime()) /
           (1000 * 60 * 60 * 24),
       );
       if (daysDiff < 7) {
@@ -293,7 +314,7 @@ const App: React.FC = () => {
     const updatedNotifications = notificationsList.map((notification) =>
       notification.id === id ? { ...notification, read: true } : notification,
     );
-    setNotificationsList(updatedNotifications);
+    updateStoredNotifications(updatedNotifications);
     showToastMessage("Notification marked as read");
   };
 
@@ -303,7 +324,7 @@ const App: React.FC = () => {
       ...notification,
       read: true,
     }));
-    setNotificationsList(updatedNotifications);
+    updateStoredNotifications(updatedNotifications);
     showToastMessage("All notifications marked as read");
   };
 
@@ -312,7 +333,7 @@ const App: React.FC = () => {
     const updatedNotifications = notificationsList.filter(
       (notification) => notification.id !== id,
     );
-    setNotificationsList(updatedNotifications);
+    updateStoredNotifications(updatedNotifications);
     showToastMessage("Notification deleted");
   };
 
@@ -686,7 +707,7 @@ const App: React.FC = () => {
                             </p>
                             <div className="flex items-center mt-1.5">
                               <span className="text-white/50 text-sm">
-                                {formatTime(notification.timestamp)}
+                                {formatTime(new Date(notification.timestamp))}
                               </span>
                               {!notification.read && (
                                 <span className="ml-2 w-2 h-2 bg-[#00ffcc] rounded-full"></span>

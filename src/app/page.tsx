@@ -215,6 +215,13 @@ const Page: React.FC = () => {
     };
   }, [showMoodGraph]);
 
+  useEffect(() => {
+    const storedTopic = localStorage.getItem('selectedTopic');
+    const storedMood = localStorage.getItem('currentMood');
+    const storedAffirmation = localStorage.getItem('dailyAffirmation') || '';
+    scheduleNotifications(scheduleType, storedTopic, storedMood, storedAffirmation);
+  }, [scheduleType]);
+
   const scrollMoods = (direction: 'left' | 'right') => {
     const container = document.getElementById('mood-container');
     if (container) {
@@ -644,5 +651,3 @@ const Page: React.FC = () => {
   );
 };
 export default Page;
-
-    

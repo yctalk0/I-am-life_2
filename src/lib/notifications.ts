@@ -267,7 +267,7 @@ export const getAffirmation = (selectedTopic: string | null, currentMood: string
     return "Have a wonderful and positive day!";
 };
 
-const scheduleNotification = async (notification: LocalNotificationSchema) => {
+const scheduleNotification = async (notification: LocalNotificationSchema, scheduleType?: string, selectedTopic?: string | null, currentMood?: string | null) => {
     if (Capacitor.isNativePlatform()) {
         try {
             await LocalNotifications.schedule({ notifications: [notification] });
@@ -282,6 +282,10 @@ const scheduleNotification = async (notification: LocalNotificationSchema) => {
                     body: notification.body,
                     icon: '/notification-logo.png',
                 });
+                if (scheduleType) {
+                    // Schedule the next notification
+                    scheduleNotifications(scheduleType, selectedTopic ?? null, currentMood ?? null);
+                }
             }, timeUntilNotification);
         }
     }
@@ -343,58 +347,74 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
     const getNewAffirmation = () => customAffirmation || getAffirmation(selectedTopic, currentMood);
 
     let schedules: Schedule[] = [];
+    let nextSchedule: Date | null = null;
 
     switch (scheduleType) {
         case 'random':
             const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
             for (let i = 0; i < notificationCount; i++) {
-                schedules.push({
-                    on: {
-                        hour: Math.floor(Math.random() * (23 - 4 + 1)) + 4, // Random hour between 4am and 11:59pm
-                        minute: Math.floor(Math.random() * 60)
-                    },
-                    repeats: true,
-                    allowWhileIdle: true
-                });
+                const now = new Date();
+                const randomHour = Math.floor(Math.random() * (23 - 4 + 1)) + 4;
+                const randomMinute = Math.floor(Math.random() * 60);
+                let scheduleDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), randomHour, randomMinute);
+                if (scheduleDate < now) {
+                    scheduleDate.setDate(scheduleDate.getDate() + 1);
+                }
+                if (!nextSchedule || scheduleDate < nextSchedule) {
+                    nextSchedule = scheduleDate;
+                }
             }
             break;
 
         case 'morning':
-            schedules.push({ on: { hour: 5, minute: 0 }, repeats: true, allowWhileIdle: true });
+            const morning = new Date();
+            morning.setHours(5, 0, 0, 0);
+            if (morning < new Date()) {
+                morning.setDate(morning.getDate() + 1);
+            }
+            nextSchedule = morning;
             break;
 
         case 'three':
-            [5, 8, 11, 14, 17, 20, 23].forEach(hour => {
-                schedules.push({ on: { hour, minute: 0 }, repeats: true, allowWhileIdle: true });
-            });
+            const threeTimes = [5, 8, 11, 14, 17, 20, 23];
+            const nowThree = new Date();
+            for (const hour of threeTimes) {
+                const scheduleTime = new Date(nowThree.getFullYear(), nowThree.getMonth(), nowThree.getDate(), hour, 0, 0, 0);
+                if (scheduleTime > nowThree) {
+                    nextSchedule = scheduleTime;
+                    break;
+                }
+            }
+            if (!nextSchedule) {
+                const tomorrow = new Date(nowThree.getFullYear(), nowThree.getMonth(), nowThree.getDate() + 1, 5, 0, 0, 0);
+                nextSchedule = tomorrow;
+            }
             break;
 
         case 'hourly':
-            schedules.push({ on: { minute: 0 }, repeats: true, allowWhileIdle: true });
+            const hourly = new Date();
+            hourly.setMinutes(hourly.getMinutes() + 60);
+            nextSchedule = hourly;
             break;
 
         case 'half':
-            schedules.push({ on: { minute: 0 }, repeats: true, allowWhileIdle: true });
-            schedules.push({ on: { minute: 30 }, repeats: true, allowWhileIdle: true });
+            const half = new Date();
+            half.setMinutes(half.getMinutes() + 30);
+            nextSchedule = half;
             break;
     }
 
-    if (schedules.length > 0) {
-        const notifications: LocalNotificationSchema[] = schedules.map(schedule => ({
+    if (nextSchedule) {
+        const notification: LocalNotificationSchema = {
             id: Math.floor(Math.random() * 1000000),
             title: "Your Daily Affirmation",
             body: getNewAffirmation(),
-            schedule: schedule,
+            schedule: {
+                at: nextSchedule,
+                allowWhileIdle: true
+            },
             sound: 'default',
-        }));
-        if (Capacitor.isNativePlatform()) {
-            await LocalNotifications.schedule({ notifications });
-        } else {
-             // Web notifications with `schedule.on` are not directly supported, would need a service worker.
-             // For now, we will not schedule repeating web notifications to avoid complexity.
-             console.warn("Repeating web notifications are not supported in this version.");
-        }
+        };
+        await scheduleNotification(notification, scheduleType, selectedTopic, currentMood);
     }
 };
-
-    
