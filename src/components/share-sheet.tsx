@@ -15,6 +15,7 @@ interface ShareSheetProps {
 const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affirmationText }) => {
   const { toast } = useToast();
   const [isPreparing, setIsPreparing] = useState(false);
+  const [preparedFile, setPreparedFile] = useState<File | null>(null);
 
   const sharePlatforms = [
     { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
@@ -29,37 +30,43 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
     { name: 'Copy Link', icon: 'fas fa-link', color: 'text-gray-500' }
   ];
 
-  const handleShare = async () => {
-    const node = document.getElementById('share-preview-card');
-    if (!node) {
-      toast({
-        variant: 'destructive',
-        title: 'Sharing failed',
-        description: 'Could not find the content to share.',
-      });
-      return;
-    }
+  useEffect(() => {
+    if (isOpen) {
+      const prepareImage = async () => {
+        setIsPreparing(true);
+        const node = document.getElementById('share-preview-card');
+        if (!node) {
+          setIsPreparing(false);
+          return;
+        }
 
-    setIsPreparing(true);
-    
+        try {
+          const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
+          if (dataUrl) {
+            const blob = await (await fetch(dataUrl)).blob();
+            const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
+            setPreparedFile(file);
+          }
+        } catch (error) {
+          console.error("Failed to prepare image for sharing:", error);
+          setPreparedFile(null);
+        } finally {
+          setIsPreparing(false);
+        }
+      };
+      prepareImage();
+    }
+  }, [isOpen, imageUrl, affirmationText]);
+
+  const handleShare = async () => {
     const textToShare = `${affirmationText}\n\nShared from LIFE I AM App`;
 
     try {
-      // Generate image data URL first
-      const dataUrl = await toJpeg(node, { quality: 0.95, cacheBust: true, pixelRatio: 2 });
-      if (!dataUrl) {
-        throw new Error('Failed to create image.');
-      }
-      
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], 'affirmation.jpg', { type: 'image/jpeg' });
-
-      // Check if the browser can share files
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (preparedFile && navigator.canShare && navigator.canShare({ files: [preparedFile] })) {
         await navigator.share({
           title: 'Daily Affirmation',
           text: affirmationText,
-          files: [file],
+          files: [preparedFile],
         });
       } else if (navigator.share) {
         // Fallback to text-only sharing
@@ -90,10 +97,9 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, imageUrl, affi
                 });
             }
         }
-    } finally {
-        setIsPreparing(false);
     }
   };
+
 
   if (!isOpen) return null;
 
