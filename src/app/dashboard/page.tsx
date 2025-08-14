@@ -1099,7 +1099,6 @@ From our end: While we strive to provide accurate readings, these interpretation
 </div>
 </div>
 </div>
-</div>
 `;
 document.body.appendChild(numerologyModal);
 // Close modal handler
@@ -1226,9 +1225,11 @@ data-ai-hint="night sky"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Browse Tracks
-</button>
+  <Link href="/nightsound" className="w-full no-underline">
+    <button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+      Browse Tracks
+    </button>
+  </Link>
 </div>
 </div>
 {/* Mirror Work Card */}
