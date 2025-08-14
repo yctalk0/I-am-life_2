@@ -1303,9 +1303,11 @@ data-ai-hint="chakra meditation"
 </div>
 </div>
 <div className="p-4">
-<button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
-Start Meditation
-</button>
+  <Link href="/chakra" className="w-full no-underline">
+    <button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
+      Start Meditation
+    </button>
+  </Link>
 </div>
 </div>
 {/* Planetary Tracks Card */}
