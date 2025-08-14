@@ -1,3 +1,4 @@
+
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState } from 'react';
@@ -58,7 +59,7 @@ setShowSuccessToast(false);
 }, 3000);
 };
 return (
-<div className="flex flex-col items-center justify-start min-h-screen bg-gray-900 text-gray-200 w-[375px] mx-auto relative pb-20">
+<div className="flex flex-col items-center justify-start min-h-screen bg-gray-900 text-gray-200 w-full md:max-w-md mx-auto relative pb-20">
 {/* Close button */}
 <div id="closeButton" className="absolute top-8 right-6 cursor-pointer" onClick={handleClose}>
 <i className="fas fa-times text-gray-400 text-2xl"></i>
