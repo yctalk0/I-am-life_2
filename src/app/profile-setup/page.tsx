@@ -7,8 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { auth, firestore } from '@/lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { createUserProfile, getUserProfile } from '@/lib/user';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(30),
@@ -37,14 +37,16 @@ const ProfileSetupPage: React.FC = () => {
   });
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
-        console.log("Current user:", currentUser);
-        console.log("User email:", currentUser.email);
         setUser(currentUser);
         form.setValue('email', currentUser.email || '');
-        form.setValue('phone', currentUser.phoneNumber || '');
-        setLoading(false);
+        const userProfile = await getUserProfile(currentUser.uid);
+        if (userProfile) {
+          router.push('/dashboard');
+        } else {
+          setLoading(false);
+        }
       } else {
         router.push('/login');
       }
@@ -55,15 +57,12 @@ const ProfileSetupPage: React.FC = () => {
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     try {
-      await setDoc(doc(firestore, 'users', user.uid), {
-        uid: user.uid,
+      await createUserProfile(user.uid, {
         firstName: data.firstName,
         lastName: data.lastName,
         dob: data.dob,
         email: data.email,
-        phone: data.phone,
-        loginMethod: user.providerData[0].providerId,
-        createdAt: new Date().toISOString(),
+        phone: data.phone || '',
       });
       router.push('/permissions');
     } catch (error) {
