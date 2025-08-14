@@ -1200,9 +1200,11 @@ data-ai-hint="breathing visualization"
 </div>
 </div>
 <div className="p-4">
+<Link href="/breathing" className="w-full no-underline">
 <button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Start Exercise
 </button>
+</Link>
 </div>
 </div>
 {/* Night Sound Card */}
