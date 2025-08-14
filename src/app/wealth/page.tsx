@@ -1,7 +1,8 @@
-
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState } from 'react';
+import Link from 'next/link';
+
 interface Contact {
 id: string;
 name: string;
@@ -703,6 +704,31 @@ onClick={handleScheduleMessage}
 Schedule Message
 </button>
 </div>
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
+        <div className="flex justify-around items-center">
+          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-home text-xl mb-1"></i>
+            <span className="text-xs font-bold">Home</span>
+          </Link>
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-chart-bar text-xl mb-1"></i>
+            <span className="text-xs font-bold">Dashboard</span>
+          </Link>
+          <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
+            <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
+          </a>
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-route text-xl mb-1"></i>
+            <span className="text-xs font-bold">Journey</span>
+          </a>
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-users text-xl mb-1"></i>
+            <span className="text-xs font-bold">Community</span>
+          </a>
+        </div>
+      </div>
 </div>
 );
 };

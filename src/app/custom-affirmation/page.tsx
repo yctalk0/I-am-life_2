@@ -1,9 +1,9 @@
-
 "use client";
 
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
 import { scheduleNotifications, addNotification } from '@/lib/notifications';
+import Link from 'next/link';
 
 interface Affirmation {
   id: number;
@@ -557,23 +557,23 @@ const App: React.FC = () => {
       {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
         <div className="flex justify-around items-center">
-          <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/2aa15a8b-11dd-4489-b816-04063eb9ee56" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-home text-xl mb-1"></i>
             <span className="text-xs font-bold">Home</span>
-          </a>
-          <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/8bbc2bb1-c82f-46b7-abb5-b5f6b2e7c6b6" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          </Link>
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-chart-bar text-xl mb-1"></i>
             <span className="text-xs font-bold">Dashboard</span>
-          </a>
-          <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/0bd46dc1-700f-40e3-9575-7eb0cf6e6d96" data-readdy="true" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+          </Link>
+          <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
             <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
             <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
           </a>
-          <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/75199fcb-7e70-4b4a-af99-56265cf68735" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-route text-xl mb-1"></i>
             <span className="text-xs font-bold">Journey</span>
           </a>
-          <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/1e866a5c-f972-412f-83c3-0e1eb30f7440" data-readdy="true" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-users text-xl mb-1"></i>
             <span className="text-xs font-bold">Community</span>
           </a>
