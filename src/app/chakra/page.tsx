@@ -166,72 +166,75 @@ return (
 <div className="bg-[#1a2634] min-h-screen text-white">
 {/* Navigation Bar */}
 <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
-<div className="flex justify-between items-center px-4 py-3">
-<div className="flex items-center">
-<a
-href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
-data-readdy="true"
-className="text-white mr-3 cursor-pointer"
->
-<i className="fas fa-arrow-left text-xl"></i>
-</a>
-<div className="text-lg font-semibold text-white">Chakra Meditation</div>
-</div>
-<div className="flex items-center space-x-4">
-<button className="text-white hover:text-[#00ffcc] cursor-pointer">
-<i className="fas fa-search text-xl"></i>
-</button>
-<button className="text-white hover:text-[#00ffcc] cursor-pointer">
-<i className="fas fa-ellipsis-v text-xl"></i>
-</button>
-</div>
-</div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-3">
+            <div className="flex items-center">
+            <a
+            href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
+            data-readdy="true"
+            className="text-white mr-3 cursor-pointer"
+            >
+            <i className="fas fa-arrow-left text-xl"></i>
+            </a>
+            <div className="text-lg font-semibold text-white">Chakra Meditation</div>
+            </div>
+            <div className="flex items-center space-x-4">
+            <button className="text-white hover:text-[#00ffcc] cursor-pointer">
+            <i className="fas fa-search text-xl"></i>
+            </button>
+            <button className="text-white hover:text-[#00ffcc] cursor-pointer">
+            <i className="fas fa-ellipsis-v text-xl"></i>
+            </button>
+            </div>
+        </div>
+    </div>
 </div>
 {/* Main Content */}
-<div className="pt-16 pb-20 px-4">
+<div className="pt-16 pb-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 {/* Filter Section */}
 <div className="mb-6">
-<div className="flex overflow-x-auto hide-scrollbar py-2 space-x-3">
-<div className="flex-shrink-0">
-<h3 className="text-white/60 text-sm mb-2">Duration</h3>
-<div className="flex space-x-2">
-<button
-onClick={() => setSelectedDuration('all')}
-className={`px-3 py-2 ${selectedDuration === 'all' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
->
-All
-</button>
-{['15', '20', '30'].map(duration => (
-<button
-key={duration}
-onClick={() => setSelectedDuration(duration)}
-className={`px-3 py-2 ${selectedDuration === duration ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
->
-{duration} min
-</button>
-))}
-</div>
-</div>
-<div className="flex-shrink-0 pl-2">
-<h3 className="text-white/60 text-sm mb-2">Chakra</h3>
-<div className="flex space-x-2">
-<button
-onClick={() => setSelectedChakra('all')}
-className={`px-3 py-2 ${selectedChakra === 'all' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
->
-All
-</button>
-{['Crown', 'Third Eye', 'Throat', 'Heart', 'Solar Plexus', 'Sacral', 'Root'].map(chakra => (
-<button
-key={chakra}
-onClick={() => setSelectedChakra(chakra)}
-className={`px-3 py-2 ${selectedChakra === chakra ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
->
-{chakra}
-</button>
-))}
-</div>
-</div>
+<div className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
+    <div className="flex-shrink-0">
+        <h3 className="text-white/60 text-sm mb-2">Duration</h3>
+        <div className="flex flex-wrap gap-2">
+        <button
+        onClick={() => setSelectedDuration('all')}
+        className={`px-3 py-2 ${selectedDuration === 'all' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
+        >
+        All
+        </button>
+        {['15', '20', '30'].map(duration => (
+        <button
+        key={duration}
+        onClick={() => setSelectedDuration(duration)}
+        className={`px-3 py-2 ${selectedDuration === duration ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
+        >
+        {duration} min
+        </button>
+        ))}
+        </div>
+    </div>
+    <div className="flex-shrink-0">
+        <h3 className="text-white/60 text-sm mb-2">Chakra</h3>
+        <div className="flex flex-wrap gap-2">
+        <button
+        onClick={() => setSelectedChakra('all')}
+        className={`px-3 py-2 ${selectedChakra === 'all' ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
+        >
+        All
+        </button>
+        {['Crown', 'Third Eye', 'Throat', 'Heart', 'Solar Plexus', 'Sacral', 'Root'].map(chakra => (
+        <button
+        key={chakra}
+        onClick={() => setSelectedChakra(chakra)}
+        className={`px-3 py-2 ${selectedChakra === chakra ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white'} rounded-full text-sm whitespace-nowrap !rounded-button`}
+        >
+        {chakra}
+        </button>
+        ))}
+        </div>
+    </div>
 </div>
 </div>
 {/* Search Bar */}
@@ -247,20 +250,20 @@ className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-xl py-3 p
 </div>
 {/* Featured Track */}
 <div className="mb-8">
-<div className="relative h-48 rounded-xl overflow-hidden">
+<div className="relative h-48 md:h-64 rounded-xl overflow-hidden">
 <img
 src="https://readdy.ai/api/search-image?query=Seven%20chakras%20aligned%20vertically%20on%20human%20silhouette%2C%20rainbow%20colored%20energy%20centers%20from%20root%20to%20crown%2C%20mystical%20spiritual%20visualization%2C%20sacred%20geometry%20patterns%2C%20ethereal%20glow%2C%20centered%20composition%20on%20dark%20background%2C%20professional%20digital%20art%20with%20vibrant%20colors&width=375&height=192&seq=99&orientation=landscape"
 alt="Featured Chakra Meditation"
 className="w-full h-full object-cover"
 />
-<div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-4">
+<div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-4 md:p-6">
 <span className="text-xs bg-[#00ffcc]/20 text-[#00ffcc] px-2 py-1 rounded-full inline-block mb-2 w-fit">Featured</span>
-<h2 className="text-white text-xl font-medium mb-1">Seven Chakras Journey</h2>
-<p className="text-white/80 text-sm">Complete Chakra Balancing • Energy Alignment</p>
+<h2 className="text-white text-xl md:text-2xl font-medium mb-1">Seven Chakras Journey</h2>
+<p className="text-white/80 text-sm md:text-base">Complete Chakra Balancing • Energy Alignment</p>
 </div>
 <button
 onClick={() => handlePlayTrack(chakraMeditationTracks[0])}
-className="absolute right-4 bottom-4 w-12 h-12 rounded-full bg-[#00ffcc] flex items-center justify-center text-[#1a2634] shadow-lg !rounded-button"
+className="absolute right-4 bottom-4 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#00ffcc] flex items-center justify-center text-[#1a2634] shadow-lg !rounded-button"
 >
 <i className="fas fa-play text-lg"></i>
 </button>
@@ -269,7 +272,7 @@ className="absolute right-4 bottom-4 w-12 h-12 rounded-full bg-[#00ffcc] flex it
 {/* Tracks List */}
 <div className="mb-6">
 <div className="flex justify-between items-center mb-4">
-<h3 className="text-white font-medium text-lg">Chakra Meditations</h3>
+<h3 className="text-white font-medium text-lg md:text-xl">Chakra Meditations</h3>
 <button
 onClick={() => {
 const chakraInfoDialog = document.getElementById('chakraInfoDialog');
@@ -509,8 +512,9 @@ Note: Chakra meditation is intended for spiritual growth and relaxation purposes
 </div>
 </div>
 </div>
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 {filteredTracks.length > 0 ? (
-<div className="space-y-4">
+<>
 {filteredTracks.map(track => (
 <div key={track.id} className="bg-[#2a3844] p-4 rounded-xl hover:bg-[#2a3844]/80 transition-colors">
 <div className="flex items-center gap-4">
@@ -547,9 +551,9 @@ Save
 </div>
 </div>
 ))}
-</div>
+</>
 ) : (
-<div className="bg-[#2a3844] p-6 rounded-xl text-center">
+<div className="md:col-span-2 lg:col-span-3 bg-[#2a3844] p-6 rounded-xl text-center">
 <i className="fas fa-search text-4xl text-white/30 mb-3"></i>
 <p className="text-white/60">No chakra meditation tracks found matching your filters.</p>
 <button
@@ -566,8 +570,10 @@ Clear Filters
 )}
 </div>
 </div>
+</div>
+</div>
 {/* Tab Bar */}
-<div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40">
+<div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40 md:hidden">
 <a
 href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
 data-readdy="true"
