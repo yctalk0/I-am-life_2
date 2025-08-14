@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -12,6 +12,7 @@ const PhoneLoginPage: React.FC = () => {
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<any>(null);
   const [otpSent, setOtpSent] = useState(false);
+  const [error, setError] = useState('');
 
   const setupRecaptcha = () => {
     if (!window.recaptchaVerifier) {
@@ -19,31 +20,53 @@ const PhoneLoginPage: React.FC = () => {
         'size': 'invisible',
         'callback': (response: any) => {
           // reCAPTCHA solved, allow signInWithPhoneNumber.
+          console.log("reCAPTCHA solved");
+        },
+        'expired-callback': () => {
+          // Response expired. Ask user to solve reCAPTCHA again.
+          console.log("reCAPTCHA expired");
         }
       });
     }
   };
+  
+  useEffect(() => {
+    setupRecaptcha();
+  }, []);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setupRecaptcha();
+    setError('');
     const appVerifier = window.recaptchaVerifier;
     try {
       const result = await signInWithPhoneNumber(auth, `+91${phoneNumber}`, appVerifier);
       setConfirmationResult(result);
       setOtpSent(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error sending OTP:", error);
+      setError(error.message);
+      // Reset reCAPTCHA if it fails
+      if(window.recaptchaVerifier) {
+          window.recaptchaVerifier.render().then((widgetId: any) => {
+              window.grecaptcha.reset(widgetId);
+          });
+      }
     }
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    if (!confirmationResult) {
+        setError("Something went wrong. Please try sending the OTP again.");
+        return;
+    }
     try {
       await confirmationResult.confirm(otp);
       router.push('/profile-setup');
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error verifying OTP:", error);
+      setError(error.message);
     }
   };
 
@@ -74,6 +97,7 @@ const PhoneLoginPage: React.FC = () => {
                   />
               </div>
             </div>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
             <button 
               type="submit"
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
@@ -95,6 +119,7 @@ const PhoneLoginPage: React.FC = () => {
                 required
               />
             </div>
+             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button 
               type="submit"
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
