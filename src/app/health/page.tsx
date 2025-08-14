@@ -2,6 +2,8 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
 import * as echarts from 'echarts';
+import Link from 'next/link';
+
 const App: React.FC = () => {
 const [selectedTheme, setSelectedTheme] = useState<string>('Physical Health');
 const [timeRange, setTimeRange] = useState<'week' | 'month'>('week');
@@ -265,6 +267,9 @@ return (
 {/* Nav Bar */}
 <div className="bg-gray-800 border-b border-gray-700 fixed top-0 w-full z-10 px-4 py-3 flex justify-between items-center">
 <div className="flex items-center">
+<Link href="/dashboard?tab=deep" className="text-white hover:text-teal-400 mr-4 no-underline">
+    <i className="fas fa-arrow-left text-xl"></i>
+</Link>
 <i className="fas fa-heartbeat text-teal-400 text-xl mr-2"></i>
 <h1 className="font-semibold text-lg text-teal-400">Health Affirmation Hub</h1>
 </div>
