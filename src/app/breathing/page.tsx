@@ -1,3 +1,4 @@
+
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
@@ -371,7 +372,7 @@ const App: React.FC = () => {
     <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen text-gray-100">
       {/* Navigation Bar */}
       <div className="fixed w-full top-0 z-50 bg-gray-800/80 backdrop-blur-sm border-b border-gray-700 shadow-md">
-        <div className="flex justify-between items-center px-4 py-3">
+        <div className="flex justify-between items-center px-4 md:px-6 py-3">
           <div className="flex items-center">
             <button className="text-gray-300 mr-3 cursor-pointer">
               <i className="fas fa-arrow-left text-xl"></i>
@@ -393,13 +394,13 @@ const App: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-16 pb-20 px-4">
+      <div className="pt-20 pb-24 md:pt-24 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto">
         {/* Filter Section */}
         <div className="mb-6">
-          <div className="flex overflow-x-auto hide-scrollbar py-2 space-x-3">
+          <div className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
             <div className="flex-shrink-0">
               <h3 className="text-white/70 text-sm mb-2">Duration</h3>
-              <div className="flex space-x-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedDuration('all')}
                   className={`px-3 py-2 ${selectedDuration === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-800 text-gray-300 border border-gray-700'} rounded-full text-sm whitespace-nowrap shadow-md !rounded-button`}
@@ -417,9 +418,9 @@ const App: React.FC = () => {
                 ))}
               </div>
             </div>
-            <div className="flex-shrink-0 pl-2">
+            <div className="flex-shrink-0">
               <h3 className="text-white/70 text-sm mb-2">Category</h3>
-              <div className="flex space-x-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedCategory('all')}
                   className={`px-3 py-2 ${selectedCategory === 'all' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 border border-gray-300'} rounded-full text-sm whitespace-nowrap shadow-sm !rounded-button`}
@@ -441,7 +442,7 @@ const App: React.FC = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-6">
+        <div className="relative mb-6 max-w-xl">
           <input
             type="text"
             placeholder="Search breathing exercises..."
@@ -451,146 +452,151 @@ const App: React.FC = () => {
           />
           <i className="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
         </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
 
-        {/* Featured Exercise */}
-        <div className="mb-8">
-          <div className="relative h-48 rounded-xl overflow-hidden shadow-lg">
-            <img
-              src="https://readdy.ai/api/search-image?query=Peaceful%20mountain%20landscape%20with%20person%20meditating%2C%20morning%20mist%2C%20serene%20atmosphere%2C%20soft%20sunlight%2C%20breathing%20exercise%20visualization%2C%20professional%20photography%2C%20calming%20nature%20scene%2C%20mindfulness%20practice&width=375&height=192&seq=10&orientation=landscape"
-              alt="Featured Breathing Exercise"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-4">
-              <span className="text-xs bg-blue-500/80 text-white px-2 py-1 rounded-full inline-block mb-2 w-fit">Featured</span>
-              <h2 className="text-white text-xl font-medium mb-1">Mindful Breathing</h2>
-              <p className="text-white/80 text-sm">Reduce stress and anxiety with guided breathing</p>
-            </div>
-            <button
-              onClick={() => startExercise(breathingExercises[0])}
-              className="absolute right-4 bottom-4 w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white shadow-lg !rounded-button"
-            >
-              <i className="fas fa-play text-lg"></i>
-            </button>
-          </div>
-        </div>
-
-        {/* Indian Pranayama Section */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-white font-medium text-lg">Indian Pranayama</h3>
-          </div>
-          {filteredPranayama.length > 0 ? (
-            <div className="space-y-4">
-              {filteredPranayama.map(exercise => (
-                <div key={exercise.id} className="bg-gray-800 p-4 rounded-xl hover:bg-gray-700 transition-colors shadow-md border border-gray-700">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
-                      <img
-                        src={exercise.image}
-                        alt={exercise.name}
-                        className="w-full h-full object-cover"
-                      />
+                {/* Featured Exercise */}
+                <div className="mb-8">
+                  <div className="relative h-48 md:h-64 rounded-xl overflow-hidden shadow-lg">
+                    <img
+                      src="https://readdy.ai/api/search-image?query=Peaceful%20mountain%20landscape%20with%20person%20meditating%2C%20morning%20mist%2C%20serene%20atmosphere%2C%20soft%20sunlight%2C%20breathing%20exercise%20visualization%2C%20professional%20photography%2C%20calming%20nature%20scene%2C%20mindfulness%20practice&width=375&height=192&seq=10&orientation=landscape"
+                      alt="Featured Breathing Exercise"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-4 md:p-6">
+                      <span className="text-xs bg-blue-500/80 text-white px-2 py-1 rounded-full inline-block mb-2 w-fit">Featured</span>
+                      <h2 className="text-white text-xl md:text-2xl font-medium mb-1">Mindful Breathing</h2>
+                      <p className="text-white/80 text-sm md:text-base">Reduce stress and anxiety with guided breathing</p>
                     </div>
-                    <div className="flex-1">
-                      <h4 className="text-white font-medium">{exercise.name}</h4>
-                      <p className="text-white/70 text-xs">{exercise.pattern} • {exercise.duration}</p>
-                      <p className="text-white/60 text-xs mt-1">{exercise.description}</p>
-                    </div>
-                    <div className="flex flex-col items-end space-y-2">
-                      <button
-                        onClick={() => startExercise(exercise)}
-                        className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
-                      >
-                        <i className="fas fa-play mr-2"></i>
-                        Start
-                      </button>
-                      <button
-                        onClick={() => toggleFavorite(exercise.id)}
-                        className={`text-sm !rounded-button ${
-                          favorites.includes(exercise.id) ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'
-                        }`}
-                      >
-                        <i className={`${favorites.includes(exercise.id) ? 'fas' : 'far'} fa-heart mr-1`}></i>
-                        Save
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => startExercise(breathingExercises[0])}
+                      className="absolute right-4 bottom-4 w-12 h-12 md:w-14 md:h-14 rounded-full bg-blue-500 flex items-center justify-center text-white shadow-lg !rounded-button"
+                    >
+                      <i className="fas fa-play text-lg"></i>
+                    </button>
                   </div>
                 </div>
-              ))}
+                
+                {/* Breathing Techniques Section */}
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-white font-medium text-xl">Breathing Techniques</h3>
+                  </div>
+                  {filteredExercises.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredExercises.map(exercise => (
+                        <div key={exercise.id} className="bg-gray-800 p-4 rounded-xl hover:bg-gray-700 transition-colors shadow-md border border-gray-700">
+                          <div className="flex items-center gap-4">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+                              <img
+                                src={exercise.image}
+                                alt={exercise.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="text-white font-medium">{exercise.name}</h4>
+                              <p className="text-white/70 text-xs">{exercise.pattern} • {exercise.duration}</p>
+                              <p className="text-white/60 text-xs mt-1">{exercise.description}</p>
+                            </div>
+                            <div className="flex flex-col items-center gap-2">
+                              <button
+                                onClick={() => startExercise(exercise)}
+                                className="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
+                              >
+                                <i className="fas fa-play"></i>
+                              </button>
+                              <button
+                                onClick={() => toggleFavorite(exercise.id)}
+                                className={`text-xl !rounded-button ${
+                                  favorites.includes(exercise.id) ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'
+                                }`}
+                              >
+                                <i className={`${favorites.includes(exercise.id) ? 'fas' : 'far'} fa-heart`}></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bg-gray-800 p-6 rounded-xl text-center shadow-sm border border-gray-700">
+                      <i className="fas fa-search text-4xl text-white/30 mb-3"></i>
+                      <p className="text-white/70">No breathing exercises found matching your filters.</p>
+                      <button
+                        onClick={() => {
+                          setSelectedDuration('all');
+                          setSelectedCategory('all');
+                          setSearchQuery('');
+                        }}
+                        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
+                      >
+                        Clear Filters
+                      </button>
+                    </div>
+                  )}
+                </div>
+
             </div>
-          ) : (
-            <div className="bg-gray-800 p-6 rounded-xl text-center shadow-sm border border-gray-700">
-              <i className="fas fa-search text-4xl text-white/30 mb-3"></i>
-              <p className="text-white/70">No pranayama exercises found matching your filters.</p>
+            
+            <div className="lg:col-span-1">
+                {/* Indian Pranayama Section */}
+                <div className="mb-8">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-white font-medium text-xl">Indian Pranayama</h3>
+                  </div>
+                  {filteredPranayama.length > 0 ? (
+                    <div className="space-y-4">
+                      {filteredPranayama.map(exercise => (
+                        <div key={exercise.id} className="bg-gray-800 p-4 rounded-xl hover:bg-gray-700 transition-colors shadow-md border border-gray-700">
+                          <div className="flex items-center gap-4">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+                              <img
+                                src={exercise.image}
+                                alt={exercise.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="text-white font-medium">{exercise.name}</h4>
+                              <p className="text-white/70 text-xs">{exercise.pattern} • {exercise.duration}</p>
+                              <p className="text-white/60 text-xs mt-1">{exercise.description}</p>
+                            </div>
+                            <div className="flex flex-col items-center gap-2">
+                                <button
+                                  onClick={() => startExercise(exercise)}
+                                  className="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
+                                >
+                                  <i className="fas fa-play"></i>
+                                </button>
+                                <button
+                                  onClick={() => toggleFavorite(exercise.id)}
+                                  className={`text-xl !rounded-button ${
+                                    favorites.includes(exercise.id) ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'
+                                  }`}
+                                >
+                                  <i className={`${favorites.includes(exercise.id) ? 'fas' : 'far'} fa-heart`}></i>
+                                </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bg-gray-800 p-6 rounded-xl text-center shadow-sm border border-gray-700">
+                      <i className="fas fa-search text-4xl text-white/30 mb-3"></i>
+                      <p className="text-white/70">No pranayama exercises found matching your filters.</p>
+                    </div>
+                  )}
+                </div>
             </div>
-          )}
         </div>
 
-        {/* Breathing Techniques Section */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-white font-medium text-lg">Breathing Techniques</h3>
-          </div>
-          {filteredExercises.length > 0 ? (
-            <div className="space-y-4">
-              {filteredExercises.map(exercise => (
-                <div key={exercise.id} className="bg-gray-800 p-4 rounded-xl hover:bg-gray-700 transition-colors shadow-md border border-gray-700">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
-                      <img
-                        src={exercise.image}
-                        alt={exercise.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="text-white font-medium">{exercise.name}</h4>
-                      <p className="text-white/70 text-xs">{exercise.pattern} • {exercise.duration}</p>
-                      <p className="text-white/60 text-xs mt-1">{exercise.description}</p>
-                    </div>
-                    <div className="flex flex-col items-end space-y-2">
-                      <button
-                        onClick={() => startExercise(exercise)}
-                        className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
-                      >
-                        <i className="fas fa-play mr-2"></i>
-                        Start
-                      </button>
-                      <button
-                        onClick={() => toggleFavorite(exercise.id)}
-                        className={`text-sm !rounded-button ${
-                          favorites.includes(exercise.id) ? 'text-blue-500' : 'text-gray-400 hover:text-blue-500'
-                        }`}
-                      >
-                        <i className={`${favorites.includes(exercise.id) ? 'fas' : 'far'} fa-heart mr-1`}></i>
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="bg-gray-800 p-6 rounded-xl text-center shadow-sm border border-gray-700">
-              <i className="fas fa-search text-4xl text-white/30 mb-3"></i>
-              <p className="text-white/70">No breathing exercises found matching your filters.</p>
-              <button
-                onClick={() => {
-                  setSelectedDuration('all');
-                  setSelectedCategory('all');
-                  setSearchQuery('');
-                }}
-                className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-600 !rounded-button"
-              >
-                Clear Filters
-              </button>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Tab Bar */}
-      <div className="fixed bottom-0 w-full bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 px-2 py-2 grid grid-cols-5 z-40 shadow-lg">
+      <div className="fixed bottom-0 w-full bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 px-2 py-2 grid grid-cols-5 z-40 shadow-lg md:hidden">
         <button className="flex flex-col items-center text-blue-500 cursor-pointer">
           <i className="fas fa-home text-xl"></i>
           <span className="text-xs mt-1">Home</span>
@@ -889,3 +895,5 @@ const App: React.FC = () => {
 };
 
 export default App;
+
+    
