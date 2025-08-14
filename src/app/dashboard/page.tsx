@@ -1329,9 +1329,11 @@ data-ai-hint="planetary space"
 </div>
 </div>
 <div className="p-4">
+<Link href="/planetary" className="w-full no-underline">
 <button className="w-full py-2 bg-[#00ffcc] text-[#1a2634] text-xs rounded-md font-medium hover:bg-[#00ffcc]/80 !rounded-button">
 Explore Frequencies
 </button>
+</Link>
 </div>
 </div>
 {/* Send Message to Universe Card */}
