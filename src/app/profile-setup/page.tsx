@@ -84,7 +84,7 @@ const ProfileSetupPage: React.FC = () => {
             <label htmlFor="firstName" className="block text-sm font-medium text-slate-400 mb-2">First Name</label>
             <input 
               {...form.register('firstName')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
             />
             {form.formState.errors.firstName && <p className="text-red-500 text-sm mt-1">{form.formState.errors.firstName.message}</p>}
           </div>
@@ -93,7 +93,7 @@ const ProfileSetupPage: React.FC = () => {
             <label htmlFor="lastName" className="block text-sm font-medium text-slate-400 mb-2">Last Name</label>
             <input 
               {...form.register('lastName')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
             />
             {form.formState.errors.lastName && <p className="text-red-500 text-sm mt-1">{form.formState.errors.lastName.message}</p>}
           </div>
@@ -103,7 +103,7 @@ const ProfileSetupPage: React.FC = () => {
             <input 
               type="date"
               {...form.register('dob')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 [color-scheme:dark] h-9"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 [color-scheme:dark] h-9"
             />
             {form.formState.errors.dob && <p className="text-red-500 text-sm mt-1">{form.formState.errors.dob.message}</p>}
           </div>
@@ -114,12 +114,12 @@ const ProfileSetupPage: React.FC = () => {
                 <input
                     {...form.register('countryCode')}
                     placeholder="+91"
-                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
+                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
                 />
                 <input
                     type="tel"
                     {...form.register('phone')}
-                    className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
+                    className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
                 />
             </div>
             {(form.formState.errors.countryCode || form.formState.errors.phone) && <p className="text-red-500 text-sm mt-1">{form.formState.errors.countryCode?.message || form.formState.errors.phone?.message}</p>}
