@@ -87,13 +87,17 @@ const PhoneLoginPage: React.FC = () => {
         {!otpSent ? (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-slate-400 mb-2">Phone Number</label>
+              <div className="flex justify-between">
+                <label htmlFor="countryCode" className="block text-sm font-medium text-slate-400 mb-2">Country Code</label>
+                <label htmlFor="phone" className="block text-sm font-medium text-slate-400 mb-2 flex-grow text-left pl-2">Phone Number</label>
+              </div>
               <div className="flex gap-2">
                   <input 
                     type="text"
+                    id="countryCode"
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
-                    className="w-16 bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500 text-center"
+                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500 text-center"
                   />
                   <input 
                       type="tel"
