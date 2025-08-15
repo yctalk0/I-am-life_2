@@ -65,6 +65,15 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Add this to override browser autofill styles */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px theme('colors.slate.800') inset !important;
+    -webkit-text-fill-color: theme('colors.white') !important;
+  }
 }
 
 @layer utilities {
