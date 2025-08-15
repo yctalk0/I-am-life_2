@@ -56,10 +56,14 @@ const ProfileSetupPage: React.FC = () => {
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     try {
+      // The date from the input is YYYY-MM-DD, let's convert it to DD/MM/YYYY for storage
+      const [year, month, day] = data.dob.split('-');
+      const formattedDob = `${day}/${month}/${year}`;
+
       await createUserProfile(user, {
         firstName: data.firstName,
         lastName: data.lastName,
-        dob: data.dob,
+        dob: formattedDob,
         phone: `${data.countryCode}${data.phone}`,
       });
       router.push('/permissions');

@@ -9,8 +9,16 @@ import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting } from '@/lib/db';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
+import { auth, firestore } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { calculateDestinyNumber, calculateLifePathNumber, getPredictions } from '@/lib/numerology';
+
+interface Prediction {
+    predictions: { [key: string]: number };
+    luckyNumbers: number[];
+    luckyColors: string[];
+}
 
 const Page: React.FC = () => {
   const router = useRouter();
@@ -33,6 +41,7 @@ const Page: React.FC = () => {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [numerologyPrediction, setNumerologyPrediction] = useState<Prediction | null>(null);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -112,9 +121,21 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
+        // Fetch user profile to calculate numerology
+        const userDocRef = doc(firestore, 'users', currentUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            const userData = userDoc.data();
+            if(userData.firstName && userData.dob) {
+                const destinyNumber = calculateDestinyNumber(userData.firstName);
+                const lifePathNumber = calculateLifePathNumber(userData.dob);
+                const predictions = getPredictions(destinyNumber, lifePathNumber);
+                setNumerologyPrediction(predictions);
+            }
+        }
         setLoading(false);
         // User is logged in, proceed with app logic
         initializeAppLogic();
@@ -556,80 +577,75 @@ const Page: React.FC = () => {
                 <i className="fas fa-times text-sm"></i>
               </button>
             </div>
-            <div className="space-y-3">
-              {moodData.map((item, index) => (
-                <div key={index} className="space-y-1.5">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-gray-300 font-normal">
-                      {item.category}:
-                    </span>
-                    <span className="text-white font-medium">
-                      {item.percentage}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-900/80 rounded-full h-2 relative overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
-                    <div
-                      className={`${item.color} h-full rounded-full transition-all duration-1000 ease-out`}
-                      style={{
-                        width: `${item.percentage}%`,
-                        boxShadow: `0 0 7px ${
-                          item.color === 'bg-green-500' ? '#22c55e' :
-                          item.color === 'bg-red-500' ? '#ef4444' :
-                          item.color === 'bg-yellow-500' ? '#eab308' :
-                          item.color === 'bg-pink-500' ? '#ec4899' :
-                          item.color === 'bg-blue-500' ? '#3b82f6' :
-                          item.color === 'bg-purple-500' ? '#a855f7' :
-                          item.color === 'bg-gray-500' ? '#6b7280' :
-                          item.color === 'bg-orange-500' ? '#f97316' :
-                          'transparent'
-                        }`,
-                      }}
-                    >
-                     {item.category === 'Creativity' && (
-                        <div className="h-full w-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-full"></div>
-                      )}
+            {numerologyPrediction ? (
+            <>
+                <div className="space-y-3">
+                {Object.entries(numerologyPrediction.predictions).map(([key, value]) => (
+                    <div key={key} className="space-y-1.5">
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="text-gray-300 font-normal">
+                        {key}:
+                        </span>
+                        <span className="text-white font-medium">
+                        {value}%
+                        </span>
                     </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 space-y-2">
-              <div className="bg-slate-900/50 p-3 rounded-md">
-                <h4 className="text-blue-400 mb-2 font-medium text-sm">
-                  Lucky Numbers
-                </h4>
-                <div className="flex gap-2">
-                  {[3, 7, 9].map((num, index) => (
-                    <div
-                      key={index}
-                      className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-400 flex items-center justify-center text-white text-sm"
-                    >
-                      {num}
+                    <div className="w-full bg-slate-900/80 rounded-full h-2 relative overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
+                        <div
+                        className={`h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r from-cyan-500 to-blue-500`}
+                        style={{
+                            width: `${value}%`,
+                        }}
+                        >
+                        </div>
                     </div>
-                  ))}
+                    </div>
+                ))}
                 </div>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded-md">
-                <h4 className="text-purple-400 mb-2 font-medium text-sm">
-                  Lucky Colors
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {["Deep Purple", "Royal Blue", "Gold"].map(
-                    (color, index) => (
-                      <span
+                <div className="mt-6 space-y-2">
+                <div className="bg-slate-900/50 p-3 rounded-md">
+                    <h4 className="text-blue-400 mb-2 font-medium text-sm">
+                    Lucky Numbers
+                    </h4>
+                    <div className="flex gap-2">
+                    {numerologyPrediction.luckyNumbers.map((num, index) => (
+                        <div
                         key={index}
-                        className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 rounded-full text-xs text-white"
-                      >
-                        {color}
-                      </span>
-                    ),
-                  )}
+                        className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-400 flex items-center justify-center text-white text-sm"
+                        >
+                        {num}
+                        </div>
+                    ))}
+                    </div>
                 </div>
-              </div>
-              <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-md text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
-                Get Detailed Analysis
-              </button>
-            </div>
+                <div className="bg-slate-900/50 p-3 rounded-md">
+                    <h4 className="text-purple-400 mb-2 font-medium text-sm">
+                    Lucky Colors
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                    {numerologyPrediction.luckyColors.map(
+                        (color, index) => (
+                        <span
+                            key={index}
+                            className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 rounded-full text-xs text-white"
+                        >
+                            {color}
+                        </span>
+                        ),
+                    )}
+                    </div>
+                </div>
+                <button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-3 rounded-md text-white font-medium text-sm shadow-lg shadow-blue-500/20 hover:opacity-90 transition-opacity duration-200 !rounded-button mt-2">
+                    Get Detailed Analysis
+                </button>
+                </div>
+            </>
+            ) : (
+                <div className="text-center text-white/70 py-10">
+                    <p>Calculating your predictions...</p>
+                    <p className="text-xs mt-2">Make sure your profile has your first name and date of birth.</p>
+                </div>
+            )}
           </div>
         </div>
       )}
