@@ -1,7 +1,9 @@
+
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import * as echarts from 'echarts';
 const App: React.FC = () => {
 const [selectedDuration, setSelectedDuration] = useState<string>('all');
@@ -1270,34 +1272,26 @@ id="menuOverlay"
 ></div>
 {/* Tab Bar */}
 <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40">
-<a
-href="#"
-className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer"
->
-<i className="fas fa-home text-xl"></i>
-<span className="text-xs mt-1">Home</span>
-</a>
-<button className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer">
-<i className="fas fa-moon text-xl"></i>
-<span className="text-xs mt-1">Sleep</span>
-</button>
-<button className="flex flex-col items-center cursor-pointer">
-<div className="w-12 h-12 rounded-full bg-[#00ffcc] flex items-center justify-center text-[#1a2634] -mt-5 shadow-lg hover:bg-[#00ffcc]/80 !rounded-button">
-<i className="fas fa-plus text-xl"></i>
-</div>
-</button>
-<button
-onClick={() => setShowTimerDialog(true)}
-className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer"
-id="timer-button"
->
-<i className="fas fa-clock text-xl"></i>
-<span className="text-xs mt-1">Timer</span>
-</button>
-<button className="flex flex-col items-center text-[#00ffcc] cursor-pointer">
-<i className="fas fa-music text-xl"></i>
-<span className="text-xs mt-1">Sounds</span>
-</button>
+        <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-home text-xl mb-1"></i>
+            <span className="text-xs font-bold">Home</span>
+        </Link>
+        <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-chart-bar text-xl mb-1"></i>
+            <span className="text-xs font-bold">Dashboard</span>
+        </Link>
+        <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
+            <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
+        </a>
+        <Link href="/journey" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-route text-xl mb-1"></i>
+            <span className="text-xs font-bold">Journey</span>
+        </Link>
+        <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-users text-xl mb-1"></i>
+            <span className="text-xs font-bold">Community</span>
+        </a>
 </div>
 {/* Timer Modal Dialog */}
 {showTimerDialog && (
