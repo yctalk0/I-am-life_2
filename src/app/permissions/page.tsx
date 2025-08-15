@@ -14,6 +14,7 @@ const PermissionsPage: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [contactsEnabled, setContactsEnabled] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -37,6 +38,7 @@ const PermissionsPage: React.FC = () => {
         }
       await updateDoc(doc(firestore, 'users', user.uid), {
         'preferences.notifications': notificationsEnabled,
+        'preferences.contacts': contactsEnabled,
       });
       router.push('/prediction-preview');
     } catch (error) {
@@ -71,13 +73,14 @@ const PermissionsPage: React.FC = () => {
             </div>
              <div className="flex items-center justify-between">
                 <div>
-                    <Label htmlFor="contacts-toggle" className="text-lg text-slate-500">Contact Access</Label>
-                    <p className="text-sm text-slate-500">For future features like friend invites.</p>
+                    <Label htmlFor="contacts-toggle" className="text-lg">Contact Access</Label>
+                    <p className="text-sm text-slate-400">For future features like friend invites.</p>
                 </div>
                 <Switch 
                     id="contacts-toggle"
-                    disabled
-                    className="data-[state=unchecked]:bg-slate-700"
+                    checked={contactsEnabled}
+                    onCheckedChange={setContactsEnabled}
+                    className="data-[state=checked]:bg-blue-800"
                 />
             </div>
         </div>
