@@ -74,18 +74,18 @@ const Page: React.FC = () => {
     { emoji: '💪', label: 'Motivated' }
   ];
 
-  const moodData = [
-    { category: 'Health', percentage: 80, color: 'bg-green-500' },
-    { category: 'Energy', percentage: 25, color: 'bg-red-500' },
-    { category: 'Money', percentage: 75, color: 'bg-yellow-500' },
-    { category: 'Love', percentage: 81, color: 'bg-pink-500' },
-    { category: 'Emotions', percentage: 13, color: 'bg-blue-500' },
-    { category: 'Intuition', percentage: 70, color: 'bg-purple-500' },
-    { category: 'Mind', percentage: 2, color: 'bg-gray-500' },
-    { category: 'Job', percentage: 60, color: 'bg-orange-500' },
-    { category: 'Creativity', percentage: 18, color: 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500' }
-  ];
-
+  const moodData = {
+    'Health': { percentage: 69, color: 'bg-green-500' },
+    'Energy': { percentage: 54, color: 'bg-red-500' },
+    'Money': { percentage: 87, color: 'bg-yellow-500' },
+    'Love': { percentage: 66, color: 'bg-pink-500' },
+    'Emotions': { percentage: 48, color: 'bg-blue-500' },
+    'Intuition': { percentage: 57, color: 'bg-purple-500' },
+    'Mind': { percentage: 57, color: 'bg-gray-500' },
+    'Job': { percentage: 66, color: 'bg-orange-500' },
+    'Creativity': { percentage: 60, color: 'bg-gradient-to-r from-blue-500 to-purple-500' }
+  };
+  
   const updateAffirmation = (affirmation: string) => {
     setCurrentAffirmation(affirmation);
     localStorage.setItem('dailyAffirmation', affirmation);
@@ -594,9 +594,9 @@ const Page: React.FC = () => {
                     </div>
                     <div className="w-full bg-slate-900/80 rounded-full h-2 relative overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
                         <div
-                        className={`h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r from-cyan-500 to-blue-500`}
+                        className={`h-full rounded-full transition-all duration-1000 ease-out ${moodData[key as keyof typeof moodData]?.color || 'bg-cyan-500'}`}
                         style={{
-                            width: `${value}%`,
+                            width: `${moodData[key as keyof typeof moodData]?.percentage || 0}%`,
                         }}
                         >
                         </div>
