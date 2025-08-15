@@ -82,12 +82,12 @@ const PhoneLoginPage: React.FC = () => {
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-slate-400 mb-2">Phone Number</label>
-              <div className="flex">
+              <div className="flex gap-2">
                   <input 
                     type="text"
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
-                    className="w-16 bg-slate-800 border-slate-700 rounded-l-md p-3 focus:ring-blue-500 focus:border-blue-500 text-center"
+                    className="w-16 bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500 text-center"
                   />
                   <input 
                       type="tel"
@@ -95,7 +95,7 @@ const PhoneLoginPage: React.FC = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="9876543210"
-                      className="w-full bg-slate-800 border-slate-700 rounded-r-md p-3 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
                       required
                   />
               </div>
