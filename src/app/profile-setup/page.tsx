@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { auth, firestore } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { createUserProfile, getUserProfile } from '@/lib/user';
 
@@ -14,7 +14,8 @@ const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(30),
   lastName: z.string().min(1, "Last name is required").max(30),
   dob: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date format" }),
-  phone: z.string().optional(),
+  countryCode: z.string().min(1, "Country code is required"),
+  phone: z.string().min(1, "Phone number is required"),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -30,6 +31,7 @@ const ProfileSetupPage: React.FC = () => {
         firstName: '',
         lastName: '',
         dob: '',
+        countryCode: '+91',
         phone: '',
     }
   });
@@ -58,7 +60,7 @@ const ProfileSetupPage: React.FC = () => {
         firstName: data.firstName,
         lastName: data.lastName,
         dob: data.dob,
-        phone: data.phone || '',
+        phone: `${data.countryCode}${data.phone}`,
       });
       router.push('/permissions');
     } catch (error) {
@@ -102,19 +104,26 @@ const ProfileSetupPage: React.FC = () => {
             <input 
               type="date"
               {...form.register('dob')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500 [color-scheme:dark]"
             />
             {form.formState.errors.dob && <p className="text-red-500 text-sm mt-1">{form.formState.errors.dob.message}</p>}
           </div>
 
           <div>
             <label htmlFor="phone" className="block text-sm font-medium text-slate-400 mb-2">Phone Number</label>
-            <input 
-              type="tel"
-              {...form.register('phone')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
-            />
-             {form.formState.errors.phone && <p className="text-red-500 text-sm mt-1">{form.formState.errors.phone.message}</p>}
+            <div className="flex gap-2">
+                <input
+                    {...form.register('countryCode')}
+                    placeholder="+91"
+                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <input
+                    type="tel"
+                    {...form.register('phone')}
+                    className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+            {(form.formState.errors.countryCode || form.formState.errors.phone) && <p className="text-red-500 text-sm mt-1">{form.formState.errors.countryCode?.message || form.formState.errors.phone?.message}</p>}
           </div>
 
           <button 
@@ -124,6 +133,9 @@ const ProfileSetupPage: React.FC = () => {
             Save & Continue
           </button>
         </form>
+        <p className="text-center text-slate-400 text-sm mt-4 italic">
+            This helps us calculate your Daily Mood Prediction as per numerology.
+        </p>
       </div>
     </div>
   );
