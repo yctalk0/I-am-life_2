@@ -1445,10 +1445,9 @@ Cancel
 onClick={() => {
 // Get form input values
 const nameInput = document.getElementById('topic-name-input') as HTMLInputElement;
-const descInput = document.getElementById('topic-desc-input') as HTMLTextAreaElement;
-// Get selected color
-const selectedColorBtn = document.querySelector('[id^="color-btn-"].border-white') as HTMLElement;
-const selectedColor = selectedColorBtn ? selectedColorBtn.style.backgroundColor : '#8b5cf6';
+const typeSelect = document.getElementById('topic-type-select') as HTMLSelectElement;
+const targetInput = document.getElementById('topic-target-input') as HTMLInputElement;
+const deadlineInput = document.getElementById('topic-deadline-input') as HTMLInputElement;
 // Validate inputs
 if (!nameInput?.value) {
 const toast = document.createElement('div');
@@ -1462,8 +1461,6 @@ return;
 const newTopic = {
 name: nameInput.value,
 value: 0,
-color: selectedColor,
-description: descInput?.value || ''
 };
 // Get chart instance and update data
 const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
@@ -1474,9 +1471,8 @@ const updatedData = [...currentData, {
 value: 0,
 name: newTopic.name,
 itemStyle: {
-color: selectedColor,
 shadowBlur: 5,
-shadowColor: `${selectedColor}33`
+shadowColor: `rgba(139, 92, 246, 0.2)`
 }
 }];
 topicChart.setOption({
@@ -1493,8 +1489,8 @@ newTopicElement.className = 'bg-gray-700/30 rounded-lg p-3 hover:bg-gray-700/50 
 newTopicElement.innerHTML = `
 <div class="flex justify-between items-center mb-2">
 <div class="flex items-center">
-<div class="w-8 h-8 rounded-full preview-icon-container flex items-center justify-center mr-3" style="background-color: ${selectedColor}20">
-<i class="fas fa-star" style="color: ${selectedColor}"></i>
+<div class="w-8 h-8 rounded-full preview-icon-container flex items-center justify-center mr-3">
+<i class="fas fa-star text-purple-600"></i>
 </div>
 <div>
 <span class="text-sm text-white block">${nameInput.value}</span>
@@ -1509,7 +1505,7 @@ newTopicElement.innerHTML = `
 </div>
 </div>
 <div class="h-1.5 bg-gray-700 rounded-full overflow-hidden">
-<div class="h-full bg-gradient-to-r from-cyan-400 to-cyan-500 rounded-full" style="width: 0%"></div>
+<div class="h-full bg-gradient-to-r from-purple-500 to-purple-600 rounded-full" style="width: 0%"></div>
 </div>
 `;
 topicsList.insertBefore(newTopicElement, topicsList.lastElementChild);
@@ -1526,7 +1522,6 @@ if (modal) {
 modal.style.display = 'none';
 }
 if (nameInput) nameInput.value = '';
-if (descInput) descInput.value = '';
 }}
 className="flex-1 py-2.5 text-sm bg-cyan-400 text-gray-900 rounded-lg hover:bg-cyan-500 font-medium !rounded-button"
 >
