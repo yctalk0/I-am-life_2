@@ -51,7 +51,7 @@ const ProfileSetupPage: React.FC = () => {
       }
     });
     return () => unsubscribe();
-  }, [router, form]);
+  }, [router]);
 
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
@@ -77,7 +77,6 @@ const ProfileSetupPage: React.FC = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">Complete Your Profile</h1>
-          <p className="text-slate-400">This helps us calculate your numerology.</p>
         </div>
         
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -85,7 +84,7 @@ const ProfileSetupPage: React.FC = () => {
             <label htmlFor="firstName" className="block text-sm font-medium text-slate-400 mb-2">First Name</label>
             <input 
               {...form.register('firstName')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
             />
             {form.formState.errors.firstName && <p className="text-red-500 text-sm mt-1">{form.formState.errors.firstName.message}</p>}
           </div>
@@ -94,7 +93,7 @@ const ProfileSetupPage: React.FC = () => {
             <label htmlFor="lastName" className="block text-sm font-medium text-slate-400 mb-2">Last Name</label>
             <input 
               {...form.register('lastName')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
             />
             {form.formState.errors.lastName && <p className="text-red-500 text-sm mt-1">{form.formState.errors.lastName.message}</p>}
           </div>
@@ -104,7 +103,7 @@ const ProfileSetupPage: React.FC = () => {
             <input 
               type="date"
               {...form.register('dob')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500 [color-scheme:dark]"
+              className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 [color-scheme:dark] h-9"
             />
             {form.formState.errors.dob && <p className="text-red-500 text-sm mt-1">{form.formState.errors.dob.message}</p>}
           </div>
@@ -115,12 +114,12 @@ const ProfileSetupPage: React.FC = () => {
                 <input
                     {...form.register('countryCode')}
                     placeholder="+91"
-                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-20 bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
                 />
                 <input
                     type="tel"
                     {...form.register('phone')}
-                    className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full bg-slate-800 border-slate-700 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
                 />
             </div>
             {(form.formState.errors.countryCode || form.formState.errors.phone) && <p className="text-red-500 text-sm mt-1">{form.formState.errors.countryCode?.message || form.formState.errors.phone?.message}</p>}
