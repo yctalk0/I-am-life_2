@@ -11,10 +11,11 @@ import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
 
-const App: React.FC = () => {
-  const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab');
+interface AppProps {
+  initialTab: string | null;
+}
 
+const App: React.FC<AppProps> = ({ initialTab }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [sessionTime, setSessionTime] = useState(0);
   const [currentMood, setCurrentMood] = useState('Neutral');
@@ -1426,11 +1427,20 @@ affirmationText={dailyAffirmation}
 };
 
 const DashboardPage = () => {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <App />
-    </Suspense>
-  );
-}
+    const searchParams = useSearchParams();
+    const initialTab = searchParams.get('tab');
+  
+    return <App initialTab={initialTab} />;
+  }
+  
+  const SuspendedDashboardPage = () => {
+    return (
+      <Suspense fallback={<div>Loading...</div>}>
+        <DashboardPage />
+      </Suspense>
+    );
+  }
+  
+  export default SuspendedDashboardPage;
 
-export default DashboardPage;
+    
