@@ -26,11 +26,12 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
   }
 }
 
-export async function createUserProfile(userId: string, profileData: Omit<UserProfile, 'notificationSettings'>) {
-  const userDocRef = doc(firestore, 'users', userId);
+export async function createUserProfile(user: User, profileData: Omit<UserProfile, 'notificationSettings' | 'email'>) {
+  const userDocRef = doc(firestore, 'users', user.uid);
   
   const newUserProfile: UserProfile = {
     ...profileData,
+    email: user.email!,
     notificationSettings: {
       morning: "07:00",
       evening: "20:00"

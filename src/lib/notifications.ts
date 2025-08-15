@@ -301,8 +301,8 @@ export const scheduleFirstNotification = async (selectedTopic: string | null, cu
 
     await scheduleNotification({
         id: Math.floor(Math.random() * 1000000),
-        title: "Your Daily Affirmation",
-        body: affirmationToSend,
+        title: affirmationToSend,
+        body: "",
         schedule: {
           at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
           allowWhileIdle: true
@@ -354,8 +354,8 @@ export const scheduleNotifications = async (scheduleType: string, selectedTopic:
       const affirmation = getNewAffirmation();
       notificationsToSchedule.push({
         id: Math.floor(Math.random() * 1000000),
-        title: "Your Daily Affirmation",
-        body: affirmation,
+        title: affirmation,
+        body: "",
         schedule,
         sound: 'default',
       });

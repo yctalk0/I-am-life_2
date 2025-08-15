@@ -14,7 +14,6 @@ const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(30),
   lastName: z.string().min(1, "Last name is required").max(30),
   dob: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date format" }),
-  email: z.string().email(),
   phone: z.string().optional(),
 });
 
@@ -31,7 +30,6 @@ const ProfileSetupPage: React.FC = () => {
         firstName: '',
         lastName: '',
         dob: '',
-        email: '',
         phone: '',
     }
   });
@@ -40,7 +38,6 @@ const ProfileSetupPage: React.FC = () => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        form.setValue('email', currentUser.email || '');
         const userProfile = await getUserProfile(currentUser.uid);
         if (userProfile) {
           router.push('/dashboard');
@@ -57,11 +54,10 @@ const ProfileSetupPage: React.FC = () => {
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     try {
-      await createUserProfile(user.uid, {
+      await createUserProfile(user, {
         firstName: data.firstName,
         lastName: data.lastName,
         dob: data.dob,
-        email: data.email,
         phone: data.phone || '',
       });
       router.push('/permissions');
@@ -109,16 +105,6 @@ const ProfileSetupPage: React.FC = () => {
               className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
             />
             {form.formState.errors.dob && <p className="text-red-500 text-sm mt-1">{form.formState.errors.dob.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-400 mb-2">Email</label>
-            <input 
-              type="email"
-              {...form.register('email')}
-              className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
-            />
-            {form.formState.errors.email && <p className="text-red-500 text-sm mt-1">{form.formState.errors.email.message}</p>}
           </div>
 
           <div>

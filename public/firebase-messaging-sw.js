@@ -301,13 +301,13 @@ const getAffirmation = (selectedTopic, currentMood) => {
 
 const sendNotification = (affirmation, imageUrl) => {
     const options = {
-        body: affirmation,
+        body: "",
         icon: '/notification-logo.png',
     };
     if (imageUrl) {
         options.image = imageUrl;
     }
-    self.registration.showNotification('Daily Affirmation', options);
+    self.registration.showNotification(affirmation, options);
 };
 
 const clearAllTimers = () => {

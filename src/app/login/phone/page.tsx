@@ -117,29 +117,47 @@ const PhoneLoginPage: React.FC = () => {
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
-              <label htmlFor="otp" className="block text-sm font-medium text-slate-400 mb-2">Enter OTP</label>
-              <input 
-                type="text"
-                id="otp"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder="******"
-                className="w-full bg-slate-800 border-slate-700 rounded-md p-3 focus:ring-blue-500 focus:border-blue-500"
-                required
-              />
+              <label htmlFor="otp" className="block text-sm font-medium text-slate-400 mb-2 text-center">Enter OTP</label>
+              <div className="flex justify-center gap-2 mb-4">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <input
+                    key={index}
+                    type="text"
+                    maxLength={1}
+                    value={otp[index] || ''}
+                    onChange={(e) => {
+                      const newOtp = [...otp];
+                      newOtp[index] = e.target.value;
+                      setOtp(newOtp.join(''));
+                      if (e.target.value && index < 5) {
+                        (e.target.nextElementSibling as HTMLInputElement)?.focus();
+                      }
+                    }}
+                    className="w-12 h-12 bg-slate-800 border-slate-700 rounded-md text-center text-2xl focus:ring-blue-500 focus:border-blue-500"
+                  />
+                ))}
+              </div>
             </div>
-             {error && <p className="text-red-500 text-sm">{error}</p>}
-            <button 
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <button
               type="submit"
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
             >
               Verify OTP
             </button>
+            <div className="text-center mt-4">
+              <button
+                type="button"
+                onClick={handleSendOtp}
+                className="text-slate-400 hover:text-white text-sm"
+              >
+                Resend OTP
+              </button>
+            </div>
           </form>
         )}
-
         <div className="text-center mt-4">
-            <button onClick={() => router.back()} className="text-slate-400 hover:text-white text-sm">Back</button>
+          <button onClick={() => router.back()} className="text-slate-400 hover:text-white text-sm">Back</button>
         </div>
       </div>
     </div>
