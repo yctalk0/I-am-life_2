@@ -42,6 +42,7 @@ const Page: React.FC = () => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [numerologyPrediction, setNumerologyPrediction] = useState<Prediction | null>(null);
+  const [firstName, setFirstName] = useState<string | null>(null);
 
   const moodAffirmations = moodAffirmationsFromNotifications;
   const allTopics = allTopicsFromNotifications;
@@ -129,6 +130,7 @@ const Page: React.FC = () => {
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
             const userData = userDoc.data();
+            setFirstName(userData.firstName);
             if(userData.firstName && userData.dob) {
                 const destinyNumber = calculateDestinyNumber(userData.firstName);
                 const lifePathNumber = calculateLifePathNumber(userData.dob);
@@ -422,7 +424,7 @@ const Page: React.FC = () => {
       <div className="pt-24 pb-20 px-4">
         {/* Greeting Section */}
         <div className="mb-2">
-          <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi {user?.displayName?.split(' ')[0] || 'there'}...</h2>
+          <h2 className="text-[17px] font-medium mb-[-1.5px]">Hi {firstName || 'there'}...</h2>
           <p className="text-gray-300 text-[13px]">How are you feeling today?</p>
         </div>
 
