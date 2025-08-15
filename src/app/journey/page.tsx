@@ -1131,7 +1131,6 @@ className="text-sm text-white/70 hover:text-cyan-400 flex items-center space-x-1
 <div className="text-xs text-green-400">+12% this week</div>
 </div>
 </div>
-</div>
 {showFilterDialog && (
 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowFilterDialog(false)}>
 <div className="bg-gray-800 rounded-xl w-[340px] p-5 mx-4 border border-gray-700" onClick={e => e.stopPropagation()}>
@@ -1510,18 +1509,19 @@ newTopicElement.innerHTML = `
 `;
 topicsList.insertBefore(newTopicElement, topicsList.lastElementChild);
 }
+// Close modal
+const modal = document.getElementById('add-topic-modal');
+if (modal) {
+modal.style.display = 'none';
+}
 // Show success notification
 const toast = document.createElement('div');
 toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg z-50 animate-fade-in-out';
 toast.textContent = 'Topic successfully added';
 document.body.appendChild(toast);
 setTimeout(() => toast.remove(), 3000);
-// Close dialog and reset form
-const modal = document.getElementById('add-topic-modal');
-if (modal) {
-modal.style.display = 'none';
-}
-if (nameInput) nameInput.value = '';
+// Reset form
+nameInput.value = '';
 }}
 className="flex-1 py-2.5 text-sm bg-cyan-400 text-gray-900 rounded-lg hover:bg-cyan-500 font-medium !rounded-button"
 >
@@ -1802,7 +1802,7 @@ newGoal.innerHTML = `
 <div class="flex flex-col items-end">
 <span class="text-sm font-medium text-white">0/${targetInput.value}</span>
 <span class="text-xs text-cyan-400 flex items-center">
-<i class="fas fa-arrow-up text-xs mr-1"></i>0%
+<i class="fas fa-arrow-up text-xs mr-1"></i>New
 </span>
 </div>
 </div>
@@ -1836,7 +1836,6 @@ className="flex-1 py-2.5 text-sm bg-cyan-400 text-gray-900 rounded-lg hover:bg-c
 >
 Add Goal
 </button>
-</div>
 </div>
 </div>
 </div>
