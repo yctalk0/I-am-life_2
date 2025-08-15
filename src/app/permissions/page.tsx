@@ -66,16 +66,18 @@ const PermissionsPage: React.FC = () => {
                     id="notifications-toggle"
                     checked={notificationsEnabled}
                     onCheckedChange={setNotificationsEnabled}
+                    className="data-[state=checked]:bg-blue-800"
                 />
             </div>
              <div className="flex items-center justify-between">
                 <div>
-                    <Label htmlFor="contacts-toggle" className="text-lg">Contact Access</Label>
-                    <p className="text-sm text-slate-400">For future features like friend invites.</p>
+                    <Label htmlFor="contacts-toggle" className="text-lg text-slate-500">Contact Access</Label>
+                    <p className="text-sm text-slate-500">For future features like friend invites.</p>
                 </div>
                 <Switch 
                     id="contacts-toggle"
                     disabled
+                    className="data-[state=unchecked]:bg-slate-700"
                 />
             </div>
         </div>
@@ -92,5 +94,3 @@ const PermissionsPage: React.FC = () => {
 };
 
 export default PermissionsPage;
-
-    
