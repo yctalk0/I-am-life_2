@@ -8,6 +8,7 @@ import { auth } from '@/lib/firebase';
 
 const PhoneLoginPage: React.FC = () => {
   const router = useRouter();
+  const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<any>(null);
@@ -15,8 +16,8 @@ const PhoneLoginPage: React.FC = () => {
   const [error, setError] = useState('');
 
   const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+    if (!(window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
           // reCAPTCHA solved, allow signInWithPhoneNumber.
@@ -37,19 +38,18 @@ const PhoneLoginPage: React.FC = () => {
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const appVerifier = window.recaptchaVerifier;
+    const appVerifier = (window as any).recaptchaVerifier;
     try {
-      const result = await signInWithPhoneNumber(auth, `+91${phoneNumber}`, appVerifier);
+      const fullPhoneNumber = `${countryCode.startsWith('+') ? '' : '+'}${countryCode}${phoneNumber}`;
+      const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
       setConfirmationResult(result);
       setOtpSent(true);
     } catch (error: any) {
       console.error("Error sending OTP:", error);
       setError(error.message);
       // Reset reCAPTCHA if it fails
-      if(window.recaptchaVerifier) {
-          window.recaptchaVerifier.render().then((widgetId: any) => {
-              window.grecaptcha.reset(widgetId);
-          });
+      if((window as any).recaptchaVerifier) {
+          (window as any).grecaptcha.reset((window as any).recaptchaVerifier.widgetId);
       }
     }
   };
@@ -83,9 +83,12 @@ const PhoneLoginPage: React.FC = () => {
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-slate-400 mb-2">Phone Number</label>
               <div className="flex">
-                  <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-slate-700 bg-slate-800 text-slate-400 sm:text-sm">
-                    +91
-                  </span>
+                  <input 
+                    type="text"
+                    value={countryCode}
+                    onChange={(e) => setCountryCode(e.target.value)}
+                    className="w-16 bg-slate-800 border-slate-700 rounded-l-md p-3 focus:ring-blue-500 focus:border-blue-500 text-center"
+                  />
                   <input 
                       type="tel"
                       id="phone"
