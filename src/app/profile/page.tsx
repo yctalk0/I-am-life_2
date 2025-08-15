@@ -3,6 +3,9 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { ChangePasswordModal } from '@/components/profile/change-password-modal';
 import { DataManagementModal } from '@/components/profile/data-management-modal';
 import { EditDisplayNameModal } from '@/components/profile/edit-display-name-modal';
@@ -18,6 +21,7 @@ import { ThemeModal } from '@/components/profile/theme-modal';
 
 
 const App: React.FC = () => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('profile');
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
@@ -69,6 +73,15 @@ const App: React.FC = () => {
       }));
     };
     reader.readAsDataURL(image);
+  };
+  
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/login');
+    } catch (error) {
+      console.error("Error signing out: ", error);
+    }
   };
 
   // Settings sections
@@ -316,7 +329,9 @@ const App: React.FC = () => {
             </div>
             {/* Logout & Delete */}
             <div className="space-y-3 mb-6">
-              <button className="w-full p-4 bg-[#1E1E1E] rounded-xl shadow-sm text-red-400 font-medium flex items-center justify-center cursor-pointer hover:bg-[#2A2A2A] border border-gray-800 !rounded-button">
+              <button 
+                onClick={handleLogout}
+                className="w-full p-4 bg-[#1E1E1E] rounded-xl shadow-sm text-red-400 font-medium flex items-center justify-center cursor-pointer hover:bg-[#2A2A2A] border border-gray-800 !rounded-button">
                 <i className="fas fa-sign-out-alt mr-2"></i>
                 Logout
               </button>

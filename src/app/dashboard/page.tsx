@@ -493,10 +493,6 @@ useEffect(() => {
         const storedAffirmation = localStorage.getItem('dailyAffirmation');
         if (storedAffirmation) {
             setDailyAffirmation(storedAffirmation);
-        } else {
-            const initialAffirmation = 'I am capable of achieving anything I set my mind to. My potential is limitless.';
-            setDailyAffirmation(initialAffirmation);
-            localStorage.setItem('dailyAffirmation', initialAffirmation);
         }
         
         const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
@@ -1438,5 +1434,3 @@ const DashboardPage = () => {
 }
 
 export default DashboardPage;
-
-    
