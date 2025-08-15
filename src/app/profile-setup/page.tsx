@@ -40,7 +40,7 @@ const ProfileSetupPage: React.FC = () => {
         setUser(currentUser);
         const userProfile = await getUserProfile(currentUser.uid);
         if (userProfile) {
-          router.push('/dashboard');
+          router.push('/');
         } else {
           setLoading(false);
         }
