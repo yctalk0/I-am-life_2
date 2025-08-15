@@ -40,7 +40,7 @@ const PermissionsPage: React.FC = () => {
         'preferences.notifications': notificationsEnabled,
         'preferences.contacts': contactsEnabled,
       });
-      router.push('/prediction-preview');
+      router.push('/');
     } catch (error) {
       console.error("Error saving permissions:", error);
     }
