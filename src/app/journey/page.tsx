@@ -107,7 +107,7 @@ topicChart.setOption(topicOption);
 };
 // Helper function to get affirmations by mood
 const getMoodAffirmations = (mood: string) => {
-const moodAffirmations = {
+const moodAffirmations: {[key: string]: {text: string, date: string}[]} = {
 'Happy 😊': [
 { text: 'I am capable of achieving anything I set my mind to.', date: 'May 30, 2025' },
 { text: 'Today is filled with endless possibilities.', date: 'May 29, 2025' }
@@ -220,8 +220,9 @@ right: '5%',
 top: 'center',
 textStyle: { color: '#fff', fontSize: 12 },
 itemGap: 12,
-formatter: name => {
-const item = moodOption.series[0].data.find(d => d.name === name);
+formatter: (name: string) => {
+const data = moodOption.series[0].data as {name: string, value: number}[];
+const item = data.find(d => d.name === name);
 return `${name} ${item ? `(${item.value})` : ''}`;
 }
 },
@@ -412,7 +413,7 @@ topicChart.resize();
 return () => {
 window.removeEventListener('resize', () => {});
 };
-});
+}, []);
 // Handle date selection
 const [showDialog, setShowDialog] = useState<boolean>(false);
 const [dialogPosition, setDialogPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -437,7 +438,7 @@ const shareButton = document.querySelector('.share-copy-button');
 if (shareButton) {
 shareButton.textContent = 'Copied!';
 setTimeout(() => {
-shareButton.textContent = 'Copy Link';
+if (shareButton) shareButton.textContent = 'Copy Link';
 }, 2000);
 }
 };
@@ -453,10 +454,11 @@ setShowDialog(true);
 const today = new Date().getDate();
 const updatedCalendarData = calendarData.map(day => {
 if (day.day === today) {
+const selectedDayData = calendarData.find(d => d.day === selectedDate)
 return {
 ...day,
 isCompleted: true,
-mood: calendarData.find(d => d.day === selectedDate)?.mood || '😊'
+mood: selectedDayData ? selectedDayData.mood : '😊'
 };
 }
 return day;
@@ -776,7 +778,7 @@ onChange={(e) => setShareMessage(e.target.value)}
 </div>
 <button
 onClick={handleCopyLink}
-className="w-full py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2 !rounded-button"
+className="w-full py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2 !rounded-button share-copy-button"
 >
 <i className="fas fa-link"></i>
 <span>Copy Link</span>
@@ -1254,9 +1256,9 @@ Apply Filters
 <span className="text-sm text-cyan-400">Insights</span>
 </div>
 </div>
-<button className="text-sm bg-gray-700 text-white/70 px-3 py-1.5 rounded-lg flex items-center space-x-1 !rounded-button">
+<button className="text-sm text-white/50 hover:text-white flex items-center space-x-1 !rounded-button">
 <span>View All</span>
-<i className="fas fa-chevron-right text-xs"></i>
+<i className="fas fa-chevron-right text-xs ml-1"></i>
 </button>
 </div>
 <div id="topic-chart" className="w-full h-60"></div>
@@ -1395,11 +1397,11 @@ selectedBtn.className = "w-8 h-8 rounded-full border-2 border-white cursor-point
 // Update preview icon background
 const previewIconContainer = document.querySelector('.preview-icon-container');
 if (previewIconContainer) {
-previewIconContainer.style.backgroundColor = `${color}20`;
+(previewIconContainer as HTMLElement).style.backgroundColor = `${color}20`;
 }
 const previewIcon = document.getElementById('preview-icon');
 if (previewIcon) {
-previewIcon.style.color = color;
+(previewIcon as HTMLElement).style.color = color;
 }
 }}
 className="w-8 h-8 rounded-full border-2 border-transparent hover:border-white cursor-pointer"
@@ -1466,8 +1468,8 @@ description: descInput?.value || ''
 // Get chart instance and update data
 const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
 if (topicChart) {
-const option = topicChart.getOption();
-const currentData = option.series[0].data;
+const option = topicChart.getOption() as echarts.EChartsOption;
+const currentData = option.series?.[0].data as {name: string, value: number, itemStyle: any}[];
 const updatedData = [...currentData, {
 value: 0,
 name: newTopic.name,
@@ -1786,7 +1788,8 @@ setTimeout(() => toast.remove(), 3000);
 return;
 }
 // Get selected icon
-const selectedIcon = document.querySelector('[id^="icon-btn-"].border-cyan-300 i')?.className.split('fa-')[1] || 'fire';
+const selectedIconElement = document.querySelector('[id^="icon-btn-"].border-cyan-300 i');
+const selectedIcon = selectedIconElement ? selectedIconElement.className.split('fa-')[1] : 'fire';
 // Create new goal element
 const newGoal = document.createElement('div');
 newGoal.className = 'bg-gray-700/30 rounded-lg p-3 hover:bg-gray-700/50 transition-all duration-300';
