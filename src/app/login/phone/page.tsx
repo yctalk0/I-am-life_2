@@ -14,42 +14,44 @@ const PhoneLoginPage: React.FC = () => {
   const [confirmationResult, setConfirmationResult] = useState<any>(null);
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState('');
+  const [recaptchaVerifier, setRecaptchaVerifier] = useState<RecaptchaVerifier | null>(null);
 
-  const setupRecaptcha = () => {
-      // Clean up previous verifier
-    if ((window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier.clear();
-    }
-
-    return new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-          console.log("reCAPTCHA solved");
-        },
-        'expired-callback': () => {
-          // Response expired. Ask user to solve reCAPTCHA again.
-          console.log("reCAPTCHA expired");
-          setError('reCAPTCHA expired. Please try sending the OTP again.');
-        }
-      });
-  };
-  
   useEffect(() => {
+    if (!auth) return;
+
+    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        // reCAPTCHA solved, allow signInWithPhoneNumber.
+        console.log("reCAPTCHA solved");
+      },
+      'expired-callback': () => {
+        // Response expired. Ask user to solve reCAPTCHA again.
+        console.log("reCAPTCHA expired");
+        setError('reCAPTCHA expired. Please try sending the OTP again.');
+      }
+    });
+
+    setRecaptchaVerifier(verifier);
+
     return () => {
-        if ((window as any).recaptchaVerifier) {
-            (window as any).recaptchaVerifier.clear();
-        }
-    }
+      verifier.clear();
+    };
   }, []);
+
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const appVerifier = setupRecaptcha();
+    
+    if (!recaptchaVerifier) {
+        setError("reCAPTCHA not ready. Please wait a moment and try again.");
+        return;
+    }
+
     try {
       const fullPhoneNumber = `${countryCode.startsWith('+') ? '' : '+'}${countryCode}${phoneNumber}`;
-      const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+      const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, recaptchaVerifier);
       setConfirmationResult(confirmation);
       setOtpSent(true);
     } catch (error: any) {
@@ -145,5 +147,3 @@ const PhoneLoginPage: React.FC = () => {
 };
 
 export default PhoneLoginPage;
-
-    
