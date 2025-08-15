@@ -41,8 +41,8 @@ const PhoneLoginPage: React.FC = () => {
     const appVerifier = (window as any).recaptchaVerifier;
     try {
       const fullPhoneNumber = `${countryCode.startsWith('+') ? '' : '+'}${countryCode}${phoneNumber}`;
-      const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
-      setConfirmationResult(result);
+      const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+      setConfirmationResult(confirmation);
       setOtpSent(true);
     } catch (error: any) {
       console.error("Error sending OTP:", error);
