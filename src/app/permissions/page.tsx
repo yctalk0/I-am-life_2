@@ -68,7 +68,7 @@ const PermissionsPage: React.FC = () => {
                     id="notifications-toggle"
                     checked={notificationsEnabled}
                     onCheckedChange={setNotificationsEnabled}
-                    className="data-[state=checked]:bg-blue-800"
+                    className="data-[state=checked]:bg-blue-600 data-[state=unchecked]:bg-slate-700"
                 />
             </div>
              <div className="flex items-center justify-between">
@@ -80,7 +80,7 @@ const PermissionsPage: React.FC = () => {
                     id="contacts-toggle"
                     checked={contactsEnabled}
                     onCheckedChange={setContactsEnabled}
-                    className="data-[state=checked]:bg-blue-800"
+                    className="data-[state=checked]:bg-blue-600 data-[state=unchecked]:bg-slate-700"
                 />
             </div>
         </div>
