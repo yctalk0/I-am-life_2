@@ -1,6 +1,8 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+
 const App: React.FC = () => {
 // State for community features
 const [activeFilter, setActiveFilter] = useState('latest');
@@ -514,29 +516,30 @@ className="fixed bottom-20 right-4 w-14 h-14 rounded-full bg-[#00ffcc] flex item
 </button>
 </div>
 {/* Tab Bar */}
-<div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-50">
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e" data-readdy="true" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
-<i className="fas fa-home text-xl"></i>
-<span className="text-xs mt-1">Home</span>
-</a>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/75199fcb-7e70-4b4a-af99-56265cf68735" data-readdy="true" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
-<i className="fas fa-calendar-alt text-xl"></i>
-<span className="text-xs mt-1">Journey</span>
-</a>
-<button className="flex flex-col items-center cursor-pointer">
-<div className="w-12 h-12 rounded-full bg-[#00ffcc] flex items-center justify-center text-[#1a2634] -mt-5 shadow-lg hover:bg-[#00ffcc]/80">
-<i className="fas fa-plus text-xl"></i>
-</div>
-</button>
-<button className="flex flex-col items-center text-[#00ffcc] cursor-pointer">
-<i className="fas fa-users text-xl"></i>
-<span className="text-xs mt-1">Community</span>
-</button>
-<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/08ee2d93-2296-48e5-bc7b-9c7f97a086ea" data-readdy="true" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
-<i className="fas fa-cog text-xl"></i>
-<span className="text-xs mt-1">Settings</span>
-</a>
-</div>
+      <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
+        <div className="flex justify-around items-center">
+          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-home text-xl mb-1"></i>
+            <span className="text-xs font-bold">Home</span>
+          </Link>
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-chart-bar text-xl mb-1"></i>
+            <span className="text-xs font-bold">Dashboard</span>
+          </Link>
+          <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
+            <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
+          </a>
+          <Link href="/journey" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-route text-xl mb-1"></i>
+            <span className="text-xs font-bold">Journey</span>
+          </Link>
+          <a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
+            <i className="fas fa-users text-xl mb-1"></i>
+            <span className="text-xs font-bold">Community</span>
+          </a>
+        </div>
+      </div>
 {/* Create Post Modal */}
 {showCreatePostModal && (
 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
