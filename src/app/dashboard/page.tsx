@@ -11,29 +11,28 @@ import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
 
-interface AppProps {
-  initialTab?: string;
-}
+const App: React.FC = () => {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab');
 
-const App: React.FC<AppProps> = ({ initialTab }) => {
-const [currentStep, setCurrentStep] = useState(0);
-const [sessionTime, setSessionTime] = useState(0);
-const [currentMood, setCurrentMood] = useState('Neutral');
-const [activeTab, setActiveTab] = useState('auto');
-const [isSessionActive, setIsSessionActive] = useState(false);
-const [sessionTimer, setSessionTimer] = useState<number | null>(null);
-const [formattedDate, setFormattedDate] = useState('');
-const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
-const [dataUrl, setDataUrl] = useState<string | null>(null);
-const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [sessionTime, setSessionTime] = useState(0);
+  const [currentMood, setCurrentMood] = useState('Neutral');
+  const [activeTab, setActiveTab] = useState('auto');
+  const [isSessionActive, setIsSessionActive] = useState(false);
+  const [sessionTimer, setSessionTimer] = useState<number | null>(null);
+  const [formattedDate, setFormattedDate] = useState('');
+  const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [isFirstAffirmation, setIsFirstAffirmation] = useState(true);
 
-useEffect(() => {
+  useEffect(() => {
     if (initialTab === 'deep') {
         setActiveTab('deep');
     }
-}, [initialTab]);
+  }, [initialTab]);
 
-const mirrorWorkSteps = [
+  const mirrorWorkSteps = [
 {
 title: 'Preparation',
 subtitle: 'Setting up your space',
@@ -1401,402 +1400,17 @@ onClose={() => setShowShareDialog(false)}
 imageUrl={dataUrl || ''}
 affirmationText={dailyAffirmation}
 />
-{/* Sound Healing Modal */}
-{showSoundModal && (
-<div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
-<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Sound Healing</h3>
-<button
-onClick={() => setShowSoundModal(false)}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-{/* Filters */}
-<div className="p-4 border-b border-[#2a3844]">
-<div className="flex space-x-2 mb-3">
-{['all', 'Singing Bowls', 'Tibetan Bells', 'Gongs'].map((category) => (
-<button
-key={category}
-onClick={() => setSelectedCategory(category)}
-className={`px-3 py-1 text-xs rounded-full cursor-pointer !rounded-button ${
-selectedCategory === category
-? 'bg-[#00ffcc] text-[#1a2634] font-medium'
-: 'bg-[#2a3844] text-white hover:bg-[#2a3844]/80'
-}`}
->
-{category === 'all' ? 'All' : category}
-</button>
-))}
-</div>
-</div>
-{/* Track List */}
-<div className="p-4 overflow-y-auto max-h-[60vh]">
-{soundHealingTracks
-.filter((category: any) => selectedCategory === 'all' || category.category === selectedCategory)
-.map((category: any) => (
-<div key={category.category} className="mb-6">
-<h4 className="text-white font-medium mb-3">{category.category}</h4>
-<div className="space-y-3">
-{category.tracks.map((track: any) => (
-<div
-key={track.id}
-className="bg-[#2a3844] rounded-md p-4 cursor-pointer hover:bg-[#2a3844]/80"
-onClick={() => {
-setCurrentTrack(track);
-setShowPlayer(true);
-setShowSoundModal(false);
-}}
->
-<div className="flex items-start gap-3">
-<img
-src={track.image}
-alt={track.name}
-className="w-16 h-16 rounded-md object-cover"
-/>
-<div className="flex-1">
-<h5 className="text-white font-medium mb-1">{track.name}</h5>
-<p className="text-white/60 text-sm mb-2">{track.benefits}</p>
-<div className="flex items-center justify-between">
-<span className="text-white/40 text-xs">{track.duration}</span>
-<div className="w-8 h-8 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<i className="fas fa-play text-[#00ffcc] text-sm"></i>
-</div>
-</div>
-</div>
-</div>
-</div>
-))}
-</div>
-</div>
-))}
-</div>
-</div>
-</div>
-)}
-{/* Message Templates Modal */}
-{showTemplatesModal && (
-<div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
-<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Message Templates</h3>
-<button
-onClick={() => setShowTemplatesModal(false)}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-{/* Search and Filter */}
-<div className="p-4 border-b border-[#2a3844]">
-<div className="relative mb-3">
-<input
-type="text"
-value={templateSearchQuery}
-onChange={(e) => setTemplateSearchQuery(e.target.value)}
-placeholder="Search templates..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-md py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
-/>
-<i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40"></i>
-</div>
-<div className="flex space-x-2">
-{['all', 'Business', 'Personal', 'Health & Wellness', 'Special Occasions'].map((category) => (
-<button
-key={category}
-onClick={() => setTemplateCategory(category)}
-className={`px-3 py-1 text-xs rounded-full cursor-pointer whitespace-nowrap !rounded-button ${
-templateCategory === category
-? 'bg-[#00ffcc] text-[#1a2634] font-medium'
-: 'bg-[#2a3844] text-white hover:bg-[#2a3844]/80'
-}`}
->
-{category === 'all' ? 'All' : category}
-</button>
-))}
-</div>
-</div>
-{/* Templates List */}
-<div className="p-4 overflow-y-auto max-h-[60vh]">
-{filteredTemplates.map((category) => (
-<div key={category.category} className="mb-6">
-<h4 className="text-white font-medium mb-3">{category.category}</h4>
-<div className="space-y-3">
-{category.templates.map((template) => (
-<div
-key={template.id}
-className="bg-[#2a3844] rounded-md p-4 cursor-pointer hover:bg-[#2a3844]/80"
-onClick={() => {
-setShowTemplatesModal(false);
-setShowRecipientDialog(true);
-}}
->
-<div className="flex items-start gap-3">
-<img
-src={template.image}
-alt={template.name}
-className="w-12 h-12 rounded-md object-cover"
-/>
-<div className="flex-1">
-<h5 className="text-white font-medium mb-1">{template.name}</h5>
-<p className="text-white/60 text-sm mb-2">{template.description}</p>
-<p className="text-white/40 text-xs italic">{template.preview}</p>
-</div>
-</div>
-</div>
-))}
-</div>
-</div>
-))}
-</div>
-</div>
-</div>
-)}
-{/* Recipient Dialog */}
-{showRecipientDialog && (
-<div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-md w-full max-w-md max-h-[90vh] overflow-hidden">
-<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 className="text-xl font-medium text-white">Send Message</h3>
-<button
-onClick={() => setShowRecipientDialog(false)}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-{/* Search Contacts */}
-<div className="p-4 border-b border-[#2a3844]">
-<div className="relative">
-<input
-type="text"
-value={contactSearchQuery}
-onChange={(e) => setContactSearchQuery(e.target.value)}
-placeholder="Search contacts..."
-className="w-full bg-[#2a3844] text-white placeholder-white/50 rounded-md py-3 pl-10 pr-4 border-none focus:ring-2 focus:ring-[#00ffcc]"
-/>
-<i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40"></i>
-</div>
-</div>
-{/* Selected Contacts */}
-{selectedContacts.length > 0 && (
-<div className="p-4 border-b border-[#2a3844]">
-<h4 className="text-white font-medium mb-2">Selected ({selectedContacts.length})</h4>
-<div className="flex flex-wrap gap-2">
-{selectedContacts.map((contactId) => {
-const contact = contacts.find(c => c.id === contactId);
-return (
-<div key={contactId} className="bg-[#00ffcc]/20 rounded-full px-3 py-1 flex items-center gap-2">
-<span className="text-[#00ffcc] text-sm">{contact?.name}</span>
-<button
-onClick={() => toggleContactSelection(contactId)}
-className="text-[#00ffcc] hover:text-[#00ffcc]/80"
->
-<i className="fas fa-times text-xs"></i>
-</button>
-</div>
-);
-})}
-</div>
-</div>
-)}
-{/* Contacts List */}
-<div className="p-4 overflow-y-auto max-h-[50vh]">
-<div className="space-y-2">
-{filteredContacts.map((contact) => (
-<div
-key={contact.id}
-className={`p-3 rounded-md cursor-pointer hover:bg-[#2a3844]/80 ${
-selectedContacts.includes(contact.id) ? 'bg-[#00ffcc]/10' : 'bg-[#2a3844]'
-}`}
-onClick={() => toggleContactSelection(contact.id)}
->
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded-full bg-[#00ffcc]/20 flex items-center justify-center">
-<span className="text-[#00ffcc] font-medium text-sm">{contact.avatar}</span>
-</div>
-<div className="flex-1">
-<h5 className="text-white font-medium">{contact.name}</h5>
-<p className="text-white/60 text-sm">{contact.phone}</p>
-</div>
-{selectedContacts.includes(contact.id) && (
-<i className="fas fa-check-circle text-[#00ffcc]"></i>
-)}
-</div>
-</div>
-))}
-</div>
-</div>
-{/* Send Button */}
-<div className="p-4 border-t border-[#2a3844]">
-<button
-onClick={() => {
-if (selectedContacts.length > 0) {
-setShowRecipientDialog(false);
-setSelectedContacts([]);
-// Show success message
-const messageElement = document.createElement('div');
-messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
-messageElement.textContent = `Message sent to ${selectedContacts.length} contact${selectedContacts.length > 1 ? 's' : ''}!`;
-document.body.appendChild(messageElement);
-window.setTimeout(() => messageElement.classList.add('opacity-100'), 100);
-window.setTimeout(() => {
-messageElement.classList.remove('opacity-100');
-window.setTimeout(() => document.body.removeChild(messageElement), 300);
-}, 3000);
-}
-}}
-disabled={selectedContacts.length === 0}
-className={`w-full py-3 rounded-md font-medium cursor-pointer !rounded-button ${
-selectedContacts.length > 0
-? 'bg-[#00ffcc] text-[#1a2634] hover:bg-[#00ffcc]/80'
-: 'bg-[#2a3844] text-white/40 cursor-not-allowed'
-}`}
->
-Send Message ({selectedContacts.length})
-</button>
-</div>
-</div>
-</div>
-)}
-{/* Audio Player Modal */}
-{showPlayer && currentTrack && (
-<div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-<div className="bg-[#1a2634] rounded-md w-full max-w-md overflow-hidden">
-{/* Header */}
-<div className="p-4 border-b border-[#2a3844] flex justify-between items-center">
-<h3 className="text-white font-medium">{currentTrack.name}</h3>
-<button
-onClick={() => {
-setShowPlayer(false);
-setCurrentTrack(null);
-setIsPlaying(false);
-}}
-className="text-white/60 hover:text-white"
->
-<i className="fas fa-times text-xl"></i>
-</button>
-</div>
-{/* Track Info */}
-<div className="p-6 text-center">
-<img
-src={currentTrack.image}
-alt={currentTrack.name}
-className="w-32 h-32 rounded-md mx-auto mb-4 object-cover"
-/>
-<h4 className="text-white text-xl font-medium mb-2">{currentTrack.name}</h4>
-<p className="text-white/60 text-sm mb-4">{currentTrack.benefits || currentTrack.duration}</p>
-{/* Progress Bar */}
-<div className="mb-6">
-<div className="h-1 bg-white/20 rounded-full mb-2">
-<div
-className="h-full bg-[#00ffcc] rounded-full"
-style={{ width: `${(currentTime / duration) * 100}%` }}
-></div>
-</div>
-<div className="flex justify-between text-white/40 text-sm">
-<span>{Math.floor(currentTime / 60)}:{String(currentTime % 60).padStart(2, '0')}</span>
-<span>{Math.floor(duration / 60)}:{String(duration % 60).padStart(2, '0')}</span>
-</div>
-</div>
-{/* Controls */}
-<div className="flex items-center justify-center space-x-6 mb-6">
-<button
-onClick={() => setIsLooping(!isLooping)}
-className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
-isLooping ? 'bg-[#00ffcc] text-[#1a2634]' : 'bg-[#2a3844] text-white hover:bg-[#2a3844]/80'
-}`}
->
-<i className="fas fa-redo text-sm"></i>
-</button>
-<button
-onClick={() => setIsPlaying(!isPlaying)}
-className="w-16 h-16 rounded-full bg-[#00ffcc] flex items-center justify-center text-[#1a2634] cursor-pointer hover:bg-[#00ffcc]/80 !rounded-button"
->
-<i className={`fas ${isPlaying ? 'fa-pause' : 'fa-play'} text-xl`}></i>
-</button>
-<button
-onClick={() => setIsFavorite(!isFavorite)}
-className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer !rounded-button ${
-isFavorite ? 'bg-red-500 text-white' : 'bg-[#2a3844] text-white hover:bg-[#2a3844]/80'
-}`}
->
-<i className="fas fa-heart text-sm"></i>
-</button>
-</div>
-{/* Volume */}
-<div className="mb-6">
-<div className="flex items-center justify-between mb-2">
-<i className="fas fa-volume-down text-white/40"></i>
-<input
-type="range"
-min="0"
-max="100"
-value={volume}
-onChange={(e) => setVolume(parseInt(e.target.value))}
-className="flex-1 mx-3 h-1 bg-white/20 rounded-full appearance-none cursor-pointer"
-/>
-<i className="fas fa-volume-up text-white/40"></i>
-</div>
-</div>
-{/* Timer */}
-<div className="flex items-center justify-center space-x-4">
-<button
-onClick={() => {
-const timerModal = document.createElement('div');
-timerModal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center px-4';
-timerModal.innerHTML = `
-<div class="bg-[#1a2634] rounded-md w-full max-w-sm overflow-hidden">
-<div class="p-6 text-center">
-<h4 class="text-white text-lg font-medium mb-4">Set Timer</h4>
-<div class="grid grid-cols-3 gap-3 mb-6">
-${[5, 10, 15, 20, 30, 45, 60, 90].map(minutes => `
-<button onclick="
-this.closest('.fixed').remove();
-// Set timer logic here
-window.setTimeout(() => {
-const notification = document.createElement('div');
-notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50';
-notification.textContent = 'Timer finished!';
-document.body.appendChild(notification);
-window.setTimeout(() => document.body.removeChild(notification), 3000);
-}, ${minutes * 1000});
-"
-class="bg-[#2a3844] text-white py-3 rounded-md hover:bg-[#2a3844]/80 cursor-pointer">
-${minutes}min
-</button>
-`).join('')}
-</div>
-<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-[#00ffcc] text-[#1a2634] rounded-md font-medium">
-Cancel
-</button>
-</div>
-</div>
-`;
-document.body.appendChild(timerModal);
-}}
-className="bg-[#2a3844] text-white px-4 py-2 rounded-md hover:bg-[#2a3844]/80 cursor-pointer !rounded-button"
->
-<i className="fas fa-clock mr-2"></i>
-Set Timer
-</button>
-</div>
-</div>
-</div>
-</div>
-)}
 {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
         <div className="flex justify-around items-center">
-          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          <a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
             <i className="fas fa-home text-xl mb-1"></i>
             <span className="text-xs font-bold">Home</span>
-          </Link>
-          <a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
+          </a>
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-chart-bar text-xl mb-1"></i>
             <span className="text-xs font-bold">Dashboard</span>
-          </a>
+          </Link>
           <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
             <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
             <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
@@ -1815,19 +1429,14 @@ Set Timer
 );
 };
 
-const DashboardClient = () => {
-  const searchParams = useSearchParams();
-  const tab = searchParams.get('tab');
-  const initialTab = typeof tab === 'string' ? tab : undefined;
-  return <App initialTab={initialTab} />;
-}
-
 const DashboardPage = () => {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <DashboardClient />
+      <App />
     </Suspense>
   );
 }
 
 export default DashboardPage;
+
+    

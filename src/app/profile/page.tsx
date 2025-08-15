@@ -35,11 +35,10 @@ const App: React.FC = () => {
   const [showSoundSettingsModal, setShowSoundSettingsModal] = useState(false);
 
   const [displayName, setDisplayName] = useState("Alexander Mitchell");
-
-  // User profile data
-  const userData = {
-    name: displayName,
+  const [userData, setUserData] = useState({
+    name: "Alexander Mitchell",
     email: "alex.mitchell@example.com",
+    bio: "Passionate about mindfulness and personal growth. Love exploring new meditation techniques.",
     profileImage: "https://readdy.ai/api/search-image?query=Professional%20portrait%20of%20a%20young%20man%20with%20short%20brown%20hair%20and%20blue%20eyes%2C%20friendly%20smile%2C%20clean%20professional%20headshot%2C%20high%20quality%2C%20soft%20studio%20lighting%2C%20neutral%20background%2C%20centered%20composition%2C%20subject%20fills%2080%20percent%20of%20frame&width=120&height=120&seq=101&orientation=squarish",
     joinDate: "Member since May 2023",
     stats: {
@@ -52,6 +51,24 @@ const App: React.FC = () => {
       renewalDate: "June 30, 2025",
       paymentMethod: "Visa •••• 4582"
     }
+  });
+
+  const handleSaveProfile = (updatedData: { name: string; email: string; bio: string }) => {
+    setUserData(prevData => ({
+      ...prevData,
+      ...updatedData
+    }));
+  };
+
+  const handleSavePhoto = (image: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setUserData(prevData => ({
+        ...prevData,
+        profileImage: reader.result as string
+      }));
+    };
+    reader.readAsDataURL(image);
   };
 
   // Settings sections
@@ -535,17 +552,26 @@ const App: React.FC = () => {
         currentDisplayName={displayName}
         onSave={setDisplayName}
       />
-      <EditProfileModal show={showProfileModal} onClose={() => setShowProfileModal(false)} />
+      <EditProfileModal 
+        show={showProfileModal} 
+        onClose={() => setShowProfileModal(false)} 
+        userData={{ name: userData.name, email: userData.email, bio: userData.bio }}
+        onSave={handleSaveProfile}
+      />
       <EmailPreferencesModal show={showEmailPreferencesModal} onClose={() => setShowEmailPreferencesModal(false)} />
       <LanguageModal 
         show={showLanguageModal} 
         onClose={() => setShowLanguageModal(false)}
         selectedLanguage={selectedLanguage}
-        setSelectedLanguage={setSelectedLanguage}
+        onSave={setSelectedLanguage}
       />
       <NotificationSettingsModal show={showNotificationSettingsModal} onClose={() => setShowNotificationSettingsModal(false)} />
       <NumerologyModal show={showNumerologyModal} onClose={() => setShowNumerologyModal(false)} />
-      <PhotoUploadModal show={showPhotoModal} onClose={() => setShowPhotoModal(false)} />
+      <PhotoUploadModal 
+        show={showPhotoModal} 
+        onClose={() => setShowPhotoModal(false)} 
+        onSave={handleSavePhoto}
+      />
       <PrivacySettingsModal show={showPrivacySettingsModal} onClose={() => setShowPrivacySettingsModal(false)} />
       <SoundSettingsModal show={showSoundSettingsModal} onClose={() => setShowSoundSettingsModal(false)} />
       <ThemeModal 

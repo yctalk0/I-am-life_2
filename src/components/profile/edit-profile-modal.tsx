@@ -1,18 +1,24 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface EditProfileModalProps {
     show: boolean;
     onClose: () => void;
+    userData: {
+        name: string;
+        email: string;
+        bio: string;
+    };
+    onSave: (updatedData: { name: string; email: string; bio: string }) => void;
 }
 
-export const EditProfileModal: React.FC<EditProfileModalProps> = ({ show, onClose }) => {
-    const [profileForm, setProfileForm] = useState({
-        name: "Alexander Mitchell",
-        email: "alex.mitchell@example.com",
-        bio: "Passionate about mindfulness and personal growth. Love exploring new meditation techniques."
-    });
+export const EditProfileModal: React.FC<EditProfileModalProps> = ({ show, onClose, userData, onSave }) => {
+    const [profileForm, setProfileForm] = useState(userData);
+
+    useEffect(() => {
+        setProfileForm(userData);
+    }, [userData]);
 
     const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setProfileForm({
@@ -21,39 +27,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ show, onClos
         });
     };
 
-    const handleProfileSubmit = async (e: React.FormEvent) => {
+    const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const formElement = e.target as HTMLFormElement;
-        const formData = new URLSearchParams();
-        const formElements = formElement.elements as unknown as HTMLFormControlsCollection;
-        for (let i = 0; i < formElements.length; i++) {
-            const element = formElements[i] as HTMLInputElement | HTMLTextAreaElement;
-            if (element.name && element.value) {
-                if (element.value.length > 500) {
-                    alert('Text content exceeds 500 characters limit');
-                    return;
-                }
-                formData.append(element.name, element.value);
-            }
-        }
-        try {
-            const response = await fetch(formElement.action, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: formData
-            });
-            if (response.ok) {
-                onClose();
-                alert('Profile updated successfully');
-            } else {
-                throw new Error('Failed to update profile');
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Failed to update profile. Please try again.');
-        }
+        onSave(profileForm);
+        onClose();
     };
 
     if (!show) return null;
@@ -70,7 +47,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ show, onClos
                         <i className="fas fa-times text-lg"></i>
                     </button>
                 </div>
-                <form action="https://readdy.ai/api/form/d0uhs11opp3hpmj4ahog" method="POST" onSubmit={handleProfileSubmit}>
+                <form onSubmit={handleProfileSubmit}>
                     <div className="space-y-4">
                         <div>
                             <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-1">

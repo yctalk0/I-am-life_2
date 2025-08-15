@@ -6,10 +6,16 @@ interface LanguageModalProps {
     show: boolean;
     onClose: () => void;
     selectedLanguage: string;
-    setSelectedLanguage: (lang: string) => void;
+    onSave: (lang: string) => void;
 }
 
-export const LanguageModal: React.FC<LanguageModalProps> = ({ show, onClose, selectedLanguage, setSelectedLanguage }) => {
+export const LanguageModal: React.FC<LanguageModalProps> = ({ show, onClose, selectedLanguage, onSave }) => {
+    const [currentLanguage, setCurrentLanguage] = React.useState(selectedLanguage);
+
+    React.useEffect(() => {
+        setCurrentLanguage(selectedLanguage);
+    }, [selectedLanguage]);
+
     if (!show) return null;
 
     return (
@@ -39,14 +45,14 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({ show, onClose, sel
                     ].map((language) => (
                         <button
                             key={language}
-                            onClick={() => setSelectedLanguage(language)}
-                            className={`flex items-center justify-between p-4 rounded-lg transition-colors ${selectedLanguage === language
+                            onClick={() => setCurrentLanguage(language)}
+                            className={`flex items-center justify-between p-4 rounded-lg transition-colors ${currentLanguage === language
                                     ? 'bg-[#00ffcc] text-[#1a2634]'
                                     : 'bg-[#2A2A2A] text-white hover:bg-[#353535]'
                                 } !rounded-button`}
                         >
                             <span className="font-medium">{language}</span>
-                            {selectedLanguage === language && (
+                            {currentLanguage === language && (
                                 <i className="fas fa-check"></i>
                             )}
                         </button>
@@ -60,7 +66,10 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({ show, onClose, sel
                         Cancel
                     </button>
                     <button
-                        onClick={onClose}
+                        onClick={() => {
+                            onSave(currentLanguage);
+                            onClose();
+                        }}
                         className="px-4 py-2 bg-[#00ffcc] text-[#1a2634] rounded-lg font-medium hover:bg-[#00ffcc]/90 !rounded-button"
                     >
                         Save

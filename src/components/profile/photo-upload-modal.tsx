@@ -5,9 +5,10 @@ import React, { useState, useRef } from 'react';
 interface PhotoUploadModalProps {
     show: boolean;
     onClose: () => void;
+    onSave: (image: File) => void;
 }
 
-export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({ show, onClose }) => {
+export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({ show, onClose, onSave }) => {
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [showCamera, setShowCamera] = useState(false);
     const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
@@ -167,7 +168,9 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({ show, onClos
                             </button>
                             <button
                                 onClick={() => {
-                                    // Handle image save
+                                    if (selectedImage) {
+                                        onSave(selectedImage);
+                                    }
                                     onClose();
                                     setSelectedImage(null);
                                 }}
