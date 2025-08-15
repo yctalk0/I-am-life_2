@@ -16,8 +16,12 @@ const PhoneLoginPage: React.FC = () => {
   const [error, setError] = useState('');
 
   const setupRecaptcha = () => {
-    if (!(window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      // Clean up previous verifier
+    if ((window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier.clear();
+    }
+
+    return new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
           // reCAPTCHA solved, allow signInWithPhoneNumber.
@@ -26,19 +30,23 @@ const PhoneLoginPage: React.FC = () => {
         'expired-callback': () => {
           // Response expired. Ask user to solve reCAPTCHA again.
           console.log("reCAPTCHA expired");
+          setError('reCAPTCHA expired. Please try sending the OTP again.');
         }
       });
-    }
   };
   
   useEffect(() => {
-    setupRecaptcha();
+    return () => {
+        if ((window as any).recaptchaVerifier) {
+            (window as any).recaptchaVerifier.clear();
+        }
+    }
   }, []);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const appVerifier = (window as any).recaptchaVerifier;
+    const appVerifier = setupRecaptcha();
     try {
       const fullPhoneNumber = `${countryCode.startsWith('+') ? '' : '+'}${countryCode}${phoneNumber}`;
       const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
@@ -47,10 +55,6 @@ const PhoneLoginPage: React.FC = () => {
     } catch (error: any) {
       console.error("Error sending OTP:", error);
       setError(error.message);
-      // Reset reCAPTCHA if it fails
-      if((window as any).recaptchaVerifier) {
-          (window as any).grecaptcha.reset((window as any).recaptchaVerifier.widgetId);
-      }
     }
   };
 
