@@ -37,7 +37,7 @@ const PhoneLoginPage: React.FC = () => {
     return () => {
       verifier.clear();
     };
-  }, []);
+  }, [auth]);
 
 
   const handleSendOtp = async (e: React.FormEvent) => {
