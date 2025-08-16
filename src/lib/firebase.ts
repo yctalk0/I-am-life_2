@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
@@ -20,6 +20,8 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const firestore = getFirestore(app);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
+
+setPersistence(auth, browserLocalPersistence);
 
 // Conditionally initialize analytics only on the client side
 export const getAnalyticsInstance = () => {

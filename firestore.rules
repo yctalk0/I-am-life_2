@@ -8,5 +8,13 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
     }
+
+    match /planetary/{document=**} {
+      allow read, write: if true;
+    }
+
+    match /chakra/{document=**} {
+      allow read, write: if true;
+    }
   }
 }

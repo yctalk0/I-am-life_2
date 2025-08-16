@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import NotificationHandler from '@/components/notification-handler';
-import { FirebaseAuthProvider } from '@/hooks/use-auth';
+import { AuthProvider } from '@/context/AuthContext';
+import AuthLayout from '@/components/AuthLayout';
 
 export const metadata: Metadata = {
   title: 'Affirmation Station',
@@ -24,11 +25,13 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossOrigin="anonymous" referrerPolicy="no-referrer" />
       </head>
       <body className="font-body antialiased">
-        <FirebaseAuthProvider>
+        <AuthProvider>
+          <AuthLayout>
             <NotificationHandler />
             {children}
             <Toaster />
-        </FirebaseAuthProvider>
+          </AuthLayout>
+        </AuthProvider>
       </body>
     </html>
   );

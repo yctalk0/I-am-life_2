@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { firestore } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { calculateDestinyNumber, calculateLifePathNumber, getPredictions } from '@/lib/numerology';
-import { useFirebaseAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/context/AuthContext';
 
 interface Prediction {
     predictions: { [key: string]: number };
@@ -21,7 +21,7 @@ interface Prediction {
 
 const Page: React.FC = () => {
   const router = useRouter();
-  const { user, loading } = useFirebaseAuth();
+  const { user, loading } = useAuth();
 
   const [selectedMood, setSelectedMood] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
