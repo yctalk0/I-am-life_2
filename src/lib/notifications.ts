@@ -1,5 +1,6 @@
 
 
+import { getSetting, setSetting } from './db';
 
 export const moodAffirmations: { [key: string]: string[] } = {
     'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."],
@@ -233,6 +234,9 @@ export const moodAffirmations: { [key: string]: string[] } = {
 ];
 
 let notificationTimer: NodeJS.Timeout | null = null;
+let currentAffirmation = "Have a wonderful and positive day!";
+const NOTIFICATION_INTERVAL = 30 * 60 * 1000; // 30 minutes
+const DAILY_NOTIFICATION_TIME = 5; // 5 AM
 
 export const setupNotifications = async () => {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
@@ -274,41 +278,88 @@ export const setupNotifications = async () => {
     return "Have a wonderful and positive day!";
 };
 
-export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false, imageUrl?: string) => {
-    if (notificationTimer) {
-        clearTimeout(notificationTimer);
+
+export const scheduleFirstNotification = async (selectedTopic: string | null, currentMood: string | null) => {
+    const permissionGranted = await setupNotifications();
+    if (permissionGranted) {
+        const affirmation = getAffirmation(selectedTopic, currentMood);
+        new Notification("Your Daily Affirmation", {
+            body: affirmation,
+            icon: '/notification-logo.png',
+            badge: '/notification-logo.png',
+            tag: 'affirmation-notification'
+        });
     }
+};
 
-    const newAffirmation = getAffirmation(selectedTopic, currentMood);
+export const addNotification = async (notification: any) => {
+    let notifications = await getSetting('notifications') || [];
+    const newNotification = {
+      ...notification,
+      id: `notif-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      read: false,
+    };
+    notifications = [newNotification, ...notifications];
+    await setSetting('notifications', notifications);
+};
 
-    notificationTimer = setTimeout(async () => {
+export const scheduleNotifications = (scheduleType: string, selectedTopic: string | null, currentMood: string | null, affirmation: string) => {
+    if (notificationTimer) {
+        clearInterval(notificationTimer);
+    }
+    
+    const sendNotification = async (affirmationText: string, imageUrl?: string) => {
         const permissionGranted = await setupNotifications();
         if (permissionGranted) {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.ready.then(registration => {
-                    if (registration.active) {
-                        registration.active.postMessage({
-                            type: 'SCHEDULE_NOTIFICATIONS',
-                            payload: {
-                                scheduleType,
-                                affirmation: newAffirmation,
-                                selectedTopic,
-                                currentMood,
-                                immediate,
-                                imageUrl,
-                                fcmOptions: {
-                                    link: '/'
-                                },
-                                options: {
-                                  icon: '/notification-logo.png',
-                                  badge: '/notification-logo.png',
-                                  tag: 'affirmation-notification'
-                                }
-                            },
-                        });
-                    }
-                });
+            const options: NotificationOptions = {
+                body: affirmationText,
+                icon: '/notification-logo.png',
+                badge: '/notification-logo.png',
+                tag: 'affirmation-notification'
+            };
+            if(imageUrl) {
+                options.image = imageUrl;
             }
+            new Notification("Your Daily Affirmation", options);
         }
-    }, 15000);
+    };
+    
+    currentAffirmation = affirmation;
+    const sendCurrentAffirmation = () => sendNotification(currentAffirmation);
+    
+    switch (scheduleType) {
+        case 'hourly':
+            notificationTimer = setInterval(sendCurrentAffirmation, 60 * 60 * 1000);
+            break;
+        case 'three':
+            notificationTimer = setInterval(sendCurrentAffirmation, 3 * 60 * 60 * 1000);
+            break;
+        case 'morning':
+            const now = new Date();
+            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), DAILY_NOTIFICATION_TIME, 0, 0, 0);
+            let nextMorning = morning;
+            if (now.getTime() > morning.getTime()) {
+                nextMorning.setDate(morning.getDate() + 1);
+            }
+            const delay = nextMorning.getTime() - now.getTime();
+            notificationTimer = setTimeout(() => {
+                sendCurrentAffirmation();
+                setInterval(sendCurrentAffirmation, 24 * 60 * 60 * 1000);
+            }, delay);
+            break;
+        case 'half':
+            notificationTimer = setInterval(sendCurrentAffirmation, 30 * 60 * 1000);
+            break;
+        case 'random':
+        default:
+            const randomInterval = () => {
+                const newAffirmation = getAffirmation(selectedTopic, currentMood);
+                sendNotification(newAffirmation);
+                const nextInterval = (Math.floor(Math.random() * (45 - 15 + 1)) + 15) * 60 * 1000;
+                notificationTimer = setTimeout(randomInterval, nextInterval);
+            };
+            randomInterval();
+            break;
+    }
 };

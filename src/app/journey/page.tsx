@@ -2,8 +2,6 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState } from 'react';
 import * as echarts from 'echarts';
-import Link from 'next/link';
-
 const App: React.FC = () => {
 // Add fade-in-out animation style
 React.useEffect(() => {
@@ -107,7 +105,7 @@ topicChart.setOption(topicOption);
 };
 // Helper function to get affirmations by mood
 const getMoodAffirmations = (mood: string) => {
-const moodAffirmations: {[key: string]: {text: string, date: string}[]} = {
+const moodAffirmations = {
 'Happy 😊': [
 { text: 'I am capable of achieving anything I set my mind to.', date: 'May 30, 2025' },
 { text: 'Today is filled with endless possibilities.', date: 'May 29, 2025' }
@@ -220,9 +218,8 @@ right: '5%',
 top: 'center',
 textStyle: { color: '#fff', fontSize: 12 },
 itemGap: 12,
-formatter: (name: string) => {
-const data = moodOption.series[0].data as {name: string, value: number}[];
-const item = data.find(d => d.name === name);
+formatter: name => {
+const item = moodOption.series[0].data.find(d => d.name === name);
 return `${name} ${item ? `(${item.value})` : ''}`;
 }
 },
@@ -438,7 +435,7 @@ const shareButton = document.querySelector('.share-copy-button');
 if (shareButton) {
 shareButton.textContent = 'Copied!';
 setTimeout(() => {
-if (shareButton) shareButton.textContent = 'Copy Link';
+shareButton.textContent = 'Copy Link';
 }, 2000);
 }
 };
@@ -454,11 +451,10 @@ setShowDialog(true);
 const today = new Date().getDate();
 const updatedCalendarData = calendarData.map(day => {
 if (day.day === today) {
-const selectedDayData = calendarData.find(d => d.day === selectedDate)
 return {
 ...day,
 isCompleted: true,
-mood: selectedDayData ? selectedDayData.mood : '😊'
+mood: calendarData.find(d => d.day === selectedDate)?.mood || '😊'
 };
 }
 return day;
@@ -502,9 +498,18 @@ className="text-cyan-400 mr-2 cursor-pointer"
 </div>
 {/* Main Content */}
 <div className="pt-20 pb-20 px-4">
-<div className="mt-6 mb-8">
+<div className="mt-6 mb-8 relative">
+<div className="absolute inset-0 -z-10">
+<img
+src="https://readdy.ai/api/search-image?query=Ethereal%20mountain%20landscape%20with%20floating%20islands%20and%20glowing%20paths%2C%20mystical%20journey%20concept%2C%20dreamy%20atmosphere%20with%20soft%20clouds%20and%20gentle%20light%20rays%2C%20purple%20and%20blue%20color%20scheme%2C%20centered%20composition%2C%20digital%20art%20style%2C%20subject%20fills%2080%20percent%20of%20frame&width=800&height=400&seq=journey-bg-1&orientation=landscape"
+alt="Journey Background"
+className="w-full h-full object-cover rounded-xl"
+/>
+</div>
+<div className="relative p-6">
 <h1 className="text-2xl font-bold text-white mb-2">Your Journey</h1>
 <p className="text-white text-sm opacity-90">Track your affirmation practice and progress</p>
+</div>
 </div>
 {/* Stats Cards */}
 <div className="bg-gray-800 rounded-xl shadow-lg border border-gray-700 p-5 mb-8">
@@ -778,7 +783,7 @@ onChange={(e) => setShareMessage(e.target.value)}
 </div>
 <button
 onClick={handleCopyLink}
-className="w-full py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2 !rounded-button share-copy-button"
+className="w-full py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2 !rounded-button"
 >
 <i className="fas fa-link"></i>
 <span>Copy Link</span>
@@ -1076,7 +1081,7 @@ className="text-sm text-white/70 hover:text-cyan-400 flex items-center space-x-1
 <div className="bg-gray-700/30 rounded-xl p-4 border border-gray-600/20">
 <div className="flex justify-between items-center mb-4">
 <div className="flex items-center space-x-2">
-<h4 className="font-medium text-white">Mood Timeline</h4>
+<h4 className="text-sm font-medium text-white">Mood Timeline</h4>
 <span className="text-xs text-white/50">(Last 7 days)</span>
 </div>
 <a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/368b5e6e-f613-43c9-be43-29e8c1481e7f" data-readdy="true" className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center space-x-1 !rounded-button no-underline">
@@ -1129,6 +1134,8 @@ className="text-sm text-white/70 hover:text-cyan-400 flex items-center space-x-1
 <span className="text-xs text-white/50">Positive Trend</span>
 </div>
 <div className="text-xs text-green-400">+12% this week</div>
+</div>
+</div>
 </div>
 </div>
 {showFilterDialog && (
@@ -1255,10 +1262,10 @@ Apply Filters
 <span className="text-sm text-cyan-400">Insights</span>
 </div>
 </div>
-<button className="text-sm text-white/50 hover:text-white flex items-center space-x-1 !rounded-button">
+<a href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/182a93d3-6e3c-4015-8126-783c2ce2a1ff" data-readdy="true" className="text-sm text-cyan-400 hover:text-cyan-300 flex items-center space-x-1 !rounded-button no-underline">
 <span>View All</span>
-<i className="fas fa-chevron-right text-xs ml-1"></i>
-</button>
+<i className="fas fa-chevron-right text-xs"></i>
+</a>
 </div>
 <div id="topic-chart" className="w-full h-60"></div>
 <div className="mt-6">
@@ -1396,11 +1403,11 @@ selectedBtn.className = "w-8 h-8 rounded-full border-2 border-white cursor-point
 // Update preview icon background
 const previewIconContainer = document.querySelector('.preview-icon-container');
 if (previewIconContainer) {
-(previewIconContainer as HTMLElement).style.backgroundColor = `${color}20`;
+previewIconContainer.style.backgroundColor = `${color}20`;
 }
 const previewIcon = document.getElementById('preview-icon');
 if (previewIcon) {
-(previewIcon as HTMLElement).style.color = color;
+previewIcon.style.color = color;
 }
 }}
 className="w-8 h-8 rounded-full border-2 border-transparent hover:border-white cursor-pointer"
@@ -1444,9 +1451,10 @@ Cancel
 onClick={() => {
 // Get form input values
 const nameInput = document.getElementById('topic-name-input') as HTMLInputElement;
-const typeSelect = document.getElementById('topic-type-select') as HTMLSelectElement;
-const targetInput = document.getElementById('topic-target-input') as HTMLInputElement;
-const deadlineInput = document.getElementById('topic-deadline-input') as HTMLInputElement;
+const descInput = document.getElementById('topic-desc-input') as HTMLTextAreaElement;
+// Get selected color
+const selectedColorBtn = document.querySelector('[id^="color-btn-"].border-white') as HTMLElement;
+const selectedColor = selectedColorBtn ? selectedColorBtn.style.backgroundColor : '#8b5cf6';
 // Validate inputs
 if (!nameInput?.value) {
 const toast = document.createElement('div');
@@ -1460,18 +1468,21 @@ return;
 const newTopic = {
 name: nameInput.value,
 value: 0,
+color: selectedColor,
+description: descInput?.value || ''
 };
 // Get chart instance and update data
 const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
 if (topicChart) {
-const option = topicChart.getOption() as echarts.EChartsOption;
-const currentData = option.series?.[0].data as {name: string, value: number, itemStyle: any}[];
+const option = topicChart.getOption();
+const currentData = option.series[0].data;
 const updatedData = [...currentData, {
 value: 0,
 name: newTopic.name,
 itemStyle: {
+color: selectedColor,
 shadowBlur: 5,
-shadowColor: `rgba(139, 92, 246, 0.2)`
+shadowColor: `${selectedColor}33`
 }
 }];
 topicChart.setOption({
@@ -1488,8 +1499,8 @@ newTopicElement.className = 'bg-gray-700/30 rounded-lg p-3 hover:bg-gray-700/50 
 newTopicElement.innerHTML = `
 <div class="flex justify-between items-center mb-2">
 <div class="flex items-center">
-<div class="w-8 h-8 rounded-full preview-icon-container flex items-center justify-center mr-3">
-<i class="fas fa-star text-purple-600"></i>
+<div class="w-8 h-8 rounded-full preview-icon-container flex items-center justify-center mr-3" style="background-color: ${selectedColor}20">
+<i class="fas fa-star" style="color: ${selectedColor}"></i>
 </div>
 <div>
 <span class="text-sm text-white block">${nameInput.value}</span>
@@ -1504,15 +1515,10 @@ newTopicElement.innerHTML = `
 </div>
 </div>
 <div class="h-1.5 bg-gray-700 rounded-full overflow-hidden">
-<div class="h-full bg-gradient-to-r from-purple-500 to-purple-600 rounded-full" style="width: 0%"></div>
+<div class="h-full bg-gradient-to-r from-cyan-400 to-cyan-500 rounded-full" style="width: 0%"></div>
 </div>
 `;
 topicsList.insertBefore(newTopicElement, topicsList.lastElementChild);
-}
-// Close modal
-const modal = document.getElementById('add-topic-modal');
-if (modal) {
-modal.style.display = 'none';
 }
 // Show success notification
 const toast = document.createElement('div');
@@ -1520,8 +1526,13 @@ toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 
 toast.textContent = 'Topic successfully added';
 document.body.appendChild(toast);
 setTimeout(() => toast.remove(), 3000);
-// Reset form
-nameInput.value = '';
+// Close dialog and reset form
+const modal = document.getElementById('add-topic-modal');
+if (modal) {
+modal.style.display = 'none';
+}
+if (nameInput) nameInput.value = '';
+if (descInput) descInput.value = '';
 }}
 className="flex-1 py-2.5 text-sm bg-cyan-400 text-gray-900 rounded-lg hover:bg-cyan-500 font-medium !rounded-button"
 >
@@ -1534,9 +1545,280 @@ Add Topic
 </div>
 </div>
 </div>
+{/* Time Analysis */}
+<div className="bg-gray-800 rounded-xl shadow-md border border-gray-700 p-4 mb-6">
+<div className="flex justify-between items-center mb-6 relative">
+<h3 className="text-lg font-semibold text-white">Practice Patterns</h3>
+<div className="relative">
+<button
+id="practice-settings-btn"
+onClick={() => {
+const dropdown = document.getElementById('practice-settings-dropdown');
+if (dropdown) {
+const isVisible = dropdown.classList.contains('opacity-100');
+if (isVisible) {
+dropdown.classList.remove('opacity-100', 'translate-y-0');
+dropdown.classList.add('opacity-0', 'translate-y-[-10px]');
+setTimeout(() => {
+dropdown.classList.add('hidden');
+}, 200);
+} else {
+dropdown.classList.remove('hidden');
+setTimeout(() => {
+dropdown.classList.remove('opacity-0', 'translate-y-[-10px]');
+dropdown.classList.add('opacity-100', 'translate-y-0');
+}, 50);
+}
+}
+}}
+className="text-sm text-cyan-400 hover:text-cyan-300 !rounded-button"
+>
+<i className="fas fa-sliders-h"></i>
+</button>
+<div
+id="practice-settings-dropdown"
+className="absolute right-0 mt-2 w-64 bg-gray-800/95 backdrop-blur-sm border border-gray-700 rounded-xl shadow-lg z-50 hidden opacity-0 translate-y-[-10px] transition-all duration-200 ease-out"
+>
+<div className="p-4 space-y-4">
+<div>
+<label className="text-sm font-medium text-white block mb-2">Time Range</label>
+<select className="w-full bg-gray-700 text-white text-sm rounded-lg border border-gray-600 p-2 focus:border-cyan-400 focus:outline-none">
+<option value="7">Last 7 Days</option>
+<option value="30">Last 30 Days</option>
+<option value="90">Last 3 Months</option>
+</select>
+</div>
+<div>
+<label className="text-sm font-medium text-white block mb-2">Display Metrics</label>
+<div className="space-y-2">
+<label className="flex items-center">
+<input type="checkbox" defaultChecked className="form-checkbox h-4 w-4 text-cyan-400 rounded border-gray-600 bg-gray-700"/>
+<span className="ml-2 text-sm text-white">Consistency Score</span>
+</label>
+<label className="flex items-center">
+<input type="checkbox" defaultChecked className="form-checkbox h-4 w-4 text-cyan-400 rounded border-gray-600 bg-gray-700"/>
+<span className="ml-2 text-sm text-white">Focus Time</span>
+</label>
+<label className="flex items-center">
+<input type="checkbox" defaultChecked className="form-checkbox h-4 w-4 text-cyan-400 rounded border-gray-600 bg-gray-700"/>
+<span className="ml-2 text-sm text-white">Peak Hours</span>
+</label>
+</div>
+</div>
+<div>
+<label className="text-sm font-medium text-white block mb-2">Practice Reminders</label>
+<div className="flex items-center justify-between bg-gray-700 rounded-lg p-2">
+<span className="text-sm text-white">Daily Notifications</span>
+<button className="w-12 h-6 bg-cyan-400 rounded-full relative !rounded-button">
+<div className="w-4 h-4 bg-white rounded-full absolute right-1 top-1"></div>
+</button>
+</div>
+</div>
+<div>
+<label className="text-sm font-medium text-white block mb-2">Visualization</label>
+<div className="grid grid-cols-2 gap-2">
+<button
+id="bar-chart-btn"
+onClick={() => {
+const barBtn = document.getElementById('bar-chart-btn');
+const lineBtn = document.getElementById('line-chart-btn');
+if (barBtn && lineBtn) {
+barBtn.className = "px-3 py-1.5 bg-cyan-400 text-gray-900 text-sm rounded-lg hover:bg-cyan-500 !rounded-button";
+lineBtn.className = "px-3 py-1.5 bg-gray-700 text-white text-sm rounded-lg hover:bg-gray-600 !rounded-button";
+}
+// Update peak hours chart
+const peakHoursContainer = document.querySelector('.grid-cols-24');
+if (peakHoursContainer) {
+peakHoursContainer.className = "grid grid-cols-24 gap-1";
+const bars = peakHoursContainer.children;
+Array.from(bars).forEach((bar: Element) => {
+if (bar instanceof HTMLElement) {
+bar.className = bar.className.replace('rounded-t-sm', 'rounded-lg');
+bar.style.height = '48px';
+const value = bar.style.height;
+bar.style.height = value === '100%' ? '48px' : value === '60%' ? '32px' : '16px';
+}
+});
+}
+// Update weekly activity chart
+const weeklyBars = document.querySelectorAll('.h-16.w-6');
+weeklyBars.forEach((bar: Element) => {
+if (bar instanceof HTMLElement) {
+bar.className = bar.className.replace('rounded-full', 'rounded-lg');
+const innerBar = bar.querySelector('div');
+if (innerBar instanceof HTMLElement) {
+innerBar.className = innerBar.className.replace('rounded-full', 'rounded-lg');
+}
+}
+});
+}}
+className="px-3 py-1.5 bg-gray-700 text-white text-sm rounded-lg hover:bg-gray-600 !rounded-button">
+<i className="fas fa-chart-bar mr-1"></i> Bar
+</button>
+<button
+id="line-chart-btn"
+onClick={() => {
+const barBtn = document.getElementById('bar-chart-btn');
+const lineBtn = document.getElementById('line-chart-btn');
+if (barBtn && lineBtn) {
+barBtn.className = "px-3 py-1.5 bg-gray-700 text-white text-sm rounded-lg hover:bg-gray-600 !rounded-button";
+lineBtn.className = "px-3 py-1.5 bg-cyan-400 text-gray-900 text-sm rounded-lg hover:bg-cyan-500 !rounded-button";
+}
+// Update peak hours chart
+const peakHoursContainer = document.querySelector('.grid-cols-24');
+if (peakHoursContainer) {
+peakHoursContainer.className = "grid grid-cols-24 gap-1 h-12";
+const bars = peakHoursContainer.children;
+Array.from(bars).forEach((bar: Element) => {
+if (bar instanceof HTMLElement) {
+bar.className = bar.className.replace('rounded-lg', 'rounded-t-sm');
+const value = bar.style.height;
+bar.style.height = value === '48px' ? '100%' : value === '32px' ? '60%' : '30%';
+}
+});
+}
+// Update weekly activity chart
+const weeklyBars = document.querySelectorAll('.h-16.w-6');
+weeklyBars.forEach((bar: Element) => {
+if (bar instanceof HTMLElement) {
+bar.className = bar.className.replace('rounded-lg', 'rounded-full');
+const innerBar = bar.querySelector('div');
+if (innerBar instanceof HTMLElement) {
+innerBar.className = innerBar.className.replace('rounded-lg', 'rounded-full');
+}
+}
+});
+}}
+className="px-3 py-1.5 bg-cyan-400 text-gray-900 text-sm rounded-lg hover:bg-cyan-500 !rounded-button">
+<i className="fas fa-chart-line mr-1"></i> Line
+</button>
+</div>
+</div>
+</div>
+<div className="border-t border-gray-700 p-3">
+<button
+onClick={() => {
+// Get settings values
+const timeRange = document.querySelector('#practice-settings-dropdown select') as HTMLSelectElement;
+const consistencyCheck = document.querySelector('#practice-settings-dropdown input[type="checkbox"]:nth-child(1)') as HTMLInputElement;
+const focusTimeCheck = document.querySelector('#practice-settings-dropdown input[type="checkbox"]:nth-child(2)') as HTMLInputElement;
+const peakHoursCheck = document.querySelector('#practice-settings-dropdown input[type="checkbox"]:nth-child(3)') as HTMLInputElement;
+// Save settings
+const settings = {
+timeRange: timeRange?.value || '7',
+showConsistency: consistencyCheck?.checked || true,
+showFocusTime: focusTimeCheck?.checked || true,
+showPeakHours: peakHoursCheck?.checked || true
+};
+// Update UI based on settings
+const consistencyCard = document.querySelector('.text-white/70:contains("Consistency")');
+const focusTimeCard = document.querySelector('.text-white/70:contains("Focus Time")');
+const peakHoursSection = document.querySelector('h4:contains("Peak Practice Hours")');
+if (consistencyCard) {
+consistencyCard.parentElement.style.display = settings.showConsistency ? 'block' : 'none';
+}
+if (focusTimeCard) {
+focusTimeCard.parentElement.style.display = settings.showFocusTime ? 'block' : 'none';
+}
+if (peakHoursSection) {
+peakHoursSection.parentElement.style.display = settings.showPeakHours ? 'block' : 'none';
+}
+// Close dropdown
+const dropdown = document.getElementById('practice-settings-dropdown');
+if (dropdown) {
+dropdown.classList.remove('opacity-100', 'translate-y-0');
+dropdown.classList.add('opacity-0', 'translate-y-[-10px]');
+setTimeout(() => {
+dropdown.classList.add('hidden');
+}, 200);
+}
+// Show success message
+const toast = document.createElement('div');
+toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg z-50 animate-fade-in-out';
+toast.textContent = 'Settings updated successfully';
+document.body.appendChild(toast);
+setTimeout(() => toast.remove(), 3000);
+}}
+className="w-full bg-cyan-400 text-gray-900 text-sm font-medium py-2 rounded-lg hover:bg-cyan-500 !rounded-button">
+Apply Changes
+</button>
+</div>
+</div>
+</div>
+</div>
+<div className="grid grid-cols-2 gap-4 mb-6">
+<div className="bg-gray-700/50 rounded-lg p-4">
+<div className="flex items-center justify-between mb-3">
+<div className="text-sm text-white/70">Consistency</div>
+<div className="h-8 w-8 rounded-full bg-cyan-400/20 flex items-center justify-center">
+<i className="fas fa-check text-cyan-400"></i>
+</div>
+</div>
+<div className="text-2xl font-bold text-white mb-1">85%</div>
+<div className="text-xs text-white/50">Same time daily</div>
+</div>
+<div className="bg-gray-700/50 rounded-lg p-4">
+<div className="flex items-center justify-between mb-3">
+<div className="text-sm text-white/70">Focus Time</div>
+<div className="h-8 w-8 rounded-full bg-purple-400/20 flex items-center justify-center">
+<i className="fas fa-clock text-purple-400"></i>
+</div>
+</div>
+<div className="text-2xl font-bold text-white mb-1">5.2m</div>
+<div className="text-xs text-white/50">Avg. duration</div>
+</div>
+</div>
+<div className="space-y-6">
+<div>
+<h4 className="text-sm font-medium text-white mb-3">Peak Practice Hours</h4>
+<div className="grid grid-cols-24 gap-1 h-12">
+{[...Array(24)].map((_, i) => (
+<div
+key={i}
+className={`rounded-t-sm ${
+i >= 6 && i <= 10 ? 'bg-cyan-400' :
+i >= 4 && i <= 12 ? 'bg-cyan-400/40' : 'bg-gray-700'
+}`}
+style={{ height: `${
+i >= 6 && i <= 10 ? '100%' :
+i >= 4 && i <= 12 ? '60%' : '30%'
+}` }}
+></div>
+))}
+</div>
+<div className="flex justify-between mt-2 text-xs text-white/50">
+<span>12 AM</span>
+<span>6 AM</span>
+<span>12 PM</span>
+<span>6 PM</span>
+<span>12 AM</span>
+</div>
+</div>
+<div>
+<h4 className="text-sm font-medium text-white mb-3">Weekly Activity</h4>
+<div className="flex items-center justify-between">
+{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
+<div key={day} className="text-center">
+<div className={`h-16 w-6 rounded-full ${
+i < 5 ? 'bg-cyan-400/20' : 'bg-gray-700'
+} relative overflow-hidden`}>
+<div
+className="absolute bottom-0 w-full bg-cyan-400 rounded-full"
+style={{ height: `${i < 5 ? (i + 3) * 15 : 0}%` }}
+></div>
+</div>
+<div className="mt-2 text-xs text-white/50">{day}</div>
+</div>
+))}
+</div>
+</div>
+</div>
+</div>
+</div>
+)}
 {/* History View */}
 {activeTab === 'history' && (
-<div className="space-y-4 min-h-[calc(100vh-400px)]">
+<div id="history-list" className="space-y-4 min-h-[calc(100vh-400px)]">
 {affirmations.map((affirmation, index) => (
 <div key={index} className="bg-white rounded-xl shadow-sm p-4">
 <div className="flex justify-between items-start mb-2">
@@ -1598,7 +1880,94 @@ className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center tex
 </div>
 </div>
 ))}
-<button className="w-full bg-gray-100 text-purple-700 py-3 rounded-xl font-medium cursor-pointer hover:bg-gray-200 !rounded-button">
+<button
+id="load-more-btn"
+onClick={() => {
+const button = document.getElementById('load-more-btn');
+const historyContainer = document.getElementById('history-list');
+if (button && historyContainer) {
+// Show loading state
+button.innerHTML = `
+<div class="flex items-center justify-center">
+<div class="w-5 h-5 border-2 border-purple-700 border-t-transparent rounded-full animate-spin mr-2"></div>
+<span>Loading...</span>
+</div>
+`;
+button.disabled = true;
+button.className = "w-full bg-gray-100 text-purple-700/50 py-3 rounded-xl font-medium cursor-not-allowed !rounded-button";
+// Simulate loading delay
+setTimeout(() => {
+// Generate new affirmation entries
+const newAffirmations = [
+{
+date: 'May 23, 2025',
+time: '8:20 AM',
+text: 'I embrace challenges as opportunities for growth and learning.',
+mood: '💪',
+topic: 'Growth'
+},
+{
+date: 'May 22, 2025',
+time: '8:15 AM',
+text: 'I am worthy of success and happiness in all areas of my life.',
+mood: '✨',
+topic: 'Confidence'
+},
+{
+date: 'May 21, 2025',
+time: '8:30 AM',
+text: 'My potential is unlimited, and I can achieve anything I set my mind to.',
+mood: '🌟',
+topic: 'Success'
+}
+];
+// Create and append new affirmation cards
+newAffirmations.forEach((affirmation, index) => {
+const card = document.createElement('div');
+card.className = 'bg-white rounded-xl shadow-sm p-4';
+card.innerHTML = `
+<div class="flex justify-between items-start mb-2">
+<div class="text-sm text-gray-500">${affirmation.date}</div>
+<div class="flex items-center text-sm text-gray-500">
+<i class="far fa-clock mr-1"></i>
+<span>${affirmation.time}</span>
+</div>
+</div>
+<p class="text-gray-800 mb-3 italic">"${affirmation.text}"</p>
+<div class="flex justify-between items-center">
+<div class="flex items-center space-x-2">
+<span class="text-lg">${affirmation.mood}</span>
+<span class="text-xs bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">
+${affirmation.topic}
+</span>
+</div>
+<div class="flex space-x-2">
+<button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 cursor-pointer hover:bg-gray-200 !rounded-button">
+<i class="fas fa-heart"></i>
+</button>
+<button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 cursor-pointer hover:bg-gray-200 !rounded-button">
+<i class="fas fa-share-alt"></i>
+</button>
+</div>
+</div>
+`;
+historyContainer.insertBefore(card, button.parentElement);
+});
+// Update button state
+if (newAffirmations.length < 3) {
+button.innerHTML = 'No more entries';
+button.className = "w-full bg-gray-50 text-gray-400 py-3 rounded-xl font-medium cursor-not-allowed !rounded-button";
+button.disabled = true;
+} else {
+button.innerHTML = 'Load More';
+button.className = "w-full bg-gray-100 text-purple-700 py-3 rounded-xl font-medium cursor-pointer hover:bg-gray-200 !rounded-button";
+button.disabled = false;
+}
+}, 1500);
+}
+}}
+className="w-full bg-gray-100 text-purple-700 py-3 rounded-xl font-medium cursor-pointer hover:bg-gray-200 !rounded-button"
+>
 Load More
 </button>
 </div>
@@ -1663,7 +2032,8 @@ onClick={() => {
 const modal = document.getElementById('add-goal-modal');
 if (modal) modal.style.display = 'none';
 }}
-className="text-gray-400 hover:text-white">
+className="text-gray-400 hover:text-white"
+>
 <i className="fas fa-times"></i>
 </button>
 </div>
@@ -1783,8 +2153,7 @@ setTimeout(() => toast.remove(), 3000);
 return;
 }
 // Get selected icon
-const selectedIconElement = document.querySelector('[id^="icon-btn-"].border-cyan-300 i');
-const selectedIcon = selectedIconElement ? selectedIconElement.className.split('fa-')[1] : 'fire';
+const selectedIcon = document.querySelector('[id^="icon-btn-"].border-cyan-300 i')?.className.split('fa-')[1] || 'fire';
 // Create new goal element
 const newGoal = document.createElement('div');
 newGoal.className = 'bg-gray-700/30 rounded-lg p-3 hover:bg-gray-700/50 transition-all duration-300';
@@ -1802,7 +2171,7 @@ newGoal.innerHTML = `
 <div class="flex flex-col items-end">
 <span class="text-sm font-medium text-white">0/${targetInput.value}</span>
 <span class="text-xs text-cyan-400 flex items-center">
-<i class="fas fa-arrow-up text-xs mr-1"></i>New
+<i class="fas fa-arrow-up text-xs mr-1"></i>0%
 </span>
 </div>
 </div>
@@ -1840,34 +2209,37 @@ Add Goal
 </div>
 </div>
 </div>
+</div>
 </>
 </div>
 </div>
 {/* Tab Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
-        <div className="flex justify-around items-center">
-          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
-            <i className="fas fa-home text-xl mb-1"></i>
-            <span className="text-xs font-bold">Home</span>
-          </Link>
-          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
-            <i className="fas fa-chart-bar text-xl mb-1"></i>
-            <span className="text-xs font-bold">Dashboard</span>
-          </Link>
-          <a href="#" className="flex flex-col items-center py-2 text-amber-300 hover:text-amber-300/60 transition-colors duration-200 no-underline">
-            <i className="fas fa-crown text-xl mb-1 drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]"></i>
-            <span className="text-xs drop-shadow-[0_0_3px_rgba(251,191,36,0.7)]">Premium</span>
-          </a>
-          <a href="#" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
-            <i className="fas fa-route text-xl mb-1"></i>
-            <span className="text-xs font-bold">Journey</span>
-          </a>
-          <a href="#" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
-            <i className="fas fa-users text-xl mb-1"></i>
-            <span className="text-xs font-bold">Community</span>
-          </a>
-        </div>
-      </div>
+<div className="fixed bottom-0 w-full bg-black/90 backdrop-blur-lg border-t border-gray-800/50 px-2 py-1 grid grid-cols-5 z-50">
+<a
+href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
+data-readdy="true"
+className="flex flex-col items-center text-cyan-400 cursor-pointer no-underline"
+>
+<i className="fas fa-house text-lg"></i>
+<span className="text-[10px] mt-0.5">Home</span>
+</a>
+<button className="flex flex-col items-center text-gray-500 cursor-pointer">
+<i className="fas fa-compass text-lg"></i>
+<span className="text-[10px] mt-0.5">Journey</span>
+</button>
+<button className="flex flex-col items-center text-amber-400 cursor-pointer">
+<i className="fas fa-crown text-lg"></i>
+<span className="text-[10px] mt-0.5">Premium</span>
+</button>
+<button className="flex flex-col items-center text-gray-500 cursor-pointer">
+<i className="fas fa-users text-lg"></i>
+<span className="text-[10px] mt-0.5">Community</span>
+</button>
+<button className="flex flex-col items-center text-gray-500 cursor-pointer">
+<i className="fas fa-gear text-lg"></i>
+<span className="text-[10px] mt-0.5">Settings</span>
+</button>
+</div>
 </div>
 );
 };
