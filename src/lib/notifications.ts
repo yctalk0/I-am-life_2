@@ -1,6 +1,6 @@
 
 
-// --- Data ---
+
 export const moodAffirmations: { [key: string]: string[] } = {
     'Happy': ["I am radiating happiness and joy.", "My life is filled with wonderful blessings.", "I choose to see the good in every situation."],
     'Sad': ["This feeling is temporary.", "I am allowed to feel this way.", "It's okay to not be okay."],
@@ -232,28 +232,31 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
-import { Capacitor } from '@capacitor/core';
-import { PushNotifications } from '@capacitor/push-notifications';
-import { LocalNotifications, Schedule, ScheduleOptions, LocalNotificationSchema } from '@capacitor/local-notifications';
-import { getSetting, setSetting } from './db';
+let notificationTimer: NodeJS.Timeout | null = null;
 
-// --- Private Helper Functions ---
-
-const clearAllNotifications = async () => {
-    if (Capacitor.isNativePlatform()) {
-        try {
-            const pending = await LocalNotifications.getPending();
-            if (pending.notifications.length > 0) {
-                await LocalNotifications.cancel(pending);
-            }
-        } catch (e) {
-            console.error("Error clearing notifications", e);
-        }
+export const setupNotifications = async () => {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      console.log('This browser does not support desktop notification.');
+      return false;
     }
-};
 
-export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
+    if (Notification.permission === 'granted') {
+      return true;
+    }
+
+    if (Notification.permission !== 'denied') {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        return true;
+      }
+    }
+    
+    return false;
+  };
+
+  export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
     let affirmations: string[] = [];
+
     if (selectedTopic) {
         const topicData = allTopics.find(t => t.name === selectedTopic);
         if (topicData?.affirmations?.length) {
@@ -266,200 +269,46 @@ export const getAffirmation = (selectedTopic: string | null, currentMood: string
     if (affirmations.length > 0) {
         return affirmations[Math.floor(Math.random() * affirmations.length)];
     }
+
+    // Fallback affirmation
     return "Have a wonderful and positive day!";
 };
 
-const scheduleNotification = async (notification: LocalNotificationSchema, scheduleType?: string, selectedTopic?: string | null, currentMood?: string | null) => {
-    if (Capacitor.isNativePlatform()) {
-        try {
-            await LocalNotifications.schedule({ notifications: [notification] });
-        } catch (e) {
-             console.error("Error scheduling notification", e);
-        }
-    } else if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted' && notification.schedule?.at) {
-        const timeUntilNotification = notification.schedule.at.getTime() - Date.now();
-        if (timeUntilNotification > 0) {
-            setTimeout(() => {
-                new Notification(notification.title || 'Affirmation', {
-                    body: notification.body,
-                    icon: '/notification-logo.png',
+export const applyNotificationSchedule = async (affirmation: string, scheduleType: string, updateAffirmation: (affirmation: string) => void, selectedTopic: string | null, currentMood: string | null, immediate = false, imageUrl?: string) => {
+    if (notificationTimer) {
+        clearTimeout(notificationTimer);
+    }
+
+    const newAffirmation = getAffirmation(selectedTopic, currentMood);
+
+    notificationTimer = setTimeout(async () => {
+        const permissionGranted = await setupNotifications();
+        if (permissionGranted) {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(registration => {
+                    if (registration.active) {
+                        registration.active.postMessage({
+                            type: 'SCHEDULE_NOTIFICATIONS',
+                            payload: {
+                                scheduleType,
+                                affirmation: newAffirmation,
+                                selectedTopic,
+                                currentMood,
+                                immediate,
+                                imageUrl,
+                                fcmOptions: {
+                                    link: '/'
+                                },
+                                options: {
+                                  icon: '/notification-logo.png',
+                                  badge: '/notification-logo.png',
+                                  tag: 'affirmation-notification'
+                                }
+                            },
+                        });
+                    }
                 });
-                if (scheduleType) {
-                    // Schedule the next notification
-                    scheduleNotifications(scheduleType, selectedTopic ?? null, currentMood ?? null);
-                }
-            }, timeUntilNotification);
-        }
-    }
-};
-
-export const scheduleFirstNotification = async (selectedTopic: string | null, currentMood: string | null) => {
-    const permissionGranted = await setupNotifications();
-    if (!permissionGranted) return;
-
-    const affirmationToSend = getAffirmation(selectedTopic, currentMood);
-
-    await scheduleNotification({
-        id: Math.floor(Math.random() * 1000000),
-        title: affirmationToSend,
-        body: "",
-        schedule: {
-          at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
-          allowWhileIdle: true
-        },
-        sound: 'default',
-    });
-};
-
-// --- Public API ---
-
-export const setupNotifications = async () => {
-    if (Capacitor.isNativePlatform()) {
-        try {
-            let localPerms = await LocalNotifications.checkPermissions();
-            if (localPerms.display === 'prompt') {
-                localPerms = await LocalNotifications.requestPermissions();
             }
-            return localPerms.display === 'granted';
-
-        } catch(e) {
-            console.error("Error setting up notifications", e);
-            return false;
         }
-
-    } else if (typeof window !== 'undefined' && 'Notification' in window) {
-        if (Notification.permission === 'granted') {
-            return true;
-        }
-        if (Notification.permission !== 'denied') {
-            const permission = await Notification.requestPermission();
-            return permission === 'granted';
-        }
-        return false;
-    }
-    return false;
-};
-
-export const scheduleNotifications = async (scheduleType: string, selectedTopic: string | null, currentMood: string | null, customAffirmation?: string) => {
-    await clearAllNotifications();
-    const permissionGranted = await setupNotifications();
-    if (!permissionGranted) return;
-
-    const getNewAffirmation = () => customAffirmation || getAffirmation(selectedTopic, currentMood);
-
-    let notificationsToSchedule: LocalNotificationSchema[] = [];
-    const now = new Date();
-
-    const addNotificationWithAffirmation = (schedule: Schedule) => {
-      const affirmation = getNewAffirmation();
-      notificationsToSchedule.push({
-        id: Math.floor(Math.random() * 1000000),
-        title: affirmation,
-        body: "",
-        schedule,
-        sound: 'default',
-      });
-      // Also add to the persistent notification list for the UI
-      addNotification({
-        type: 'system',
-        icon: 'fa-bell',
-        iconBg: 'bg-blue-500/20',
-        iconColor: 'text-blue-500',
-        content: affirmation,
-      });
-    }
-
-    switch (scheduleType) {
-        case 'random':
-            const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20 notifications
-            for (let i = 0; i < notificationCount; i++) {
-                const randomHour = Math.floor(Math.random() * (23 - 4 + 1)) + 4;
-                const randomMinute = Math.floor(Math.random() * 60);
-                let scheduleDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), randomHour, randomMinute);
-                if (scheduleDate < now) {
-                    scheduleDate.setDate(scheduleDate.getDate() + 1);
-                }
-                addNotificationWithAffirmation({ at: scheduleDate, allowWhileIdle: true });
-            }
-            break;
-
-        case 'morning':
-            addNotificationWithAffirmation({
-                at: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0),
-                repeats: true,
-                every: 'day',
-                allowWhileIdle: true
-            });
-            break;
-
-        case 'three':
-            const threeTimes = [5, 8, 11, 14, 17, 20, 23];
-            threeTimes.forEach(hour => {
-                addNotificationWithAffirmation({
-                    at: new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0),
-                    repeats: true,
-                    every: 'day',
-                    allowWhileIdle: true
-                });
-            });
-            break;
-
-        case 'hourly':
-             addNotificationWithAffirmation({
-                on: {
-                    minute: 0
-                },
-                repeats: true,
-                allowWhileIdle: true
-            });
-            break;
-
-        case 'half':
-            addNotificationWithAffirmation({
-                on: {
-                    minute: 0
-                },
-                repeats: true,
-                allowWhileIdle: true
-            });
-            addNotificationWithAffirmation({
-                on: {
-                    minute: 30
-                },
-                repeats: true,
-                allowWhileIdle: true
-            });
-            break;
-    }
-
-    if (notificationsToSchedule.length > 0) {
-      if (Capacitor.isNativePlatform()) {
-        try {
-            await LocalNotifications.schedule({ notifications: notificationsToSchedule });
-        } catch (e) {
-            console.error("Error scheduling notifications", e);
-        }
-      } else {
-         notificationsToSchedule.forEach(notification => {
-            scheduleNotification(notification, scheduleType, selectedTopic, currentMood);
-         });
-      }
-    }
-};
-
-
-export const addNotification = async (notificationData: { type: string; icon: string; iconBg: string; iconColor: string; content: string; }) => {
-  try {
-    let savedNotifications = await getSetting('notifications') || [];
-    const newNotification = {
-      id: `notif-${Date.now()}-${Math.random()}`,
-      ...notificationData,
-      timestamp: new Date().toISOString(),
-      read: false,
-    };
-    const updatedNotifications = [newNotification, ...savedNotifications];
-    await setSetting('notifications', updatedNotifications);
-  } catch (error) {
-    console.error("Failed to add notification:", error);
-  }
+    }, 15000);
 };

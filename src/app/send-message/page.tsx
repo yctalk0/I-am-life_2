@@ -6,7 +6,6 @@ import React, { useState, useEffect } from 'react';
 import { getImageUrl } from '@/lib/getImageUrl';
 import Link from 'next/link';
 import ShareSheet from '@/components/share-sheet';
-import { generateMessageFromImage } from '@/ai/flows/generate-message-from-image';
 
 const App: React.FC = () => {
 const [message, setMessage] = useState('');
@@ -43,43 +42,16 @@ setCharacterCount(text.length);
 };
 
 const handleAiSuggestion = async () => {
-    if (!selectedImage) {
-      const toast = document.createElement('div');
-      toast.className =
-        'fixed top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-      toast.textContent = 'Please upload an Image first';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.classList.add('opacity-100'), 100);
-      setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        setTimeout(() => toast.remove(), 300);
-      }, 2000);
-      return;
-    }
-
-    setAiLoading(true);
-    try {
-      const result = await generateMessageFromImage({
-        imageUrl: selectedImage,
-        intention: selectedCategory,
-        prompt: message,
-      });
-      setMessage(result.message);
-    } catch (error) {
-      console.error('Error generating AI message:', error);
-      const toast = document.createElement('div');
-      toast.className =
-        'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
-      toast.textContent = 'Failed to generate AI message.';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.classList.add('opacity-100'), 100);
-      setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        setTimeout(() => toast.remove(), 300);
-      }, 2000);
-    } finally {
-      setAiLoading(false);
-    }
+    const toast = document.createElement('div');
+    toast.className =
+      'fixed top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-6 py-3 rounded-xl font-medium z-50 opacity-0 transition-opacity duration-300';
+    toast.textContent = 'AI suggestions are currently unavailable.';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.classList.add('opacity-100'), 100);
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      setTimeout(() => toast.remove(), 300);
+    }, 2000);
   };
 const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
 const file = e.target.files?.[0];
