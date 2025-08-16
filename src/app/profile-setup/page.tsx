@@ -9,6 +9,7 @@ import * as z from 'zod';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { createUserProfile, getUserProfile } from '@/lib/user';
+import parsePhoneNumber from 'libphonenumber-js';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(30),
@@ -44,6 +45,25 @@ const ProfileSetupPage: React.FC = () => {
         if (userProfile) {
           router.push('/');
         } else {
+          // Pre-fill form with available data
+          const { displayName, phoneNumber } = currentUser;
+          const defaultValues: Partial<ProfileFormValues> = {};
+          if (displayName) {
+            const nameParts = displayName.split(' ');
+            defaultValues.firstName = nameParts[0] || '';
+            defaultValues.lastName = nameParts.slice(1).join(' ') || '';
+          }
+          if (phoneNumber) {
+            const parsedPhoneNumber = parsePhoneNumber(phoneNumber);
+            if (parsedPhoneNumber) {
+              defaultValues.countryCode = `+${parsedPhoneNumber.countryCallingCode}`;
+              defaultValues.phone = parsedPhoneNumber.nationalNumber;
+            }
+          }
+          
+          // Get existing form values and merge with new ones
+          const currentValues = form.getValues();
+          form.reset({ ...currentValues, ...defaultValues });
           setLoading(false);
         }
       } else {
@@ -51,7 +71,7 @@ const ProfileSetupPage: React.FC = () => {
       }
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, form]);
 
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
@@ -117,7 +137,7 @@ const ProfileSetupPage: React.FC = () => {
             <div className="flex gap-2">
                 <input
                     {...form.register('countryCode')}
-                    placeholder="+91"
+                    placeholder="Code"
                     className="w-20 bg-slate-800 border-slate-700 rounded-md p-2 text-white text-sm focus:ring-blue-500 focus:border-blue-500 h-9"
                 />
                 <input

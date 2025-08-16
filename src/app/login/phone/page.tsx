@@ -15,6 +15,15 @@ const PhoneLoginPage: React.FC = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState('');
   const [recaptchaVerifier, setRecaptchaVerifier] = useState<RecaptchaVerifier | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      const timer = setTimeout(() => setResendCooldown(resendCooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (!auth) return;
@@ -43,10 +52,12 @@ const PhoneLoginPage: React.FC = () => {
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+    setLoading(true);
+
     if (!recaptchaVerifier) {
-        setError("reCAPTCHA not ready. Please wait a moment and try again.");
-        return;
+      setError("reCAPTCHA not ready. Please wait a moment and try again.");
+      setLoading(false);
+      return;
     }
 
     try {
@@ -54,9 +65,12 @@ const PhoneLoginPage: React.FC = () => {
       const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, recaptchaVerifier);
       setConfirmationResult(confirmation);
       setOtpSent(true);
+      setResendCooldown(30); // Start 30-second cooldown
     } catch (error: any) {
       console.error("Error sending OTP:", error);
       setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -113,9 +127,10 @@ const PhoneLoginPage: React.FC = () => {
             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button 
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 disabled:bg-slate-500"
             >
-              Send OTP
+              {loading ? 'Sending...' : 'Send OTP'}
             </button>
           </form>
         ) : (
@@ -153,9 +168,10 @@ const PhoneLoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSendOtp}
-                className="text-slate-400 hover:text-white text-sm"
+                disabled={resendCooldown > 0 || loading}
+                className="text-slate-400 hover:text-white text-sm disabled:text-slate-600"
               >
-                Resend OTP
+                {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
               </button>
             </div>
           </form>

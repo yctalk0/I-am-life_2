@@ -1,18 +1,17 @@
 
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { User, ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, X, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Heart, Bookmark, Share2, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { scheduleNotifications, getAffirmation, moodAffirmations as moodAffirmationsFromNotifications, allTopics as allTopicsFromNotifications, scheduleFirstNotification, addNotification } from '@/lib/notifications';
-import { toJpeg } from 'html-to-image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import ShareSheet from '@/components/share-sheet';
 import { getSetting } from '@/lib/db';
 import { useRouter } from 'next/navigation';
-import { auth, firestore } from '@/lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { firestore } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { calculateDestinyNumber, calculateLifePathNumber, getPredictions } from '@/lib/numerology';
+import { useFirebaseAuth } from '@/hooks/use-auth';
 
 interface Prediction {
     predictions: { [key: string]: number };
@@ -22,8 +21,7 @@ interface Prediction {
 
 const Page: React.FC = () => {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading } = useFirebaseAuth();
 
   const [selectedMood, setSelectedMood] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
@@ -122,33 +120,26 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
+    if (!loading && user) {
         // Fetch user profile to calculate numerology
-        const userDocRef = doc(firestore, 'users', currentUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-            const userData = userDoc.data();
-            setFirstName(userData.firstName);
-            if(userData.firstName && userData.dob) {
-                const destinyNumber = calculateDestinyNumber(userData.firstName);
-                const lifePathNumber = calculateLifePathNumber(userData.dob);
-                const predictions = getPredictions(destinyNumber, lifePathNumber);
-                setNumerologyPrediction(predictions);
+        const userDocRef = doc(firestore, 'users', user.uid);
+        getDoc(userDocRef).then(userDoc => {
+            if (userDoc.exists()) {
+                const userData = userDoc.data();
+                setFirstName(userData.firstName);
+                if(userData.firstName && userData.dob) {
+                    const destinyNumber = calculateDestinyNumber(userData.firstName);
+                    const lifePathNumber = calculateLifePathNumber(userData.dob);
+                    const predictions = getPredictions(destinyNumber, lifePathNumber);
+                    setNumerologyPrediction(predictions);
+                }
             }
-        }
-        setLoading(false);
+        });
+        
         // User is logged in, proceed with app logic
         initializeAppLogic();
-      } else {
-        // User is not logged in, redirect to welcome page
-        router.push('/welcome');
-      }
-    });
-
-    return () => unsubscribe();
-  }, [router]);
+    }
+  }, [user, loading]);
 
 
   const initializeAppLogic = () => {
