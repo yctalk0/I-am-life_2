@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { getAuth, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, indexedDBLocalPersistence, inMemoryPersistence } from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
@@ -18,23 +18,18 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const firestore = getFirestore(app);
-export const auth = getAuth(app);
 export const storage = getStorage(app);
 
-setPersistence(auth, browserLocalPersistence);
+// Conditionally initialize auth for client-side
+let authInstance: ReturnType<typeof getAuth>;
 
-// Conditionally initialize analytics only on the client side
-export const getAnalyticsInstance = () => {
-  if (typeof window !== 'undefined') {
-    return isSupported().then(yes => yes ? getAnalytics(app) : null);
-  }
-  return Promise.resolve(null);
-};
-
-
-export async function uploadFile(file: File, path: string): Promise<string> {
-  const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, file);
-  const downloadURL = await getDownloadURL(storageRef);
-  return downloadURL;
+if (typeof window !== 'undefined') {
+  authInstance = initializeAuth(app, {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence],
+    popupRedirectResolver: browserPopupRedirectResolver,
+  });
+} else {
+  authInstance = getAuth(app);
 }
+
+export const auth = authInstance;

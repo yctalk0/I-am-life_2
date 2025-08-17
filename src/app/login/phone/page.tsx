@@ -26,8 +26,6 @@ const PhoneLoginPage: React.FC = () => {
   }, [resendCooldown]);
 
   useEffect(() => {
-    if (!auth) return;
-
     const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       'size': 'invisible',
       'callback': (response: any) => {
@@ -46,7 +44,7 @@ const PhoneLoginPage: React.FC = () => {
     return () => {
       verifier.clear();
     };
-  }, [auth]);
+  }, []);
 
 
   const handleSendOtp = async (e: React.FormEvent) => {

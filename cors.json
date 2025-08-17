@@ -1,0 +1,7 @@
+[
+  {
+    "origin": ["http://localhost:3000", "http://localhost:9004", "*"],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]
