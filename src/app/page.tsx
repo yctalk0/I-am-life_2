@@ -183,9 +183,10 @@ const Page: React.FC = () => {
         localStorage.setItem('lastUpdateDate', today);
     };
 
+    scheduleFirstNotification(localStorage.getItem('selectedTopic'), localStorage.getItem('currentMood'));
+
     if (lastUpdatedDate !== today) {
         fetchAndSetDailyData();
-        scheduleFirstNotification(localStorage.getItem('selectedTopic'), localStorage.getItem('currentMood'));
     } else {
         const storedImageUrl = localStorage.getItem('backgroundImageUrl');
         if (storedImageUrl) {

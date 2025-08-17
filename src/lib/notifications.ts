@@ -1,5 +1,4 @@
-
-
+import { LocalNotifications, Schedule, ScheduleOptions } from '@capacitor/local-notifications';
 import { getSetting, setSetting } from './db';
 
 export const moodAffirmations: { [key: string]: string[] } = {
@@ -233,32 +232,16 @@ export const moodAffirmations: { [key: string]: string[] } = {
     ]}
 ];
 
-let notificationTimer: NodeJS.Timeout | null = null;
-let currentAffirmation = "Have a wonderful and positive day!";
-const NOTIFICATION_INTERVAL = 30 * 60 * 1000; // 30 minutes
-const DAILY_NOTIFICATION_TIME = 5; // 5 AM
-
 export const setupNotifications = async () => {
-    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-      console.log('This browser does not support desktop notification.');
-      return false;
-    }
-
-    if (Notification.permission === 'granted') {
-      return true;
-    }
-
-    if (Notification.permission !== 'denied') {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
+    let permissions = await LocalNotifications.checkPermissions();
+    if (permissions.display === 'granted') {
         return true;
-      }
     }
-    
-    return false;
-  };
+    permissions = await LocalNotifications.requestPermissions();
+    return permissions.display === 'granted';
+};
 
-  export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
+export const getAffirmation = (selectedTopic: string | null, currentMood: string | null): string => {
     let affirmations: string[] = [];
 
     if (selectedTopic) {
@@ -274,20 +257,26 @@ export const setupNotifications = async () => {
         return affirmations[Math.floor(Math.random() * affirmations.length)];
     }
 
-    // Fallback affirmation
     return "Have a wonderful and positive day!";
 };
-
 
 export const scheduleFirstNotification = async (selectedTopic: string | null, currentMood: string | null) => {
     const permissionGranted = await setupNotifications();
     if (permissionGranted) {
         const affirmation = getAffirmation(selectedTopic, currentMood);
-        new Notification("Your Daily Affirmation", {
-            body: affirmation,
-            icon: '/notification-logo.png',
-            badge: '/notification-logo.png',
-            tag: 'affirmation-notification'
+        const schedule: Schedule = {
+            at: new Date(Date.now() + 15 * 1000), // 15 seconds from now
+            allowWhileIdle: true
+        };
+        await LocalNotifications.schedule({
+            notifications: [{
+                title: "Your Daily Affirmation",
+                body: affirmation,
+                id: new Date().getTime(),
+                schedule: schedule,
+                smallIcon: 'res://mipmap/ic_launcher',
+                sound: 'res://raw/notification'
+            }]
         });
     }
 };
@@ -304,62 +293,76 @@ export const addNotification = async (notification: any) => {
     await setSetting('notifications', notifications);
 };
 
-export const scheduleNotifications = (scheduleType: string, selectedTopic: string | null, currentMood: string | null, affirmation: string) => {
-    if (notificationTimer) {
-        clearInterval(notificationTimer);
+const cancelAllNotifications = async () => {
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length > 0) {
+        await LocalNotifications.cancel(pending);
     }
-    
-    const sendNotification = async (affirmationText: string, imageUrl?: string) => {
-        const permissionGranted = await setupNotifications();
-        if (permissionGranted) {
-            const options: NotificationOptions = {
-                body: affirmationText,
-                icon: '/notification-logo.png',
-                badge: '/notification-logo.png',
-                tag: 'affirmation-notification'
-            };
-            if(imageUrl) {
-                options.image = imageUrl;
-            }
-            new Notification("Your Daily Affirmation", options);
-        }
+};
+
+const createNotificationOptions = (affirmation: string, schedule: Schedule, id: number) => {
+    return {
+        title: "Your Daily Affirmation",
+        body: affirmation,
+        id: id,
+        schedule: schedule,
+        smallIcon: 'res://mipmap/ic_launcher',
+        sound: 'res://raw/notification'
     };
-    
-    currentAffirmation = affirmation;
-    const sendCurrentAffirmation = () => sendNotification(currentAffirmation);
-    
+};
+
+export const scheduleNotifications = async (scheduleType: string, selectedTopic: string | null, currentMood: string | null, affirmation: string) => {
+    const permissionGranted = await setupNotifications();
+    if (!permissionGranted) return;
+
+    await cancelAllNotifications();
+
+    const notificationsToSchedule = [];
+    let idCounter = new Date().getTime();
+
     switch (scheduleType) {
-        case 'hourly':
-            notificationTimer = setInterval(sendCurrentAffirmation, 60 * 60 * 1000);
-            break;
-        case 'three':
-            notificationTimer = setInterval(sendCurrentAffirmation, 3 * 60 * 60 * 1000);
-            break;
-        case 'morning':
-            const now = new Date();
-            const morning = new Date(now.getFullYear(), now.getMonth(), now.getDate(), DAILY_NOTIFICATION_TIME, 0, 0, 0);
-            let nextMorning = morning;
-            if (now.getTime() > morning.getTime()) {
-                nextMorning.setDate(morning.getDate() + 1);
-            }
-            const delay = nextMorning.getTime() - now.getTime();
-            notificationTimer = setTimeout(() => {
-                sendCurrentAffirmation();
-                setInterval(sendCurrentAffirmation, 24 * 60 * 60 * 1000);
-            }, delay);
-            break;
-        case 'half':
-            notificationTimer = setInterval(sendCurrentAffirmation, 30 * 60 * 1000);
-            break;
         case 'random':
-        default:
-            const randomInterval = () => {
-                const newAffirmation = getAffirmation(selectedTopic, currentMood);
-                sendNotification(newAffirmation);
-                const nextInterval = (Math.floor(Math.random() * (45 - 15 + 1)) + 15) * 60 * 1000;
-                notificationTimer = setTimeout(randomInterval, nextInterval);
-            };
-            randomInterval();
+            const startTime = 4; // 4 AM
+            const endTime = 23; // 11 PM (23:59)
+            const notificationCount = Math.floor(Math.random() * 6) + 15; // 15 to 20
+            
+            for (let i = 0; i < notificationCount; i++) {
+                const randomHour = Math.floor(Math.random() * (endTime - startTime)) + startTime;
+                const randomMinute = Math.floor(Math.random() * 60);
+                const now = new Date();
+                const scheduleDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), randomHour, randomMinute);
+                
+                if (scheduleDate > now) {
+                    notificationsToSchedule.push(createNotificationOptions(affirmation, { at: scheduleDate, allowWhileIdle: true }, idCounter++));
+                }
+            }
             break;
+
+        case 'morning':
+            notificationsToSchedule.push(createNotificationOptions(affirmation, { on: { hour: 5, minute: 0 }, repeats: true, every: 'day' }, idCounter++));
+            break;
+
+        case 'three':
+            const threeHourTimes = [5, 8, 11, 14, 17, 20, 23];
+            for (const hour of threeHourTimes) {
+                notificationsToSchedule.push(createNotificationOptions(affirmation, { on: { hour: hour, minute: 0 }, repeats: true, every: 'day' }, idCounter++));
+            }
+            break;
+
+        case 'hourly':
+            notificationsToSchedule.push(createNotificationOptions(affirmation, { on: { minute: 0 }, repeats: true, every: 'hour' }, idCounter++));
+            break;
+
+        case 'half':
+            notificationsToSchedule.push(createNotificationOptions(affirmation, { on: { minute: 0 }, repeats: true, every: 'hour' }, idCounter++));
+            notificationsToSchedule.push(createNotificationOptions(affirmation, { on: { minute: 30 }, repeats: true, every: 'hour' }, idCounter++));
+            break;
+            
+        default:
+            break;
+    }
+
+    if (notificationsToSchedule.length > 0) {
+        await LocalNotifications.schedule({ notifications: notificationsToSchedule });
     }
 };

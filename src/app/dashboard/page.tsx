@@ -208,10 +208,6 @@ useEffect(() => {
 }, []);
 
 useEffect(() => {
-    localStorage.setItem('scheduleType', scheduleType);
-}, [scheduleType]);
-
-useEffect(() => {
     // Set formattedDate on the client side to avoid hydration mismatch
     const today = new Date();
     const options: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
@@ -458,6 +454,7 @@ template.description.toLowerCase().includes(templateSearchQuery.toLowerCase())
 .filter(category => category.templates.length > 0);
 // Handle schedule settings save
 const handleSaveSettings = () => {
+    setSetting('scheduleType', scheduleType);
     scheduleNotifications(scheduleType, selectedTopic, currentMood, dailyAffirmation);
     const messageElement = document.createElement('div');
     messageElement.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-[#00ffcc] text-[#1a2634] px-6 py-3 rounded-md font-medium z-50 opacity-0 transition-opacity duration-300';
@@ -495,9 +492,6 @@ useEffect(() => {
             setDailyAffirmation(storedAffirmation);
         }
         
-        const storedScheduleType = localStorage.getItem('scheduleType') || 'random';
-        setScheduleType(storedScheduleType);
-
         const storedTopic = localStorage.getItem('selectedTopic');
         const storedMood = localStorage.getItem('currentMood');
 
@@ -510,7 +504,7 @@ useEffect(() => {
         }
 
         if (storedAffirmation) {
-          scheduleNotifications(storedScheduleType, storedTopic, storedMood, storedAffirmation);
+          scheduleNotifications(scheduleType, storedTopic, storedMood, storedAffirmation);
         }
     };
 
@@ -1441,5 +1435,3 @@ const DashboardPage = () => {
   }
   
   export default SuspendedDashboardPage;
-
-    
