@@ -1,4 +1,4 @@
-package com.example.app;
+package com.affirmation.station;
 
 import com.getcapacitor.BridgeActivity;
 
