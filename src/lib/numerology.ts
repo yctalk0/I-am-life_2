@@ -41,7 +41,7 @@ export function calculateDestinyNumber(name: string): number {
 
 export function calculateLifePathNumber(dob: string): number {
     // Expects dob in "DD/MM/YYYY" or "YYYY-MM-DD" format. It handles both.
-    const parts = dob.includes('-') ? dob.split('-') : dob.split('/');
+    const parts = dob.includes('-') ? dob.split('-').reverse() : dob.split('/');
     const day = parseInt(parts[0], 10);
     const month = parseInt(parts[1], 10);
     const year = parseInt(parts[2], 10);
