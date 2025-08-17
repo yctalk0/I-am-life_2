@@ -25,7 +25,11 @@ const EmailLoginPage: React.FC = () => {
         router.push('/profile-setup');
       }
     } catch (err: any) {
-      setError(err.message);
+      if (err.code === 'auth/invalid-credential') {
+        setError("User not found, please sign up if you are logging in for the first time");
+      } else {
+        setError(err.message);
+      }
     }
   };
 
