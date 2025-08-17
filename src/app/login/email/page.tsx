@@ -76,7 +76,14 @@ const EmailLoginPage: React.FC = () => {
 
         <div className="text-center mt-4">
           <button onClick={() => setIsLogin(!isLogin)} className="text-slate-400 hover:text-white text-sm">
-            {isLogin ? 'Need an account? Sign Up' : 'Already have an account? Log In'}
+            {isLogin ? (
+              <>
+                Need an account?{' '}
+                <span className="font-bold text-cyan-400">Sign Up</span>
+              </>
+            ) : (
+              'Already have an account? Log In'
+            )}
           </button>
         </div>
          <div className="text-center mt-4">
