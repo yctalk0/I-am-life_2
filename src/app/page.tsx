@@ -10,7 +10,7 @@ import { getSetting } from '@/lib/db';
 import { useRouter } from 'next/navigation';
 import { firestore } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { calculateDestinyNumber, calculateLifePathNumber, getPredictions } from '@/lib/numerology';
+import { getPredictions } from '@/lib/numerology';
 import { useAuth } from '@/context/AuthContext';
 
 interface Prediction {
@@ -121,22 +121,18 @@ const Page: React.FC = () => {
 
   useEffect(() => {
     if (!loading && user) {
-        // Fetch user profile to calculate numerology
         const userDocRef = doc(firestore, 'users', user.uid);
         getDoc(userDocRef).then(userDoc => {
             if (userDoc.exists()) {
                 const userData = userDoc.data();
                 setFirstName(userData.firstName);
                 if(userData.firstName && userData.dob) {
-                    const destinyNumber = calculateDestinyNumber(userData.firstName);
-                    const lifePathNumber = calculateLifePathNumber(userData.dob);
-                    const predictions = getPredictions(destinyNumber, lifePathNumber);
+                    const predictions = getPredictions(userData.firstName, userData.dob);
                     setNumerologyPrediction(predictions);
                 }
             }
         });
         
-        // User is logged in, proceed with app logic
         initializeAppLogic();
     }
   }, [user, loading]);
@@ -588,7 +584,7 @@ const Page: React.FC = () => {
                         <div
                         className={`h-full rounded-full transition-all duration-1000 ease-out ${moodData[key as keyof typeof moodData]?.color || 'bg-cyan-500'}`}
                         style={{
-                            width: `${moodData[key as keyof typeof moodData]?.percentage || 0}%`,
+                            width: `${value}%`,
                         }}
                         >
                         </div>

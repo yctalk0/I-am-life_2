@@ -1,4 +1,5 @@
 
+
 import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { firestore } from './firebase';
 import { User } from 'firebase/auth';
@@ -29,7 +30,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
 export async function createUserProfile(user: User, profileData: Omit<UserProfile, 'notificationSettings' | 'email'>) {
   const userDocRef = doc(firestore, 'users', user.uid);
   
-  const newUserProfile: UserProfile = {
+  const newUserProfile = {
     ...profileData,
     email: user.email!,
     notificationSettings: {

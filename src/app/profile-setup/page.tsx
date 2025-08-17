@@ -61,7 +61,6 @@ const ProfileSetupPage: React.FC = () => {
             }
           }
           
-          // Get existing form values and merge with new ones
           const currentValues = form.getValues();
           form.reset({ ...currentValues, ...defaultValues });
           setLoading(false);
@@ -76,7 +75,6 @@ const ProfileSetupPage: React.FC = () => {
   const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     try {
-      // The date from the input is YYYY-MM-DD, let's convert it to DD/MM/YYYY for storage
       const [year, month, day] = data.dob.split('-');
       const formattedDob = `${day}/${month}/${year}`;
 
