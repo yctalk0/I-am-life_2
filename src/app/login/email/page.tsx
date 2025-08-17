@@ -82,7 +82,10 @@ const EmailLoginPage: React.FC = () => {
                 <span className="font-bold text-cyan-400">Sign Up</span>
               </>
             ) : (
-              'Already have an account? Log In'
+              <>
+                Already have an account?{' '}
+                <span className="font-bold text-cyan-400">Log In</span>
+              </>
             )}
           </button>
         </div>
