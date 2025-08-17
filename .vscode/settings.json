@@ -1,4 +1,7 @@
 {
     "editor.experimental.treeSitterTelemetry": false,
-    "java.configuration.updateBuildConfiguration": "automatic"
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.project.sourcePaths": [
+        "android/app/src/main/java"
+    ]
 }

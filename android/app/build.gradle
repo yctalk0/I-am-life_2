@@ -4,6 +4,7 @@ apply plugin: 'com.android.application'
 android {
     namespace "com.affirmation.station"
     compileSdk rootProject.ext.compileSdkVersion
+    buildToolsVersion "34.0.0"
     defaultConfig {
         applicationId "com.affirmation.station"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -21,6 +22,11 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java']
         }
     }
 }
