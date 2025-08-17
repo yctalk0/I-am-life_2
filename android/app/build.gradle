@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+// Adding a comment to try and invalidate the Gradle cache.
 
 android {
     namespace "com.affirmation.station"
