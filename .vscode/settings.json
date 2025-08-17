@@ -1,3 +1,4 @@
 {
-    "editor.experimental.treeSitterTelemetry": false
+    "editor.experimental.treeSitterTelemetry": false,
+    "java.configuration.updateBuildConfiguration": "automatic"
 }
