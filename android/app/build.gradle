@@ -4,7 +4,6 @@ apply plugin: 'com.android.application'
 android {
     namespace "com.affirmation.station"
     compileSdk rootProject.ext.compileSdkVersion
-    buildToolsVersion "34.0.0"
     defaultConfig {
         applicationId "com.affirmation.station"
         minSdkVersion rootProject.ext.minSdkVersion
