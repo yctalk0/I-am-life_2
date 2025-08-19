@@ -1,5 +1,5 @@
 
-import { setSetting } from './db';
+import { getSetting, setSetting } from './db';
 import { LocalNotifications, ScheduleOptions, LocalNotificationSchema, Schedule } from '@capacitor/local-notifications';
 
 export const moodAffirmations: { [key: string]: string[] } = {
