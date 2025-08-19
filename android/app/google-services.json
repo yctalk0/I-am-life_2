@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "1060188898957",
     "project_id": "affirmation-station-tc7qu",
-    "storage_bucket": "venusdgital.com"
+    "storage_bucket": "affirmation-station-tc7qu.firebasestorage.app"
   },
   "client": [
     {
@@ -13,6 +13,14 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "1060188898957-jttbahv8lk0ed2v426rttbol3ej5mnt4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.affirmation.station",
+            "certificate_hash": "e5344094001bcc94c160d1ff0b409302f2ccca7a"
+          }
+        },
         {
           "client_id": "1060188898957-a51pub40pvqk8hllqj60g4ichf2mkjv1.apps.googleusercontent.com",
           "client_type": 3

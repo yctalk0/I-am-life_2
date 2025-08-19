@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithRedirect } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Mail, Phone } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -19,13 +19,9 @@ const LoginPage: React.FC = () => {
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithRedirect(auth, provider);
     } catch (error: any) {
-      if (error.code === "auth/popup-closed-by-user") {
-        console.log("User closed the Google login popup");
-      } else {
-        console.error("Google login error:", error);
-      }
+      console.error("Google login error:", error);
     }
   };
 
@@ -34,7 +30,7 @@ const LoginPage: React.FC = () => {
   }
 
   if (user) {
-    router.push('/dashboard');
+    router.push('/');
     return null;
   }
 

@@ -81,7 +81,7 @@ const PhoneLoginPage: React.FC = () => {
     }
     try {
       await confirmationResult.confirm(otp);
-      router.push('/profile-setup');
+      router.push('/');
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
       setError(error.message);

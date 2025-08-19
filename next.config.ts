@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: '/manifest.json',
+        destination: 'https://4000-firebase-studio-1753800764167.cluster-nzwlpk54dvagsxetkvxzbvslyi.cloudworkstations.dev/manifest.json',
+      },
+      {
+        source: '/_workstation/:path*',
+        destination: 'https://4000-firebase-studio-1753800764167.cluster-nzwlpk54dvagsxetkvxzbvslyi.cloudworkstations.dev/_workstation/:path*',
+      },
+      {
         source: '/api/image-proxy',
         destination: 'https://firebasestorage.googleapis.com/:path*',
       },

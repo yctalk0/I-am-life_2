@@ -7,7 +7,7 @@ import { getAnalytics, isSupported } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDf3eyA61vehW7lKQnU_1wPWXRCtJOR8pk",
-  authDomain: "affirmation-station-tc7qu.firebaseapp.com",
+  authDomain: typeof window !== 'undefined' ? window.location.hostname : "affirmation-station-tc7qu.firebaseapp.com",
   projectId: "affirmation-station-tc7qu",
   storageBucket: "affirmation-station-tc7qu.appspot.com",
   messagingSenderId: "1060188898957",
@@ -19,6 +19,16 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const firestore = getFirestore(app);
 export const storage = getStorage(app);
+
+// Conditionally initialize analytics for client-side
+let analytics;
+const initializeAnalytics = async () => {
+    if (typeof window !== 'undefined' && await isSupported()) {
+        analytics = getAnalytics(app);
+    }
+};
+initializeAnalytics();
+export { analytics };
 
 // Conditionally initialize auth for client-side
 let authInstance: ReturnType<typeof getAuth>;
