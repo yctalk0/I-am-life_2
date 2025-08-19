@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
@@ -10,17 +11,33 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        router.push("/login");
-      } else if (pathname === "/login" || pathname === "/welcome") {
-        router.push("/dashboard");
-      }
+    if (loading) {
+      return; // Wait for the authentication state to be determined
+    }
+
+    if (!user) {
+      // If not logged in, redirect to login page
+      router.push("/login");
+    } else if (pathname === "/login" || pathname === "/welcome") {
+      // If logged in and on a public page, redirect to home
+      router.push("/");
     }
   }, [user, loading, router, pathname]);
 
-  if (loading) return <p>Loading...</p>;
-  if (!user) return null;
+  // While loading, you can show a loader or nothing
+  if (loading) {
+    return (
+        <div className="h-screen w-screen flex items-center justify-center bg-slate-800 text-white">
+            <div>Loading...</div>
+        </div>
+    );
+  }
 
-  return <>{children}</>;
+  // If there's a user and we are on a protected route, render the children
+  if (user) {
+    return <>{children}</>;
+  }
+
+  // If there's no user, we are likely redirecting, so return null
+  return null;
 }
