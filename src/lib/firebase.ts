@@ -1,8 +1,8 @@
 
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, indexedDBLocalPersistence, inMemoryPersistence } from "firebase/auth";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getAuth } from "firebase/auth";
+import { getStorage } from "firebase/storage";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
 const firebaseConfig = {
@@ -19,6 +19,7 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const firestore = getFirestore(app);
 export const storage = getStorage(app);
+export const auth = getAuth(app);
 
 // Conditionally initialize analytics for client-side
 let analytics;
@@ -29,17 +30,3 @@ const initializeAnalytics = async () => {
 };
 initializeAnalytics();
 export { analytics };
-
-// Conditionally initialize auth for client-side
-let authInstance: ReturnType<typeof getAuth>;
-
-if (typeof window !== 'undefined') {
-  authInstance = initializeAuth(app, {
-    persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence],
-    popupRedirectResolver: browserPopupRedirectResolver,
-  });
-} else {
-  authInstance = getAuth(app);
-}
-
-export const auth = authInstance;

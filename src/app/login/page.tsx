@@ -24,28 +24,30 @@ const LoginPage: React.FC = () => {
 
     try {
       if (isDevelopment) {
-        await signInWithPopup(auth, provider);
-      } else {
         await signInWithRedirect(auth, provider);
+      } else {
+        await signInWithPopup(auth, provider);
       }
     } catch (error: any) {
       if (error.code !== 'auth/popup-closed-by-user') {
         console.error("Google login error:", error);
       }
     } finally {
+      // In a redirect flow, this part might not be reached immediately.
+      // The loading state will be reset on page reload after redirect.
       setGoogleLoading(false);
     }
   };
 
   useEffect(() => {
     const isDevelopment = typeof window !== 'undefined' && (window.location.hostname.includes("localhost") || window.location.hostname.includes("cloudworkstations.dev"));
-    if (!isDevelopment) {
+    if (isDevelopment) {
       const checkRedirectResult = async () => {
         try {
           setGoogleLoading(true);
           const result = await getRedirectResult(auth);
           if (result?.user) {
-            console.log("User logged in:", result.user);
+            console.log("User logged in via redirect:", result.user);
           }
         } catch (error: any) {
           console.error("Google redirect result error:", error);
@@ -57,7 +59,7 @@ const LoginPage: React.FC = () => {
     }
   }, []);
 
-  if (loading) {
+  if (loading || googleLoading) {
     return <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">Loading...</div>;
   }
 
