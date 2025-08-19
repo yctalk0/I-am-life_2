@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithRedirect, getRedirectResult, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Mail, Phone } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -20,8 +20,14 @@ const LoginPage: React.FC = () => {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     const provider = new GoogleAuthProvider();
+    const isDevelopment = typeof window !== 'undefined' && (window.location.hostname.includes("localhost") || window.location.hostname.includes("cloudworkstations.dev"));
+
     try {
-      await signInWithPopup(auth, provider);
+      if (isDevelopment) {
+        await signInWithPopup(auth, provider);
+      } else {
+        await signInWithRedirect(auth, provider);
+      }
     } catch (error: any) {
       if (error.code !== 'auth/popup-closed-by-user') {
         console.error("Google login error:", error);
@@ -30,6 +36,26 @@ const LoginPage: React.FC = () => {
       setGoogleLoading(false);
     }
   };
+
+  useEffect(() => {
+    const isDevelopment = typeof window !== 'undefined' && (window.location.hostname.includes("localhost") || window.location.hostname.includes("cloudworkstations.dev"));
+    if (!isDevelopment) {
+      const checkRedirectResult = async () => {
+        try {
+          setGoogleLoading(true);
+          const result = await getRedirectResult(auth);
+          if (result?.user) {
+            console.log("User logged in:", result.user);
+          }
+        } catch (error: any) {
+          console.error("Google redirect result error:", error);
+        } finally {
+          setGoogleLoading(false);
+        }
+      };
+      checkRedirectResult();
+    }
+  }, []);
 
   if (loading) {
     return <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">Loading...</div>;
