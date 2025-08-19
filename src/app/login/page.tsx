@@ -23,7 +23,9 @@ const LoginPage: React.FC = () => {
     try {
       await signInWithPopup(auth, provider);
     } catch (error: any) {
-      console.error("Google login error:", error);
+      if (error.code !== 'auth/popup-closed-by-user') {
+        console.error("Google login error:", error);
+      }
     } finally {
       setGoogleLoading(false);
     }
