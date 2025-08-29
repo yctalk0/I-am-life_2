@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications, addNotification } from '@/lib/notifications';
 import ShareSheet from '@/components/share-sheet';
@@ -535,7 +536,7 @@ const getNewAffirmation = async () => {
 return (
 <div className="relative bg-[#1a2634] min-h-screen pb-16 text-white">
 {/* Nav Bar */}
-<div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-[#2a3844]">
+<div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm border-b border-gray-700">
 <div className="flex justify-between items-center px-4 py-3 mt-9">
 <div className="flex items-center">
 <img
@@ -1121,7 +1122,7 @@ Get Detailed Analysis
 <div className="bg-[#2a3844] rounded-md overflow-hidden">
 <div className="relative h-[140px]">
 <img
-src={getImageUrl('deep-affirm', '1_health.jpg')}
+src="https://firebasestorage.googleapis.com/v0/b/affirmation-station-tc7qu.appspot.com/o/deep-affirm%2F1_health.jpg?alt=media"
 alt="Health Flow"
 className="w-full h-full object-cover"
 data-ai-hint="healing energy"
@@ -1428,9 +1429,11 @@ const DashboardPage = () => {
   
   const SuspendedDashboardPage = () => {
     return (
-      <Suspense fallback={<div>Loading...</div>}>
-        <DashboardPage />
-      </Suspense>
+      <ProtectedRoute>
+        <Suspense fallback={<div>Loading...</div>}>
+          <DashboardPage />
+        </Suspense>
+      </ProtectedRoute>
     );
   }
   

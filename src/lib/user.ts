@@ -43,6 +43,33 @@ export async function createUserProfile(user: User, profileData: Omit<UserProfil
   return newUserProfile;
 }
 
+export async function getOrCreateUserProfile(user: User) {
+  const userDocRef = doc(firestore, 'users', user.uid);
+  const userDoc = await getDoc(userDocRef);
+
+  if (userDoc.exists()) {
+    return userDoc.data() as UserProfile;
+  } else {
+    const { displayName, email } = user;
+    const [firstName, lastName] = displayName ? displayName.split(' ') : ['', ''];
+    
+    const newUserProfile = {
+      firstName,
+      lastName,
+      dob: '',
+      email: email!,
+      phone: '',
+      notificationSettings: {
+        morning: "07:00",
+        evening: "20:00"
+      }
+    };
+    
+    await setDoc(userDocRef, newUserProfile);
+    return newUserProfile;
+  }
+}
+
 export async function updateUserProfile(userId: string, profileData: Partial<UserProfile>) {
     const userDocRef = doc(firestore, 'users', userId);
     await setDoc(userDocRef, profileData, { merge: true });
