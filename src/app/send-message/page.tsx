@@ -153,7 +153,7 @@ return (
 {/* Navigation Bar */}
 <div className="fixed w-full top-0 z-50 bg-[#1b2837]/80 backdrop-blur-sm border-b border-white/10">
 <div className="flex justify-between items-center px-4 py-4 mt-8">
-<Link href="/dashboard?tab=deep" className="text-white hover:text-cyan-400 transition-colors no-underline">
+<Link href="/" className="text-white hover:text-cyan-400 transition-colors no-underline">
 <i className="fas fa-arrow-left text-xl"></i>
 </Link>
 <div className="text-lg font-semibold text-white">Send Message to Universe</div>
