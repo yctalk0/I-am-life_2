@@ -3,7 +3,6 @@
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNotifications, addNotification } from '@/lib/notifications';
@@ -1420,21 +1419,20 @@ affirmationText={dailyAffirmation}
 );
 };
 
-const DashboardPage = () => {
-    const searchParams = useSearchParams();
-    const initialTab = searchParams.get('tab');
+const DashboardPage = (props: any) => {
+    // Accept props as any to satisfy Next.js generated PageProps typing.
+    // Safely read searchParams from props and normalize to a string | null.
+    const searchParams = (props?.searchParams ?? {}) as Record<string, string | string[] | undefined>;
+    const rawTab = searchParams?.tab;
+    const initialTab = Array.isArray(rawTab) ? rawTab[0] : (typeof rawTab === 'string' ? rawTab : null);
   
-    return <App initialTab={initialTab} />;
-  }
-  
-  const SuspendedDashboardPage = () => {
     return (
-      <ProtectedRoute>
-        <Suspense fallback={<div>Loading...</div>}>
-          <DashboardPage />
-        </Suspense>
-      </ProtectedRoute>
+        <ProtectedRoute>
+            <Suspense fallback={<div>Loading...</div>}>
+                <App initialTab={initialTab} />
+            </Suspense>
+        </ProtectedRoute>
     );
-  }
+}
   
-  export default SuspendedDashboardPage;
+export default DashboardPage;

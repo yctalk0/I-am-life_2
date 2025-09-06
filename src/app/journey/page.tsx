@@ -1,7 +1,13 @@
 "use client";
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import * as echarts from 'echarts';
+import { EChartsOption } from 'echarts';
+
+interface MoodAffirmations {
+  [key: string]: { text: string; date: string }[];
+}
+
 const App: React.FC = () => {
 // Add fade-in-out animation style
 React.useEffect(() => {
@@ -53,73 +59,75 @@ const handleExport = () => {
 setShowExportDialog(false);
 };
 const handlePeriodChange = (period: 'week' | 'month' | 'year') => {
-setActivePeriod(period);
-const moodChart = echarts.getInstanceByDom(document.getElementById('mood-chart') as HTMLElement);
-const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
-if (moodChart && topicChart) {
-// Update mood chart data based on period
-const moodOption = moodChart.getOption();
-if (period === 'month') {
-moodOption.series[0].data = [
-{ value: 15, name: 'Happy 😊' },
-{ value: 12, name: 'Peaceful 😌' },
-{ value: 8, name: 'Anxious 😰' },
-{ value: 5, name: 'Grateful 🙏' },
-{ value: 4, name: 'Inspired ✨' }
-];
-} else {
-moodOption.series[0].data = [
-{ value: 12, name: 'Happy 😊' },
-{ value: 8, name: 'Peaceful 😌' },
-{ value: 5, name: 'Anxious 😰' },
-{ value: 3, name: 'Grateful 🙏' },
-{ value: 2, name: 'Inspired ✨' }
-];
-}
-moodChart.setOption(moodOption);
-// Update topic chart data based on period
-const topicOption = topicChart.getOption();
-if (period === 'month') {
-topicOption.series[0].data = [
-{ value: 22, name: 'Confidence' },
-{ value: 18, name: 'Health' },
-{ value: 15, name: 'Love' },
-{ value: 12, name: 'Wealth' },
-{ value: 8, name: 'Career' },
-{ value: 6, name: 'Spirituality' },
-{ value: 10, name: 'Growth' }
-];
-} else {
-topicOption.series[0].data = [
-{ value: 18, name: 'Confidence' },
-{ value: 15, name: 'Health' },
-{ value: 12, name: 'Love' },
-{ value: 9, name: 'Wealth' },
-{ value: 6, name: 'Career' },
-{ value: 4, name: 'Spirituality' },
-{ value: 8, name: 'Growth' }
-];
-}
-topicChart.setOption(topicOption);
-}
+    setActivePeriod(period);
+    const moodChart = echarts.getInstanceByDom(document.getElementById('mood-chart') as HTMLElement);
+    const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
+    if (moodChart && topicChart) {
+        const moodOption = moodChart.getOption() as EChartsOption;
+        if (moodOption && moodOption.series && Array.isArray(moodOption.series)) {
+            if (period === 'month') {
+                (moodOption.series[0] as any).data = [
+                    { value: 15, name: 'Happy 😊' },
+                    { value: 12, name: 'Peaceful 😌' },
+                    { value: 8, name: 'Anxious 😰' },
+                    { value: 5, name: 'Grateful 🙏' },
+                    { value: 4, name: 'Inspired ✨' }
+                ];
+            } else {
+                (moodOption.series[0] as any).data = [
+                    { value: 12, name: 'Happy 😊' },
+                    { value: 8, name: 'Peaceful 😌' },
+                    { value: 5, name: 'Anxious 😰' },
+                    { value: 3, name: 'Grateful 🙏' },
+                    { value: 2, name: 'Inspired ✨' }
+                ];
+            }
+            moodChart.setOption(moodOption);
+        }
+
+        const topicOption = topicChart.getOption() as EChartsOption;
+        if (topicOption && topicOption.series && Array.isArray(topicOption.series)) {
+            if (period === 'month') {
+                (topicOption.series[0] as any).data = [
+                    { value: 22, name: 'Confidence' },
+                    { value: 18, name: 'Health' },
+                    { value: 15, name: 'Love' },
+                    { value: 12, name: 'Wealth' },
+                    { value: 8, name: 'Career' },
+                    { value: 6, name: 'Spirituality' },
+                    { value: 10, name: 'Growth' }
+                ];
+            } else {
+                (topicOption.series[0] as any).data = [
+                    { value: 18, name: 'Confidence' },
+                    { value: 15, name: 'Health' },
+                    { value: 12, name: 'Love' },
+                    { value: 9, name: 'Wealth' },
+                    { value: 6, name: 'Career' },
+                    { value: 4, name: 'Spirituality' },
+                    { value: 8, name: 'Growth' }
+                ];
+            }
+            topicChart.setOption(topicOption);
+        }
+    }
 };
-// Helper function to get affirmations by mood
 const getMoodAffirmations = (mood: string) => {
-const moodAffirmations = {
-'Happy 😊': [
-{ text: 'I am capable of achieving anything I set my mind to.', date: 'May 30, 2025' },
-{ text: 'Today is filled with endless possibilities.', date: 'May 29, 2025' }
-],
-'Peaceful 😌': [
-{ text: 'I am at peace with where I am in my journey.', date: 'May 28, 2025' },
-{ text: 'Tranquility flows through me with every breath.', date: 'May 27, 2025' }
-],
-'Anxious 😰': [
-{ text: 'I am stronger than my fears and anxieties.', date: 'May 26, 2025' },
-{ text: 'This feeling is temporary and I can overcome it.', date: 'May 25, 2025' }
-]
-};
-return moodAffirmations[mood] || [];
+    const moodAffirmations: MoodAffirmations = {
+        'Happy 😊': [
+            { text: 'I am capable of achieving anything I set my mind to.', date: 'May 30, 2025' },
+            { text: 'Today is filled with endless possibilities.', date: 'May 29, 2025' }
+        ],
+        'Peaceful 😌': [
+            { text: 'I am at peace with where I am in my journey.', date: 'May 28, 2025' },
+            { text: 'Tranquility flows through me with every breath.', date: 'May 27, 2025' }
+        ],
+        'Anxious 😰': [
+            { text: 'I am stronger than my fears and anxieties.', date: 'May 26, 2025' },
+            { text: 'This feeling is temporary and I can overcome it.', date: 'May 25, 2025' }
+        ]
+    };
+    return moodAffirmations[mood] || [];
 };
 // Current date
 const today = new Date();
@@ -197,32 +205,33 @@ React.useEffect(() => {
 const moodChartElement = document.getElementById('mood-chart');
 if (moodChartElement) {
 const moodChart = echarts.init(moodChartElement);
-const moodOption = {
-backgroundColor: 'transparent',
-tooltip: {
-trigger: 'item',
-formatter: '{b}: {c} days ({d}%)',
-backgroundColor: 'rgba(23, 23, 23, 0.9)',
-borderColor: '#333',
-textStyle: { color: '#fff' },
-borderWidth: 1,
-padding: [8, 12],
-borderRadius: 8,
-},
-animation: true,
-animationDuration: 1000,
-animationEasing: 'cubicInOut',
-legend: {
-orient: 'vertical',
-right: '5%',
-top: 'center',
-textStyle: { color: '#fff', fontSize: 12 },
-itemGap: 12,
-formatter: name => {
-const item = moodOption.series[0].data.find(d => d.name === name);
-return `${name} ${item ? `(${item.value})` : ''}`;
-}
-},
+const moodOption: EChartsOption = {
+    backgroundColor: 'transparent',
+    tooltip: {
+        trigger: 'item',
+        formatter: '{b}: {c} days ({d}%)',
+        backgroundColor: 'rgba(23, 23, 23, 0.9)',
+        borderColor: '#333',
+        textStyle: { color: '#fff' },
+        borderWidth: 1,
+        padding: [8, 12],
+        borderRadius: 8,
+    },
+    animation: true,
+    animationDuration: 1000,
+    animationEasing: 'cubicInOut',
+    legend: {
+        orient: 'vertical',
+        right: '5%',
+        top: 'center',
+        textStyle: { color: '#fff', fontSize: 12 },
+        itemGap: 12,
+        formatter: (name: string) => {
+            const seriesData = (moodOption.series as any[])[0].data;
+            const item = seriesData.find((d: any) => d.name === name);
+            return `${name} ${item ? `(${item.value})` : ''}`;
+        }
+    },
 color: ['#22c55e', '#0ea5e9', '#f43f5e', '#f59e0b', '#8b5cf6'],
 series: [
 {
@@ -246,7 +255,6 @@ formatter: '{d}%',
 fontSize: 14,
 fontWeight: 'bold',
 color: '#fff',
-textShadow: '0 1px 2px rgba(0,0,0,0.2)',
 distanceToLabelLine: 5,
 },
 labelLine: {
@@ -311,16 +319,16 @@ moodChart.resize();
 const topicChartElement = document.getElementById('topic-chart');
 if (topicChartElement) {
 const topicChart = echarts.init(topicChartElement);
-const topicOption = {
-backgroundColor: 'transparent',
-tooltip: {
-trigger: 'item',
-formatter: '{b}: {c} affirmations ({d}%)',
-backgroundColor: 'rgba(23, 23, 23, 0.9)',
-borderColor: '#333',
-textStyle: { color: '#fff' },
-borderWidth: 1
-},
+const topicOption: EChartsOption = {
+    backgroundColor: 'transparent',
+    tooltip: {
+        trigger: 'item',
+        formatter: '{b}: {c} affirmations ({d}%)',
+        backgroundColor: 'rgba(23, 23, 23, 0.9)',
+        borderColor: '#333',
+        textStyle: { color: '#fff' },
+        borderWidth: 1
+    },
 legend: {
 type: 'scroll',
 orient: 'horizontal',
@@ -1401,9 +1409,9 @@ if (selectedBtn) {
 selectedBtn.className = "w-8 h-8 rounded-full border-2 border-white cursor-pointer";
 }
 // Update preview icon background
-const previewIconContainer = document.querySelector('.preview-icon-container');
+const previewIconContainer = document.querySelector<HTMLElement>('.preview-icon-container');
 if (previewIconContainer) {
-previewIconContainer.style.backgroundColor = `${color}20`;
+    previewIconContainer.style.backgroundColor = `${color}20`;
 }
 const previewIcon = document.getElementById('preview-icon');
 if (previewIcon) {
@@ -1474,22 +1482,24 @@ description: descInput?.value || ''
 // Get chart instance and update data
 const topicChart = echarts.getInstanceByDom(document.getElementById('topic-chart') as HTMLElement);
 if (topicChart) {
-const option = topicChart.getOption();
-const currentData = option.series[0].data;
-const updatedData = [...currentData, {
-value: 0,
-name: newTopic.name,
-itemStyle: {
-color: selectedColor,
-shadowBlur: 5,
-shadowColor: `${selectedColor}33`
-}
-}];
-topicChart.setOption({
-series: [{
-data: updatedData
-}]
-});
+    const option = topicChart.getOption() as EChartsOption;
+    if (option && option.series && Array.isArray(option.series)) {
+        const currentData = (option.series[0] as any).data;
+        const updatedData = [...currentData, {
+            value: 0,
+            name: newTopic.name,
+            itemStyle: {
+                color: selectedColor,
+                shadowBlur: 5,
+                shadowColor: `${selectedColor}33`
+            }
+        }];
+        topicChart.setOption({
+            series: [{
+                data: updatedData
+            }]
+        });
+    }
 }
 // Add new topic to list
 const topicsList = document.querySelector('.space-y-4');
@@ -1711,17 +1721,17 @@ showFocusTime: focusTimeCheck?.checked || true,
 showPeakHours: peakHoursCheck?.checked || true
 };
 // Update UI based on settings
-const consistencyCard = document.querySelector('.text-white/70:contains("Consistency")');
-const focusTimeCard = document.querySelector('.text-white/70:contains("Focus Time")');
-const peakHoursSection = document.querySelector('h4:contains("Peak Practice Hours")');
-if (consistencyCard) {
-consistencyCard.parentElement.style.display = settings.showConsistency ? 'block' : 'none';
+const consistencyCard = document.querySelector<HTMLElement>('.text-white/70:contains("Consistency")');
+const focusTimeCard = document.querySelector<HTMLElement>('.text-white/70:contains("Focus Time")');
+const peakHoursSection = document.querySelector<HTMLElement>('h4:contains("Peak Practice Hours")');
+if (consistencyCard && consistencyCard.parentElement) {
+    consistencyCard.parentElement.style.display = settings.showConsistency ? 'block' : 'none';
 }
-if (focusTimeCard) {
-focusTimeCard.parentElement.style.display = settings.showFocusTime ? 'block' : 'none';
+if (focusTimeCard && focusTimeCard.parentElement) {
+    focusTimeCard.parentElement.style.display = settings.showFocusTime ? 'block' : 'none';
 }
-if (peakHoursSection) {
-peakHoursSection.parentElement.style.display = settings.showPeakHours ? 'block' : 'none';
+if (peakHoursSection && peakHoursSection.parentElement) {
+    peakHoursSection.parentElement.style.display = settings.showPeakHours ? 'block' : 'none';
 }
 // Close dropdown
 const dropdown = document.getElementById('practice-settings-dropdown');
@@ -1893,7 +1903,7 @@ button.innerHTML = `
 <span>Loading...</span>
 </div>
 `;
-button.disabled = true;
+(button as HTMLButtonElement).disabled = true;
 button.className = "w-full bg-gray-100 text-purple-700/50 py-3 rounded-xl font-medium cursor-not-allowed !rounded-button";
 // Simulate loading delay
 setTimeout(() => {
@@ -1957,11 +1967,11 @@ historyContainer.insertBefore(card, button.parentElement);
 if (newAffirmations.length < 3) {
 button.innerHTML = 'No more entries';
 button.className = "w-full bg-gray-50 text-gray-400 py-3 rounded-xl font-medium cursor-not-allowed !rounded-button";
-button.disabled = true;
+(button as HTMLButtonElement).disabled = true;
 } else {
 button.innerHTML = 'Load More';
 button.className = "w-full bg-gray-100 text-purple-700 py-3 rounded-xl font-medium cursor-pointer hover:bg-gray-200 !rounded-button";
-button.disabled = false;
+(button as HTMLButtonElement).disabled = false;
 }
 }, 1500);
 }

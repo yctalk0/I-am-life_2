@@ -117,12 +117,16 @@ const sendToUniverse = () => {
 <li>• Take inspired action when opportunities arise</li>
 </ul>
 </div>
-<button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
+<button id="continue-journey-btn" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl font-medium hover:opacity-90 !rounded-button">
 Continue Journey
 </button>
 </div>
 `;
         document.body.appendChild(confirmationModal);
+        document.getElementById('continue-journey-btn')?.addEventListener('click', () => {
+          window.location.href = '/';
+        });
+
         setMessage('');
         setSelectedCategory('');
         setCharacterCount(0);
