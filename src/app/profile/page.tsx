@@ -18,6 +18,7 @@ import { PhotoUploadModal } from '@/components/profile/photo-upload-modal';
 import { PrivacySettingsModal } from '@/components/profile/privacy-settings-modal';
 import { SoundSettingsModal } from '@/components/profile/sound-settings-modal';
 import { ThemeModal } from '@/components/profile/theme-modal';
+import Link from 'next/link';
 
 
 const App: React.FC = () => {
@@ -116,13 +117,9 @@ const App: React.FC = () => {
       {/* Nav Bar */}
       <div className="fixed w-full top-0 z-50 bg-[#1a2634]/80 backdrop-blur-sm">
         <div className="flex justify-between items-center px-4 py-3">
-          <a
-            href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
-            data-readdy="true"
-            className="text-white hover:text-[#00ffcc] cursor-pointer no-underline"
-          >
+          <Link href="/" className="text-white hover:text-[#00ffcc] cursor-pointer no-underline">
             <i className="fas fa-arrow-left text-lg"></i>
-          </a>
+          </Link>
           <div className="text-lg font-semibold text-white">Profile</div>
           <button className="text-white hover:text-[#00ffcc] cursor-pointer">
             <i className="fas fa-ellipsis-v text-lg"></i>
