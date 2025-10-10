@@ -3,6 +3,8 @@
 
 // The exported code uses Tailwind CSS. Install Tailwind CSS in your dev environment to ensure all styles work.
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+
 const App: React.FC = () => {
 const [selectedDuration, setSelectedDuration] = useState<string>('all');
 const [selectedFrequency, setSelectedFrequency] = useState<string>('all');
@@ -227,7 +229,7 @@ className={`px-3 py-2 ${selectedDuration === 'all' ? 'bg-[#00ffcc] text-[#1a2634
 >
 All
 </button>
-{['15', '30', '45'].map(duration => (
+{['15', '30', '45', '60'].map(duration => (
 <button
 key={duration}
 onClick={() => setSelectedDuration(duration)}
@@ -422,19 +424,19 @@ In Vedic tradition, planetary frequencies are sacred vibrations that influence o
 <div className="grid grid-cols-1 gap-4">
 <div className="bg-black/20 rounded-xl p-4">
 <h5 className="text-[#00ffcc] font-medium mb-2">Energy Alignment</h5>
-<p className="text-white/70 text-sm">
+<p className="text-white/80 text-sm">
 Regular exposure to specific planetary frequencies helps realign your energy centers with cosmic vibrations, promoting harmony between your physical, emotional, and spiritual bodies.
 </p>
 </div>
 <div className="bg-black/20 rounded-xl p-4">
 <h5 className="text-[#00ffcc] font-medium mb-2">Karmic Healing</h5>
-<p className="text-white/70 text-sm">
+<p className="text-white/80 text-sm">
 Each frequency works to dissolve karmic blockages and patterns, supporting your soul's evolution and helping you navigate life's challenges with greater awareness and grace.
 </p>
 </div>
 <div className="bg-black/20 rounded-xl p-4">
 <h5 className="text-[#00ffcc] font-medium mb-2">Spiritual Awakening</h5>
-<p className="text-white/70 text-sm">
+<p className="text-white/80 text-sm">
 These sacred sounds activate dormant spiritual potential, enhance meditation practices, and facilitate deeper states of consciousness and self-realization.
 </p>
 </div>
@@ -575,14 +577,10 @@ Clear Filters
 </div>
 {/* Tab Bar */}
 <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40">
-<a
-href="https://readdy.ai/home/0252934e-bcb1-4280-a23a-9c98d293493e/cd389063-1b07-45a6-9809-2420da51064e"
-data-readdy="true"
-className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer"
->
+<Link href="/" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
 <i className="fas fa-home text-xl"></i>
 <span className="text-xs mt-1">Home</span>
-</a>
+</Link>
 <button className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer">
 <i className="fas fa-calendar-alt text-xl"></i>
 <span className="text-xs mt-1">Journey</span>
@@ -937,9 +935,9 @@ if (downloadProgress) downloadProgress.classList.remove('hidden');
 let progress = 0;
 const interval = setInterval(() => {
 progress += 1;
-if (progressBar) progressBar.style.width = `${progress}%`;
-if (progressText) progressText.textContent = `${progress}%`;
-if (downloadSpeed) downloadSpeed.textContent = `${(Math.random() * 2 + 1).toFixed(1)} MB/s`;
+if (progressBar) progressBar.style.width = `${''}${progress}%`;
+if (progressText) progressText.textContent = `${''}${progress}%`;
+if (downloadSpeed) downloadSpeed.textContent = `${''}${(Math.random() * 2 + 1).toFixed(1)} MB/s`;
 if (progress >= 100) {
 clearInterval(interval);
 if (downloadDialog) downloadDialog.classList.add('hidden');
