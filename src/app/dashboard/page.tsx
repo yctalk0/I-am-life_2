@@ -1393,11 +1393,11 @@ affirmationText={dailyAffirmation}
 {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-[#1a2634] border-t border-[#2a3844] px-4 py-2 z-40">
         <div className="flex justify-around items-center">
-          <Link href="/" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
+          <Link href="/" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
             <i className="fas fa-home text-xl mb-1"></i>
             <span className="text-xs font-bold">Home</span>
           </Link>
-          <Link href="/dashboard" className="flex flex-col items-center py-2 text-[#00ffcc] hover:text-[#00ffcc]/60 transition-colors duration-200 no-underline">
+          <Link href="/dashboard" className="flex flex-col items-center py-2 text-white hover:text-white/60 transition-colors duration-200 no-underline">
             <i className="fas fa-chart-bar text-xl mb-1"></i>
             <span className="text-xs font-bold">Dashboard</span>
           </Link>
@@ -1422,9 +1422,8 @@ affirmationText={dailyAffirmation}
 const DashboardPage = (props: any) => {
     // Accept props as any to satisfy Next.js generated PageProps typing.
     // Safely read searchParams from props and normalize to a string | null.
-    const searchParams = (props?.searchParams ?? {}) as Record<string, string | string[] | undefined>;
-    const rawTab = searchParams?.tab;
-    const initialTab = Array.isArray(rawTab) ? rawTab[0] : (typeof rawTab === 'string' ? rawTab : null);
+    const searchParams = React.use(new URLSearchParams(props.searchParams));
+    const initialTab = searchParams.get('tab');
   
     return (
         <ProtectedRoute>
@@ -1436,3 +1435,5 @@ const DashboardPage = (props: any) => {
 }
   
 export default DashboardPage;
+
+    
