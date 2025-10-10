@@ -935,9 +935,9 @@ if (downloadProgress) downloadProgress.classList.remove('hidden');
 let progress = 0;
 const interval = setInterval(() => {
 progress += 1;
-if (progressBar) progressBar.style.width = `${''}${progress}%`;
-if (progressText) progressText.textContent = `${''}${progress}%`;
-if (downloadSpeed) downloadSpeed.textContent = `${''}${(Math.random() * 2 + 1).toFixed(1)} MB/s`;
+if (progressBar) progressBar.style.width = `${progress}%`;
+if (progressText) progressText.textContent = `${progress}%`;
+if (downloadSpeed) downloadSpeed.textContent = `${(Math.random() * 2 + 1).toFixed(1)} MB/s`;
 if (progress >= 100) {
 clearInterval(interval);
 if (downloadDialog) downloadDialog.classList.add('hidden');
