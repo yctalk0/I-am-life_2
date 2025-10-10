@@ -577,7 +577,7 @@ Clear Filters
 </div>
 {/* Tab Bar */}
 <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40">
-<Link href="/dashboard" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
+<Link href="/" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
 <i className="fas fa-home text-xl"></i>
 <span className="text-xs mt-1">Home</span>
 </Link>
