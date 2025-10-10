@@ -9,6 +9,7 @@ import { scheduleNotifications, moodAffirmations, allTopics as allTopicsFromNoti
 import ShareSheet from '@/components/share-sheet';
 import { getSetting, setSetting } from '@/lib/db';
 import { toDataURL } from '@/lib/toDataURL';
+import { useSearchParams } from 'next/navigation';
 
 interface AppProps {
   initialTab: string | null;
@@ -1419,21 +1420,23 @@ affirmationText={dailyAffirmation}
 );
 };
 
-const DashboardPage = (props: any) => {
-    // Accept props as any to satisfy Next.js generated PageProps typing.
-    // Safely read searchParams from props and normalize to a string | null.
-    const searchParams = React.use(new URLSearchParams(props.searchParams));
-    const initialTab = searchParams.get('tab');
-  
+const DashboardPageWithSuspense = (props: any) => {
     return (
         <ProtectedRoute>
             <Suspense fallback={<div>Loading...</div>}>
-                <App initialTab={initialTab} />
+                <DashboardPage {...props} />
             </Suspense>
         </ProtectedRoute>
     );
+};
+
+const DashboardPage = (props: any) => {
+    const searchParams = useSearchParams();
+    const initialTab = searchParams.get('tab');
+  
+    return (
+      <App initialTab={initialTab} />
+    );
 }
   
-export default DashboardPage;
-
-    
+export default DashboardPageWithSuspense;
