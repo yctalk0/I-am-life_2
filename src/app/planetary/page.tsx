@@ -437,7 +437,7 @@ Each frequency works to dissolve karmic blockages and patterns, supporting your 
 <div className="bg-black/20 rounded-xl p-4">
 <h5 className="text-[#00ffcc] font-medium mb-2">Spiritual Awakening</h5>
 <p className="text-white/80 text-sm">
-These sacred sounds activate dormant spiritual potential, enhance meditation practices, and facilitate deeper states of consciousness and self-realization.
+This practice activates dormant spiritual potential, enhance meditation practices, and facilitate deeper states of consciousness and self-realization.
 </p>
 </div>
 </div>
@@ -577,7 +577,7 @@ Clear Filters
 </div>
 {/* Tab Bar */}
 <div className="fixed bottom-0 w-full bg-[#1a2634]/80 backdrop-blur-sm border-t border-[#2a3844] px-2 py-2 grid grid-cols-5 z-40">
-<Link href="/" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
+<Link href="/dashboard" className="flex flex-col items-center text-white hover:text-[#00ffcc] cursor-pointer no-underline">
 <i className="fas fa-home text-xl"></i>
 <span className="text-xs mt-1">Home</span>
 </Link>
