@@ -1420,16 +1420,9 @@ affirmationText={dailyAffirmation}
 );
 };
 
-const DashboardPageWithSuspense = ({
-    params,
-    searchParams,
-  }: {
-    params: { slug: string };
-    searchParams?: { [key: string]: string | string[] | undefined };
-  }) => {
-    // Safely read searchParams from props and normalize to a string | null.
-    const rawTab = searchParams?.tab;
-    const initialTab = Array.isArray(rawTab) ? rawTab[0] : (typeof rawTab === 'string' ? rawTab : null);
+const DashboardPage = () => {
+    const searchParams = useSearchParams();
+    const initialTab = searchParams.get('tab');
   
     return (
         <ProtectedRoute>
@@ -1440,4 +1433,4 @@ const DashboardPageWithSuspense = ({
     );
 };
   
-export default DashboardPageWithSuspense;
+export default DashboardPage;
